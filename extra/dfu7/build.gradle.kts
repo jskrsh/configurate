@@ -1,5 +1,5 @@
 plugins {
-    id("org.spongepowered.configurate.build.component")
+    id("configurate.java-conventions")
 }
 
 description = "Integration between Configurate and Mojang's DataFixerUpper v7 library"

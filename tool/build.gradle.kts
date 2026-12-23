@@ -5,7 +5,7 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 plugins {
     application
     alias(libs.plugins.kotlin)
-    id("org.spongepowered.configurate.build.component")
+    id("configurate.java-conventions")
     alias(libs.plugins.detekt)
 }
 

@@ -27,4 +27,4 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "configurate-build-logic"
+rootProject.name = "build-logic"

@@ -1,15 +1,9 @@
 plugins {
     `java-platform`
-    id("org.spongepowered.configurate.build.publishing")
+    id("configurate.base-conventions")
 }
 
 description = "Dependency alignment for all Configurate modules"
-
-indra {
-    configurePublications {
-        from(components["javaPlatform"])
-    }
-}
 
 dependencies {
     constraints {

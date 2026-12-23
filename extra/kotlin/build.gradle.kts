@@ -6,9 +6,9 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 plugins {
     alias(libs.plugins.kotlin)
     alias(libs.plugins.dokka)
-    alias(libs.plugins.dokkaJavadoc)
+    alias(libs.plugins.dokka.javadoc)
     alias(libs.plugins.detekt)
-    id("org.spongepowered.configurate.build.component")
+    id("configurate.java-conventions")
 }
 
 description = "Kotlin API support for Configurate"

@@ -57,7 +57,7 @@ fun Element.childText(tagName: String): String = childElements(tagName).firstOrN
 
 val scalaLibrary = libs.vendor.scala
 val junitLibrary = libs.vendor.junit
-val liftJsonLibrary = libs.vendor.liftJson
+val liftJsonLibrary = libs.vendor.lift.json
 
 val snakeyamlPom = layout.projectDirectory.file("snakeyaml-upstream/pom.xml").asFile
 val mavenPropertyPattern = Regex("\\\$\\{([^}]+)\\}")

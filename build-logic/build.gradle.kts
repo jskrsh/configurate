@@ -15,8 +15,9 @@ dependencies {
     api(libs.build.errorprone)
     api(libs.build.nullaway)
     api(libs.build.japicmp.plugin)
-    api(libs.build.forbiddenApis)
+    api(libs.build.forbidden.apis)
     api(libs.build.shadow)
+    implementation(files(libs.javaClass.superclass.protectionDomain.codeSource.location))
 }
 
 spotless {

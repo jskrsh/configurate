@@ -1,4 +1,5 @@
 pluginManagement {
+    includeBuild("build-logic")
     repositories {
         maven("https://repo.stellardrift.ca/maven/internal/") {
             name = "stellardriftReleases"
@@ -43,7 +44,7 @@ if (JavaVersion.current() < JavaVersion.VERSION_21) {
     )
 }
 
-rootProject.name = "configurate-parent"
+rootProject.name = "configurate"
 
 // core
 listOf("core", "tool", "bom", "examples").forEach { include(":$it") }
@@ -57,9 +58,4 @@ listOf("kotlin", "guice", "dfu2", "dfu3", "dfu4", "dfu7").forEach {
     project(":extra:$it").name = "extra-$it"
 }
 
-includeBuild("vendor") {
-    name = "configurate-vendor"
-}
-includeBuild("build-logic") {
-    name = "configurate-build-logic"
-}
+includeBuild("vendor")

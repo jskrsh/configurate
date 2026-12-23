@@ -1,5 +1,5 @@
 plugins {
-    id("org.spongepowered.configurate.build.component")
+    id("configurate.java-conventions")
 }
 
 description = "Guice support for Configurate's object mapper"

@@ -1,5 +1,5 @@
 plugins {
-    id("org.spongepowered.configurate.build.component")
+    id("configurate.java-conventions")
 }
 
 description = "JSON format loader for Configurate, implemented using Jackson"

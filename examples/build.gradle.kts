@@ -1,5 +1,5 @@
 plugins {
-    id("org.spongepowered.configurate.build.component")
+    id("configurate.java-conventions")
     application
 }
 
@@ -11,10 +11,6 @@ dependencies {
 
 application {
     mainClass = "org.spongepowered.configurate.examples.ValueReferences"
-}
-
-tasks.withType<AbstractPublishToMaven>().configureEach {
-    onlyIf { false } // don't publish
 }
 
 tasks.withType<Javadoc>().configureEach {

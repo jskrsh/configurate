@@ -1,5 +1,5 @@
 plugins {
-    id("org.spongepowered.configurate.build.shadow-component")
+    id("configurate.shadow-conventions")
 }
 
 description = "TOML format loader for Configurate"

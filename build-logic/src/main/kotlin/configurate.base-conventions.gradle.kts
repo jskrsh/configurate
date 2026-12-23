@@ -1,5 +1,3 @@
-import org.spongepowered.configurate.build.ConfigurateExtension
-
 plugins {
     eclipse
     id("com.diffplug.spotless")
@@ -7,8 +5,6 @@ plugins {
 
 val projectName = "configurate"
 val gradleProjectName = name
-
-extensions.create<ConfigurateExtension>(projectName, dependencies, the<VersionCatalogsExtension>().named("libs"))
 
 spotless {
     format("configs") {

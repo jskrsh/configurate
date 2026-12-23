@@ -1,6 +1,6 @@
 [versions]
 assertj = "3.27.7"
-autoValue = "1.11.1"
+auto-value = "1.11.1"
 checkstyle = "13.1.0"
 dokka = "2.3.1"
 errorprone = "2.54.0"
@@ -16,8 +16,8 @@ spotless = "8.12.0"
 [libraries]
 # Shared
 assertj-core = { module = "org.assertj:assertj-core", version.ref = "assertj" }
-autoValue = { module = "com.google.auto.value:auto-value", version.ref = "autoValue" }
-autoValue-annotations = { module = "com.google.auto.value:auto-value-annotations", version.ref = "autoValue" }
+auto-value = { module = "com.google.auto.value:auto-value", version.ref = "auto-value" }
+auto-value-annotations = { module = "com.google.auto.value:auto-value-annotations", version.ref = "auto-value" }
 errorprone = { module = "com.google.errorprone:error_prone_core", version.ref = "errorprone" }
 errorprone-annotations = { module = "com.google.errorprone:error_prone_annotations", version.ref = "errorprone" }
 guava = "com.google.guava:guava:33.8.0-jre"
@@ -59,12 +59,12 @@ jansi = "org.fusesource.jansi:jansi:2.4.3"
 
 # Vendor
 vendor-junit = "junit:junit:4.13.2"
-vendor-liftJson = "net.liftweb:lift-json_2.12:3.5.0"
+vendor-lift-json = "net.liftweb:lift-json_2.12:3.5.0"
 vendor-scala = "org.scala-lang:scala-library:2.12.21"
 
 # Build
 build-errorprone = "net.ltgt.gradle:gradle-errorprone-plugin:5.2.0"
-build-forbiddenApis = "de.thetaphi:forbiddenapis:3.11"
+build-forbidden-apis = "de.thetaphi:forbiddenapis:3.11"
 build-indra-common = { module = "net.kyori:indra-common", version.ref = "indra" }
 build-indra-crossdoc = { module = "net.kyori:indra-crossdoc", version.ref = "indra" }
 build-japicmp-core = "com.github.siom79.japicmp:japicmp:0.28.0"
@@ -74,17 +74,14 @@ build-spotless = { module = "com.diffplug.spotless:spotless-plugin-gradle", vers
 build-shadow = "com.gradleup.shadow:shadow-gradle-plugin:9.6.1"
 
 # For Renovate -- shouldn't need to use these directly
-zPmd = { module = "net.sourceforge.pmd:pmd-java", version.ref = "pmd" }
-zCheckstyle = { module = "com.puppycrawl.tools:checkstyle", version.ref = "checkstyle" }
-zKtfmt = { module = "com.facebook:ktfmt", version.ref = "ktfmt" }
+z-pmd = { module = "net.sourceforge.pmd:pmd-java", version.ref = "pmd" }
+z-checkstyle = { module = "com.puppycrawl.tools:checkstyle", version.ref = "checkstyle" }
+z-ktfmt = { module = "com.facebook:ktfmt", version.ref = "ktfmt" }
 
 [plugins]
 detekt = "io.gitlab.arturbosch.detekt:1.23.8"
 dokka = { id = "org.jetbrains.dokka", version.ref = "dokka" }
-dokkaJavadoc = { id = "org.jetbrains.dokka-javadoc", version.ref = "dokka" }
+dokka-javadoc = { id = "org.jetbrains.dokka-javadoc", version.ref = "dokka" }
 gitpatcher = "ca.stellardrift.gitpatcher:2.0.0"
-indra-sonatype = { id = "net.kyori.indra.publishing.sonatype", version.ref = "indra" }
-indra-git = { id = "net.kyori.indra.git", version.ref = "indra" }
 kotlin = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
-nexusPublish = "io.github.gradle-nexus.publish-plugin:2.0.0"
 spotless = { id = "com.diffplug.spotless", version.ref = "spotless" }

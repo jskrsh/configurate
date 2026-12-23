@@ -1,6 +1,6 @@
 plugins {
     jacoco
-    id("org.spongepowered.configurate.build.component")
+    id("configurate.java-conventions")
     eclipse
 }
 
@@ -9,10 +9,11 @@ A simple configuration library for Java applications that can handle a variety o
 provides a node-based data structure able to handle a wide variety of configuration schemas
 """.replace('\n', ' ')
 
-configurate.useAutoValue()
 dependencies {
     api(libs.geantyref)
     api(libs.option)
+    compileOnly(libs.auto.value.annotations)
+    annotationProcessor(libs.auto.value)
     testImplementation(libs.jspecify)
     compileOnlyApi(libs.jspecify)
     testImplementation(libs.guava)
