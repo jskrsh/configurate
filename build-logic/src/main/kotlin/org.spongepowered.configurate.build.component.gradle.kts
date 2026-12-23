@@ -37,6 +37,7 @@ dependencies {
 
 tasks.withType<JavaCompile>().configureEach {
     options.errorprone {
+        disableWarningsInGeneratedCode = true
         disable("CanIgnoreReturnValueSuggester")
     }
     options.compilerArgs.add("-Xlint:-processing")

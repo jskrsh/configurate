@@ -269,6 +269,7 @@ abstract class AbstractConfigurationNode<N extends ScopedConfigurationNode<N>, A
         }
     }
 
+    @SuppressWarnings("ReferenceEquality")
     @Override
     public N from(final ConfigurationNode that) {
         if (that == this) { // this would be a no-op whoop
@@ -329,7 +330,8 @@ abstract class AbstractConfigurationNode<N extends ScopedConfigurationNode<N>, A
         synchronized (this) {
             final ConfigValue<N, A> oldValue;
             ConfigValue<N, A> value;
-            oldValue = value = this.value;
+            oldValue = this.value;
+            value = oldValue;
 
             if (onlyIfNull && !(oldValue instanceof NullConfigValue)) {
                 return;
@@ -366,7 +368,8 @@ abstract class AbstractConfigurationNode<N extends ScopedConfigurationNode<N>, A
             final ConfigValue<N, A> oldValue;
             ConfigValue<N, A> newValue;
             synchronized (this) {
-                oldValue = newValue = this.value;
+                oldValue = this.value;
+                newValue = oldValue;
 
                 // ensure the current type is applicable.
                 if (!(oldValue instanceof MapConfigValue)) {
@@ -538,7 +541,8 @@ abstract class AbstractConfigurationNode<N extends ScopedConfigurationNode<N>, A
                 // attach ourselves first
                 this.attachIfNecessary();
                 // insert the child node into the value
-                final @Nullable A existingChild = this.value.putChildIfAbsent(key, child = this.createNode(key));
+                child = this.createNode(key);
+                final @Nullable A existingChild = this.value.putChildIfAbsent(key, child);
                 if (existingChild != null) {
                     child = existingChild;
                 } else {
@@ -623,7 +627,8 @@ abstract class AbstractConfigurationNode<N extends ScopedConfigurationNode<N>, A
         if (parent != null && parent.virtual()) {
             parent = parent.parentEnsureAttached().attachChildIfAbsent(parent);
         }
-        return this.parent = parent;
+        this.parent = parent;
+        return parent;
     }
 
     protected final void attachIfNecessary() {
@@ -649,6 +654,7 @@ abstract class AbstractConfigurationNode<N extends ScopedConfigurationNode<N>, A
      * @param child the child
      * @return the resultant value
      */
+    @SuppressWarnings("ReferenceEquality")
     private A attachChild(final A child, final boolean onlyIfAbsent) {
         // ensure this node is attached
         if (this.virtual()) {
@@ -664,7 +670,8 @@ abstract class AbstractConfigurationNode<N extends ScopedConfigurationNode<N>, A
         final ConfigValue<N, A> oldValue;
         ConfigValue<N, A> newValue;
         synchronized (this) {
-            newValue = oldValue = this.value;
+            oldValue = this.value;
+            newValue = oldValue;
 
             if (oldValue instanceof MapConfigValue) {
                 if (child.key == ListConfigValue.UNALLOCATED_IDX) {

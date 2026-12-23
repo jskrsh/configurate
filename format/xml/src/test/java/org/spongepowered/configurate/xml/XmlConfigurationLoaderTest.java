@@ -78,12 +78,9 @@ class XmlConfigurationLoaderTest {
         assertFalse(secondNode.isMap());
         assertTrue(secondNode.isList());
 
-        final List<AttributedConfigurationNode> subNodes = secondNode.childrenList();
-        for (final AttributedConfigurationNode subNode : subNodes) {
-            if (subNode.tagName().equals("heading")) {
-                assertEquals("true", subNode.attribute("bold"));
-            }
-        }
+        secondNode.childrenList().stream()
+            .filter(subNode -> subNode.tagName().equals("heading"))
+            .forEach(subNode -> assertEquals("true", subNode.attribute("bold")));
 
         // roundtrip!
         loader.save(node);

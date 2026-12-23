@@ -61,6 +61,7 @@ class WatchServiceListenerTest {
     }
 
     @Test
+    @SuppressWarnings("PMD.ControlFlowInTest")
     void testListenToPath() throws IOException, ConfigurateException {
         final Path tempFolder = Files.createTempDirectory("configurate-test");
         final Path testFile = tempFolder.resolve("listenPath.txt");
@@ -113,6 +114,7 @@ class WatchServiceListenerTest {
 
     @Test
     @Disabled
+    @SuppressWarnings("PMD.ControlFlowInTest")
     void testListenToDirectory() throws IOException, ConfigurateException {
         final Path tempFolder = Files.createTempDirectory("configurate-test");
         final Path test1 = tempFolder.resolve("test1");

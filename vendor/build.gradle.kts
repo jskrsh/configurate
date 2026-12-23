@@ -29,6 +29,8 @@ subprojects {
 
     tasks.withType<JavaCompile>().configureEach {
         options.encoding = "UTF-8"
+        options.isWarnings = false
+        options.compilerArgs.addAll(listOf("-Xlint:none", "-nowarn", "-XDsuppressNotes"))
     }
 
     extensions.configure<JavaPluginExtension> {
@@ -191,7 +193,7 @@ project(":typesafe-config") {
             dependsOn(applyPatches)
         }
         options.encoding = "UTF-8"
-        scalaCompileOptions.additionalParameters.add("-target:jvm-1.8")
+        scalaCompileOptions.additionalParameters.addAll(listOf("-target:jvm-1.8", "-nowarn"))
     }
 
     tasks.withType<ProcessResources>().configureEach {

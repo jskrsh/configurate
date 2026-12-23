@@ -89,6 +89,7 @@ public abstract class ConfigurationOptions {
      * @return the new options object
      * @since 4.0.0
      */
+    @SuppressWarnings("ReferenceEquality")
     public ConfigurationOptions mapFactory(final MapFactory mapFactory) {
         requireNonNull(mapFactory, "mapFactory");
         if (this.mapFactory() == mapFactory) {

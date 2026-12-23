@@ -17,6 +17,7 @@
 package org.spongepowered.configurate.gson;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -62,8 +63,8 @@ class GsonConfigurationLoaderTest {
         assertEquals("unicorn", node.node("test", "op-level").raw());
         assertEquals("dragon", node.node("other", "op-level").raw());
         assertEquals("dog park", node.node("other", "location").raw());
-        assertTrue(node.node("int-val").raw() instanceof Integer);
-        assertTrue(node.node("double-val").raw() instanceof Double);
+        assertInstanceOf(Integer.class, node.node("int-val").raw());
+        assertInstanceOf(Double.class, node.node("double-val").raw());
         loader.save(node);
         assertEquals(Resources.readLines(url, StandardCharsets.UTF_8), Files.readAllLines(tempFile, StandardCharsets.UTF_8));
     }

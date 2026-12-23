@@ -35,6 +35,7 @@ class ScopedConfigurationNodeTest {
 
     @ConfigSerializable
     static final class TestClass {
+        @SuppressWarnings("UnusedVariable")
         private NonRegisteredClass non = new NonRegisteredClass();
     }
 

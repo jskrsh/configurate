@@ -100,12 +100,14 @@ public enum NamingSchemes implements NamingScheme {
                     build.setCharAt(i, preferredDelimiter);
                 }
             } else if (Character.isUpperCase(ch)) {
-                build.insert(i++, preferredDelimiter);
+                build.insert(i, preferredDelimiter);
+                i++;
                 final int lower = Character.toLowerCase(ch);
                 if (Character.isBmpCodePoint(lower)) {
                     build.setCharAt(i, (char) lower);
                 } else {
-                    build.setCharAt(i++, Character.highSurrogate(lower));
+                    build.setCharAt(i, Character.highSurrogate(lower));
+                    i++;
                     build.setCharAt(i, Character.lowSurrogate(lower));
                 }
             }

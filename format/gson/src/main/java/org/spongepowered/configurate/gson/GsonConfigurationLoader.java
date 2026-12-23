@@ -22,6 +22,7 @@ import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonPrimitive;
+import com.google.gson.Strictness;
 import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonToken;
 import com.google.gson.stream.JsonWriter;
@@ -219,7 +220,7 @@ public final class GsonConfigurationLoader extends AbstractConfigurationLoader<B
         }
 
         try (JsonReader parser = new JsonReader(reader)) {
-            parser.setLenient(this.lenient);
+            parser.setStrictness(this.lenient ? Strictness.LENIENT : Strictness.LEGACY_STRICT);
             this.parseValue(parser, node);
         } catch (final IOException ex) {
             throw ParsingException.wrap(node, ex);
@@ -329,7 +330,7 @@ public final class GsonConfigurationLoader extends AbstractConfigurationLoader<B
         try {
             try (JsonWriter generator = new JsonWriter(writer)) {
                 generator.setIndent(this.indent);
-                generator.setLenient(this.lenient);
+                generator.setStrictness(this.lenient ? Strictness.LENIENT : Strictness.LEGACY_STRICT);
                 node.visit(GsonVisitor.INSTANCE.get(), generator);
                 writer.write(SYSTEM_LINE_SEPARATOR); // Jackson doesn't add a newline at the end of files by default
             }

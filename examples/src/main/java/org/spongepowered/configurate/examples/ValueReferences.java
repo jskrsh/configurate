@@ -53,11 +53,10 @@ public class ValueReferences implements AutoCloseable {
                 return true;
             }
 
-            if (!(o instanceof TestObject)) {
+            if (!(o instanceof TestObject that)) {
                 return false;
             }
 
-            final TestObject that = (TestObject) o;
             return this.name.equals(that.name)
                     && this.id.equals(that.id);
         }
@@ -124,32 +123,28 @@ public class ValueReferences implements AutoCloseable {
             }
 
             switch (cmd[0]) {
-                case "stop":
-                    running = false;
-                    break;
-                case "name":
+                case "stop" -> running = false;
+                case "name" -> {
                     if (cmd.length < 2) {
                         System.err.println("Not enough arguments, usage: name <new-name>");
-                        break;
+                    } else {
+                        this.name.setAndSave(cmd[1]);
+                        System.out.println("Name: " + this.name.get());
                     }
-                    this.name.setAndSave(cmd[1]);
-                    System.out.println("Name: " + this.name.get());
-                    break;
-                case "dump":
-                    printData();
-                    break;
-                case "help":
-                    System.out.println("Value reference tester\n"
-                            + "Commands:\n\n"
-                            + "stop: Exit the loop\n"
-                            + "name <name>: Update the name in the config file\n"
-                            + "dump: Dump all accessed data in the config file\n"
-                            + "help: Show this message"
-                    );
-                    break;
-                default:
+                }
+                case "dump" -> printData();
+                case "help" -> System.out.println("""
+                        Value reference tester
+                        Commands:
+
+                        stop: Exit the loop
+                        name <name>: Update the name in the config file
+                        dump: Dump all accessed data in the config file
+                        help: Show this message""");
+                default -> {
                     System.err.println("Unknown command '" + next + "'");
                     System.err.println("help for help");
+                }
             }
         }
     }

@@ -41,21 +41,17 @@ public final class Strings {
     public static String repeat(final String content, final int times) {
         requireNonNull(content, "content");
 
-        switch (times) {
-            case 0 -> {
-                return "";
-            }
-            case 1 -> {
-                return content;
-            }
+        return switch (times) {
+            case 0 -> "";
+            case 1 -> content;
             default -> {
                 final StringBuilder ret = new StringBuilder(content.length() * times);
                 for (int i = 0; i < times; ++i) {
                     ret.append(content);
                 }
-                return ret.toString();
+                yield ret.toString();
             }
-        }
+        };
     }
 
     /**

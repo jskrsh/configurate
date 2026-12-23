@@ -34,7 +34,7 @@ public class ConfigurateException extends IOException {
 
     private static final long serialVersionUID = 1635526451813128733L;
 
-    private @Nullable Supplier<NodePath> path;
+    private transient @Nullable Supplier<NodePath> path;
 
     /**
      * Given an unknown {@link IOException}, return it as a Configurate type.

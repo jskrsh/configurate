@@ -44,6 +44,7 @@ final class JacksonVisitor implements ConfigurationVisitor<JsonGenerator, Void, 
         this.start = node;
     }
 
+    @SuppressWarnings("ReferenceEquality")
     @Override
     public void enterNode(final ConfigurationNode node, final JsonGenerator generator) throws ConfigurateException {
         // generateComment(generator, ent.getValue(), false);
@@ -108,22 +109,15 @@ final class JacksonVisitor implements ConfigurationVisitor<JsonGenerator, Void, 
     public void enterScalarNode(final ConfigurationNode node, final JsonGenerator generator) throws ConfigurateException {
         final @Nullable Object value = node.rawScalar();
         try {
-            if (value instanceof Double) {
-                generator.writeNumber((Double) value);
-            } else if (value instanceof Float) {
-                generator.writeNumber((Float) value);
-            } else if (value instanceof Long) {
-                generator.writeNumber((Long) value);
-            } else if (value instanceof Integer) {
-                generator.writeNumber((Integer) value);
-            } else if (value instanceof Boolean) {
-                generator.writeBoolean((Boolean) value);
-            } else if (value instanceof byte[]) {
-                generator.writeBinary((byte[]) value);
-            } else if (value == null) {
-                generator.writeNull();
-            } else {
-                generator.writeString(value.toString());
+            switch (value) {
+                case Double d -> generator.writeNumber(d);
+                case Float f -> generator.writeNumber(f);
+                case Long l -> generator.writeNumber(l);
+                case Integer i -> generator.writeNumber(i);
+                case Boolean b -> generator.writeBoolean(b);
+                case byte[] array -> generator.writeBinary(array);
+                case null -> generator.writeNull();
+                default -> generator.writeString(value.toString());
             }
         } catch (final IOException ex) {
             throw new ConfigurateException(node, ex);

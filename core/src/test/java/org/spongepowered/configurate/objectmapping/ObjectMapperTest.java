@@ -18,6 +18,7 @@ package org.spongepowered.configurate.objectmapping;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -79,7 +80,7 @@ class ObjectMapperTest {
         final TestObject instance = new TestObject();
 
         source.node("test-key").set("boom");
-        assertTrue(mapper instanceof ObjectMapper.Mutable<?>);
+        assertInstanceOf(ObjectMapper.Mutable.class, mapper);
 
         ((ObjectMapper.Mutable<TestObject>) mapper).load(instance, source);
         assertEquals("boom", instance.stringVal);
@@ -90,7 +91,7 @@ class ObjectMapperTest {
         final ObjectMapper<TestObject> mapper = ObjectMapper.factory().get(TestObject.class);
         final BasicConfigurationNode source = BasicConfigurationNode.root(ConfigurationOptions.defaults().shouldCopyDefaults(false));
         final TestObject instance = new TestObject();
-        assertTrue(mapper instanceof ObjectMapper.Mutable<?>);
+        assertInstanceOf(ObjectMapper.Mutable.class, mapper);
 
         instance.stringVal = "hi";
         ((ObjectMapper.Mutable<TestObject>) mapper).load(instance, source);
@@ -102,7 +103,7 @@ class ObjectMapperTest {
         final ObjectMapper<TestObject> mapper = ObjectMapper.factory().get(TestObject.class);
         final BasicConfigurationNode source = BasicConfigurationNode.root(ConfigurationOptions.defaults());
         final TestObject instance = new TestObject();
-        assertTrue(mapper instanceof ObjectMapper.Mutable<?>);
+        assertInstanceOf(ObjectMapper.Mutable.class, mapper);
 
         instance.stringVal = "hi";
         ((ObjectMapper.Mutable<TestObject>) mapper).load(instance, source);
@@ -339,6 +340,7 @@ class ObjectMapperTest {
     }
 
     @Test
+    @SuppressWarnings("PMD.ControlFlowInTest")
     void testRequiresNewObjectCreation() throws SerializationException {
         // We register two object field discoverers, one that only matches constructors
         // with an int param, one which matches constructors with a boolean param.

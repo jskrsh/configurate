@@ -65,19 +65,14 @@ final class JsonElementSerializer implements TypeSerializer<JsonElement> {
         }
 
         final @Nullable Object raw = node.rawScalar();
-        if (raw == null) {
-            return JsonNull.INSTANCE;
-        } else if (raw instanceof Boolean) {
-            return new JsonPrimitive((Boolean) raw);
-        } else if (raw instanceof Number) {
-            return new JsonPrimitive((Number) raw);
-        } else if (raw instanceof Character) {
-            return new JsonPrimitive((Character) raw);
-        } else if (raw instanceof CharSequence) {
-            return new JsonPrimitive(((CharSequence) raw).toString());
-        }
-
-        throw new SerializationException(node, type, "Unsure how to convert value of type " + node.raw() + " to a json element ");
+        return switch (raw) {
+            case Boolean b -> new JsonPrimitive(b);
+            case Number number -> new JsonPrimitive(number);
+            case Character c -> new JsonPrimitive(c);
+            case CharSequence charSequence -> new JsonPrimitive(charSequence.toString());
+            case null -> JsonNull.INSTANCE;
+            default -> throw new SerializationException(node, type, "Unsure how to convert value of type " + node.raw() + " to a json element ");
+        };
     }
 
     @Override
@@ -87,23 +82,21 @@ final class JsonElementSerializer implements TypeSerializer<JsonElement> {
             return;
         }
 
-        if (obj instanceof JsonArray) {
-            serializeArray((JsonArray) obj, node);
-        } else if (obj instanceof JsonObject) {
-            serializeObject((JsonObject) obj, node);
-        } else if (obj instanceof JsonPrimitive) {
-            final JsonPrimitive primitive = (JsonPrimitive) obj;
-            if (primitive.isBoolean()) {
-                node.set(primitive.getAsBoolean());
-            } else if (primitive.isNumber()) {
-                node.set(primitive.getAsNumber());
-            } else if (primitive.isString()) {
-                node.set(primitive.getAsString());
-            } else {
-                throw new SerializationException(node, type, "Unknown type of primitive: " + primitive);
+        switch (obj) {
+            case JsonArray jsonArray -> serializeArray(jsonArray, node);
+            case JsonObject jsonObject -> serializeObject(jsonObject, node);
+            case JsonPrimitive primitive -> {
+                if (primitive.isBoolean()) {
+                    node.set(primitive.getAsBoolean());
+                } else if (primitive.isNumber()) {
+                    node.set(primitive.getAsNumber());
+                } else if (primitive.isString()) {
+                    node.set(primitive.getAsString());
+                } else {
+                    throw new SerializationException(node, type, "Unknown type of primitive: " + primitive);
+                }
             }
-        } else {
-            throw new SerializationException(node, type, "Unknown JsonElement subtype: " + obj.getClass());
+            default -> throw new SerializationException(node, type, "Unknown JsonElement subtype: " + obj.getClass());
         }
     }
 

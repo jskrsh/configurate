@@ -70,6 +70,7 @@ final class SingleConfigurationTransformation implements ConfigurationTransforma
         }
     }
 
+    @SuppressWarnings("ReferenceEquality")
     private void applySingleAction(final ConfigurationNode start, final Object[] path, final int startIdx, ConfigurationNode node,
             final TransformAction action) throws ConfigurateException {
         @Nullable ConfigurateException thrown = null;

@@ -18,6 +18,7 @@ package org.spongepowered.configurate.util;
 
 import static com.google.common.collect.ImmutableSet.toImmutableSet;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 import com.google.common.collect.ImmutableSet;
 import io.leangen.geantyref.TypeToken;
@@ -101,11 +102,7 @@ class TypesTest {
 
     @Test
     void testWildcardTypes() throws NoSuchFieldException {
-        //noinspection ConstantConditions
-        if (wildcardHolder != null) {
-            // Make the variable appear as used
-            throw new AssertionError();
-        }
+        assertNull(wildcardHolder);
         final Type[] hierarchy =
                 ((ParameterizedType) this.getClass().getDeclaredField("wildcardHolder").getGenericType()).getActualTypeArguments();
         final Type base = hierarchy[0];

@@ -58,7 +58,9 @@ class ManualConfigurationReference<N extends ScopedConfigurationNode<N>> impleme
     @Override
     public final void load() throws ConfigurateException {
         synchronized (this.loader) {
-            this.updateListener.submit(this.node = this.loader.load());
+            final N loaded = this.loader.load();
+            this.node = loaded;
+            this.updateListener.submit(loaded);
         }
     }
 
@@ -68,7 +70,7 @@ class ManualConfigurationReference<N extends ScopedConfigurationNode<N>> impleme
     }
 
     @Override
-    @SuppressWarnings("unchecked")
+    @SuppressWarnings({"unchecked", "ReferenceEquality"})
     public void save(final ConfigurationNode newNode) throws ConfigurateException {
         requireNonNull(newNode, "newNode");
         synchronized (this.loader) {

@@ -55,6 +55,7 @@ final class GsonVisitor implements ConfigurationVisitor<JsonWriter, Void, Config
         }
     }
 
+    @SuppressWarnings("ReferenceEquality")
     @Override
     public void enterNode(final ConfigurationNode node, final JsonWriter state) throws ConfigurateException {
         final @Nullable ConfigurationNode parent = node.parent();
@@ -89,20 +90,14 @@ final class GsonVisitor implements ConfigurationVisitor<JsonWriter, Void, Config
     public void enterScalarNode(final ConfigurationNode node, final JsonWriter writer) throws ConfigurateException {
         final @Nullable Object value = node.rawScalar();
         try {
-            if (value == null) {
-                writer.nullValue();
-            } else if (value instanceof Double) {
-                writer.value((Double) value);
-            } else if (value instanceof Float) {
-                writer.value((Float) value);
-            } else if (value instanceof Long) {
-                writer.value((Long) value);
-            } else if (value instanceof Integer) {
-                writer.value((Integer) value);
-            } else if (value instanceof Boolean) {
-                writer.value((Boolean) value);
-            } else {
-                writer.value(value.toString());
+            switch (value) {
+                case Double d -> writer.value(d);
+                case Float f -> writer.value(f);
+                case Long l -> writer.value(l);
+                case Integer i -> writer.value(i);
+                case Boolean b -> writer.value(b);
+                case null -> writer.nullValue();
+                default -> writer.value(value.toString());
             }
         } catch (final IllegalStateException | IllegalArgumentException | IOException ex) {
             throw new ConfigurateException(node, ex);

@@ -610,7 +610,7 @@ class TypeSerializersTest {
             n.appendListNode().set("second");
         });
 
-        assertTrue(serializer.deserialize(type.getType(), out) instanceof EnumSet<?>);
+        assertInstanceOf(EnumSet.class, serializer.deserialize(type.getType(), out));
 
         // Then with specifically an enum set
         assertNotNull(TypeSerializerCollection.defaults().get(new TypeToken<EnumSet<TestEnum>>() {}));

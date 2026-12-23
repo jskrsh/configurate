@@ -63,6 +63,7 @@ class WatchingConfigurationReference<N extends ScopedConfigurationNode<N>>
         }
     }
 
+    @SuppressWarnings("ReferenceEquality")
     @Override
     public void submit(final WatchEvent<?> item) {
         if (!this.saveSuppressed || item.kind() == StandardWatchEventKinds.ENTRY_MODIFY) {

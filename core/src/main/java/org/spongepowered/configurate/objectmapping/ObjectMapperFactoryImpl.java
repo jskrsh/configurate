@@ -174,7 +174,7 @@ final class ObjectMapperFactoryImpl implements ObjectMapper.Factory, TypeSeriali
      * @param type field type
      * @param container element containing the field
      */
-    @SuppressWarnings({"unchecked", "rawtypes"})
+    @SuppressWarnings({"unchecked", "rawtypes", "ReferenceEquality"})
     private <I, O> void makeData(final List<FieldData<I, O>> fields, final String name, final AnnotatedType type,
             final AnnotatedElement container, final FieldData.Deserializer<I> deserializer,
             final CheckedFunction<O, @Nullable Object, Exception> serializer) {

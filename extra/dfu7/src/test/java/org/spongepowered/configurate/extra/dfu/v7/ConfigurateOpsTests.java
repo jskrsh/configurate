@@ -17,6 +17,7 @@
 package org.spongepowered.configurate.extra.dfu.v7;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.common.collect.ImmutableList;
@@ -114,7 +115,7 @@ final class ConfigurateOpsTests {
         final Dynamic<ConfigurationNode> wrapped = new Dynamic<>(ConfigurateOps.instance(), node);
         final JsonElement output = wrapped.convert(JsonOps.INSTANCE).getValue();
 
-        assertTrue(output instanceof JsonPrimitive, "Resulting Element was not a Json Primitive");
+        assertInstanceOf(JsonPrimitive.class, output, "Resulting Element was not a Json Primitive");
         assertTrue(output.getAsJsonPrimitive().isString(), "Resulting Element was not a String");
         assertEquals("Test String", output.getAsString());
     }
@@ -126,7 +127,7 @@ final class ConfigurateOpsTests {
         final Dynamic<JsonElement> wrapped = new Dynamic<>(JsonOps.INSTANCE, string);
         final ConfigurationNode output = wrapped.convert(ConfigurateOps.instance()).getValue();
 
-        assertTrue(output.raw() instanceof String, "Resulting configuration node was not a String");
+        assertInstanceOf(String.class, output.raw(), "Resulting configuration node was not a String");
         assertEquals("Test String", output.getString());
     }
 

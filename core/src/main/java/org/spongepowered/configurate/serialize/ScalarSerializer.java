@@ -51,7 +51,7 @@ public abstract class ScalarSerializer<T> implements TypeSerializer.Annotated<T>
      * @param type type to handle
      * @since 4.0.0
      */
-    @SuppressWarnings("unchecked")
+    @SuppressWarnings({"unchecked", "ReferenceEquality"})
     protected ScalarSerializer(final TypeToken<T> type) {
         final Type boxed = GenericTypeReflector.box(type.getType());
         this.type = boxed == type.getType() ? type : (TypeToken<T>) TypeToken.get(boxed);

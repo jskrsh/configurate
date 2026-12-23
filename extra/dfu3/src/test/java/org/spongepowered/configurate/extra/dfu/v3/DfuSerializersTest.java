@@ -20,6 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertLinesMatch;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import com.google.common.io.Resources;
 import com.google.gson.JsonElement;
@@ -97,9 +98,7 @@ class DfuSerializersTest {
         assertNotNull(codec);
 
         final DataResult<JsonElement> out = codec.encode(new TestSerializable(), JsonOps.INSTANCE, JsonOps.INSTANCE.empty());
-        out.error().ifPresent(err -> {
-            throw new RuntimeException(err.message());
-        });
+        out.error().ifPresent(err -> fail(err.message()));
 
         final StringWriter buffer = new StringWriter();
         try (JsonWriter writer = new JsonWriter(buffer)) {
