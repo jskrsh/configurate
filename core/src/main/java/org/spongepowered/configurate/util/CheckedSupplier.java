@@ -16,6 +16,8 @@
  */
 package org.spongepowered.configurate.util;
 
+import org.jspecify.annotations.Nullable;
+
 import java.util.function.Supplier;
 
 /**
@@ -27,7 +29,7 @@ import java.util.function.Supplier;
  * @since 4.0.0
  */
 @FunctionalInterface
-public interface CheckedSupplier<V, E extends Throwable> {
+public interface CheckedSupplier<V extends @Nullable Object, E extends Throwable> {
 
     /**
      * Perform an operation that returns a value.
@@ -46,7 +48,7 @@ public interface CheckedSupplier<V, E extends Throwable> {
      * @return a function that executes the provided consumer
      * @since 4.0.0
      */
-    static <V> CheckedSupplier<V, RuntimeException> from(final Supplier<V> consumer) {
+    static <V extends @Nullable Object> CheckedSupplier<V, RuntimeException> from(final Supplier<V> consumer) {
         return consumer::get;
     }
 

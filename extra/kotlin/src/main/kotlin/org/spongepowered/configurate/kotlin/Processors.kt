@@ -30,9 +30,9 @@ import org.spongepowered.configurate.objectmapping.meta.Processor
  * @return a new processor factory
  * @since 4.2.0
  */
-fun kotlinCommentsProcessor(): Processor.Factory<Comment, Any?> {
-    return Processor.Factory { data: Comment, _: Type? ->
-        Processor { _: Any?, destination: ConfigurationNode? ->
+fun kotlinCommentsProcessor(): Processor.Factory<Comment, Any> {
+    return Processor.Factory { data: Comment, _: Type ->
+        Processor { _: Any, destination: ConfigurationNode ->
             if (destination is CommentedConfigurationNodeIntermediary<*>) {
                 val comment = data.value.trimIndent()
                 if (data.override) {

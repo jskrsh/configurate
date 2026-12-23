@@ -22,7 +22,7 @@ import static org.spongepowered.configurate.util.Types.makeListType;
 
 import io.leangen.geantyref.TypeFactory;
 import io.leangen.geantyref.TypeToken;
-import org.checkerframework.checker.nullness.qual.Nullable;
+import org.jspecify.annotations.Nullable;
 import org.spongepowered.configurate.loader.ConfigurationLoader;
 import org.spongepowered.configurate.serialize.Scalars;
 import org.spongepowered.configurate.serialize.SerializationException;

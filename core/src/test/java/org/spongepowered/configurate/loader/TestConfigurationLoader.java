@@ -16,8 +16,7 @@
  */
 package org.spongepowered.configurate.loader;
 
-import org.checkerframework.checker.nullness.qual.NonNull;
-import org.checkerframework.checker.nullness.qual.Nullable;
+import org.jspecify.annotations.Nullable;
 import org.spongepowered.configurate.BasicConfigurationNode;
 import org.spongepowered.configurate.ConfigurateException;
 import org.spongepowered.configurate.ConfigurationNode;
@@ -68,7 +67,7 @@ public class TestConfigurationLoader extends AbstractConfigurationLoader<BasicCo
     }
 
     @Override
-    public @NonNull BasicConfigurationNode createNode(final @NonNull ConfigurationOptions options) {
+    public BasicConfigurationNode createNode(final ConfigurationOptions options) {
         return BasicConfigurationNode.root(options);
     }
 

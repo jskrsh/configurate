@@ -16,7 +16,7 @@
  */
 package org.spongepowered.configurate;
 
-import org.checkerframework.checker.nullness.qual.Nullable;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The value in a {@link ConfigurationNode}.

@@ -26,8 +26,7 @@
  * to find other solutions, since the abstract loader assumes in many places
  * that configuration files are text files.
  */
-@DefaultQualifier(NonNull.class)
+@NullMarked
 package org.spongepowered.configurate.loader;
 
-import org.checkerframework.checker.nullness.qual.NonNull;
-import org.checkerframework.framework.qual.DefaultQualifier;
+import org.jspecify.annotations.NullMarked;

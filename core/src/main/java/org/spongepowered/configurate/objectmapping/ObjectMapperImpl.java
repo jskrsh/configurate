@@ -16,8 +16,7 @@
  */
 package org.spongepowered.configurate.objectmapping;
 
-import org.checkerframework.checker.nullness.qual.MonotonicNonNull;
-import org.checkerframework.checker.nullness.qual.Nullable;
+import org.jspecify.annotations.Nullable;
 import org.spongepowered.configurate.ConfigurationNode;
 import org.spongepowered.configurate.objectmapping.meta.PostProcessor;
 import org.spongepowered.configurate.objectmapping.meta.Processor;
@@ -58,7 +57,7 @@ class ObjectMapperImpl<I, V> implements ObjectMapper<V> {
 
     final V load0(final ConfigurationNode source, final CheckedFunction<I, V, SerializationException> completer) throws SerializationException {
         final I intermediate = this.instanceFactory.begin();
-        @MonotonicNonNull List<FieldData<I, V>> unseenFields = null;
+        @Nullable List<FieldData<I, V>> unseenFields = null;
 
         @Nullable SerializationException failure = null;
         for (final FieldData<I, V> field : this.fields) {

@@ -16,7 +16,7 @@
  */
 package org.spongepowered.configurate.reactive;
 
-import org.checkerframework.checker.nullness.qual.Nullable;
+import org.jspecify.annotations.Nullable;
 import org.spongepowered.configurate.util.CheckedFunction;
 
 import java.util.concurrent.Executor;
@@ -37,7 +37,7 @@ import java.util.concurrent.ForkJoinPool;
  * @param <O> the type produced
  * @since 4.0.0
  */
-public interface Processor<I, O> extends Publisher<O>, Subscriber<I> {
+public interface Processor<I extends @Nullable Object, O extends @Nullable Object> extends Publisher<O>, Subscriber<I> {
 
     /**
      * Create a {@link Processor} instance that simply broadcasts submitted
@@ -48,7 +48,7 @@ public interface Processor<I, O> extends Publisher<O>, Subscriber<I> {
      * @return a new processor instance
      * @since 4.0.0
      */
-    static <V> Processor.Iso<V> create() {
+    static <V extends @Nullable Object> Processor.Iso<V> create() {
         return create(ForkJoinPool.commonPool());
     }
 
@@ -61,7 +61,7 @@ public interface Processor<I, O> extends Publisher<O>, Subscriber<I> {
      * @return a new processor instance
      * @since 4.0.0
      */
-    static <V> Processor.Iso<V> create(final Executor executor) {
+    static <V extends @Nullable Object> Processor.Iso<V> create(final Executor executor) {
         return new ProcessorImpl<>(executor);
     }
 
@@ -72,7 +72,7 @@ public interface Processor<I, O> extends Publisher<O>, Subscriber<I> {
      * @return a new transactional processor
      * @since 4.0.0
      */
-    static <V> Processor.TransactionalIso<V> createTransactional() {
+    static <V extends @Nullable Object> Processor.TransactionalIso<V> createTransactional() {
         return createTransactional(ForkJoinPool.commonPool());
     }
 
@@ -86,7 +86,7 @@ public interface Processor<I, O> extends Publisher<O>, Subscriber<I> {
      * @return a new transactional processor
      * @since 4.0.0
      */
-    static <V> Processor.TransactionalIso<V> createTransactional(final Executor exec) {
+    static <V extends @Nullable Object> Processor.TransactionalIso<V> createTransactional(final Executor exec) {
         return new TransactionalProcessorImpl<>(exec);
     }
 
@@ -94,7 +94,7 @@ public interface Processor<I, O> extends Publisher<O>, Subscriber<I> {
      * {@inheritDoc}
      */
     @Override
-    default <R> Processor<O, R> map(final CheckedFunction<? super O, ? extends R, TransactionFailedException> mapper) {
+    default <R extends @Nullable Object> Processor<O, R> map(final CheckedFunction<? super O, ? extends R, TransactionFailedException> mapper) {
         return new MappedProcessor<>(mapper, this);
     }
 
@@ -136,7 +136,7 @@ public interface Processor<I, O> extends Publisher<O>, Subscriber<I> {
      * @param <V> the input and output type
      * @since 4.0.0
      */
-    interface Iso<V> extends Processor<V, V> {
+    interface Iso<V extends @Nullable Object> extends Processor<V, V> {
         @Override
         default void inject(final V element) {
             submit(element);
@@ -150,7 +150,8 @@ public interface Processor<I, O> extends Publisher<O>, Subscriber<I> {
      * @param <O> output type
      * @since 4.0.0
      */
-    interface Transactional<I, O> extends Processor<I, O>, Publisher<O>, TransactionalSubscriber<I> {
+    interface Transactional<I extends @Nullable Object, O extends @Nullable Object>
+        extends Processor<I, O>, Publisher<O>, TransactionalSubscriber<I> {
     }
 
     /**
@@ -159,7 +160,7 @@ public interface Processor<I, O> extends Publisher<O>, Subscriber<I> {
      * @param <V> input/output type
      * @since 4.0.0
      */
-    interface TransactionalIso<V> extends Transactional<V, V>, Iso<V> {
+    interface TransactionalIso<V extends @Nullable Object> extends Transactional<V, V>, Iso<V> {
 
     }
 

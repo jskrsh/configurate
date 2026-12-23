@@ -16,8 +16,7 @@
  */
 package org.spongepowered.configurate.reactive;
 
-import org.checkerframework.checker.nullness.qual.MonotonicNonNull;
-import org.checkerframework.checker.nullness.qual.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -32,11 +31,11 @@ import java.util.concurrent.Executor;
  *
  * @param <V> value type
  */
-class CachedPublisher<V> implements Publisher.Cached<V>, AutoCloseable {
+class CachedPublisher<V extends @Nullable Object> implements Publisher.Cached<V>, AutoCloseable {
 
     private final Publisher<V> parent;
     private final Set<Subscriber<? super V>> subscribers = ConcurrentHashMap.newKeySet();
-    private volatile @MonotonicNonNull V value;
+    private volatile @Nullable V value;
     private final Disposable closer;
 
     CachedPublisher(final Publisher<V> parent, final @Nullable V initialValue) {

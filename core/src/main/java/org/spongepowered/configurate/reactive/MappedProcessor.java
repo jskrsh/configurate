@@ -16,13 +16,13 @@
  */
 package org.spongepowered.configurate.reactive;
 
-import org.checkerframework.checker.nullness.qual.Nullable;
+import org.jspecify.annotations.Nullable;
 import org.spongepowered.configurate.util.CheckedFunction;
 
 import java.util.concurrent.Executor;
 import java.util.concurrent.atomic.AtomicReference;
 
-class MappedProcessor<I, O> implements Processor.Transactional<I, O> {
+class MappedProcessor<I extends @Nullable Object, O extends @Nullable Object> implements Processor.Transactional<I, O> {
 
     private final Processor.TransactionalIso<O> processor;
     private final AtomicReference<Disposable> disposable = new AtomicReference<>();

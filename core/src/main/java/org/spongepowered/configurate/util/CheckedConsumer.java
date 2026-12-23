@@ -16,6 +16,8 @@
  */
 package org.spongepowered.configurate.util;
 
+import org.jspecify.annotations.Nullable;
+
 import java.util.function.Consumer;
 
 /**
@@ -27,7 +29,7 @@ import java.util.function.Consumer;
  * @since 4.0.0
  */
 @FunctionalInterface
-public interface CheckedConsumer<V, E extends Throwable> {
+public interface CheckedConsumer<V extends @Nullable Object, E extends Throwable> {
 
     /**
      * Accept a value.
@@ -46,7 +48,7 @@ public interface CheckedConsumer<V, E extends Throwable> {
      * @return a function that executes the provided consumer
      * @since 4.0.0
      */
-    static <V> CheckedConsumer<V, RuntimeException> from(final Consumer<V> consumer) {
+    static <V extends @Nullable Object> CheckedConsumer<V, RuntimeException> from(final Consumer<V> consumer) {
         return consumer::accept;
     }
 

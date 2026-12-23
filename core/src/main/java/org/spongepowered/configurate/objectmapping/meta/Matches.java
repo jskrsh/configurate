@@ -16,8 +16,6 @@
  */
 package org.spongepowered.configurate.objectmapping.meta;
 
-import org.checkerframework.checker.regex.qual.Regex;
-
 import java.lang.annotation.Documented;
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
@@ -44,7 +42,7 @@ public @interface Matches {
      * @return pattern to test against
      * @since 4.0.0
      */
-    @Regex String value();
+    String value();
 
     /**
      * Flags to pass to the compiled {@link Pattern}.

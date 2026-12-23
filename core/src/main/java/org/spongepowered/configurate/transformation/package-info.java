@@ -23,8 +23,7 @@
  * class, and provide simple, chained, and versioned transformations for
  * any node.
  */
-@DefaultQualifier(NonNull.class)
+@NullMarked
 package org.spongepowered.configurate.transformation;
 
-import org.checkerframework.checker.nullness.qual.NonNull;
-import org.checkerframework.framework.qual.DefaultQualifier;
+import org.jspecify.annotations.NullMarked;

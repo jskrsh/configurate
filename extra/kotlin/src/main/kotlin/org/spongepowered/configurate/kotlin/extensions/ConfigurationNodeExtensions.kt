@@ -57,7 +57,7 @@ operator fun ConfigurationNode.contains(path: Any): Boolean {
  * @see ConfigurationNode.get
  */
 @Throws(SerializationException::class)
-inline fun <reified V> ConfigurationNode.get(): V? {
+inline fun <reified V : Any> ConfigurationNode.get(): V? {
     return get(typeTokenOf<V>())
 }
 
@@ -67,7 +67,7 @@ inline fun <reified V> ConfigurationNode.get(): V? {
  * @see ConfigurationNode.get
  */
 @Throws(SerializationException::class)
-inline fun <reified V> ConfigurationNode.get(default: V): V {
+inline fun <reified V : Any> ConfigurationNode.get(default: V): V {
     return get(typeTokenOf(), default)
 }
 
@@ -104,7 +104,7 @@ fun <T : Any> ConfigurationNode.get(type: KClass<T>, default: () -> T): T {
  * @see ConfigurationNode.get
  */
 @Throws(SerializationException::class)
-inline fun <reified V> ConfigurationNode.get(noinline default: () -> V): V {
+inline fun <reified V : Any> ConfigurationNode.get(noinline default: () -> V): V {
     return get(typeTokenOf<V>(), default)
 }
 
@@ -114,7 +114,7 @@ inline fun <reified V> ConfigurationNode.get(noinline default: () -> V): V {
  * @see ConfigurationNode.set
  */
 @Throws(SerializationException::class)
-inline fun <reified V> ConfigurationNode.typedSet(value: V?) {
+inline fun <reified V : Any> ConfigurationNode.typedSet(value: V?) {
     set(typeTokenOf(), value)
 }
 

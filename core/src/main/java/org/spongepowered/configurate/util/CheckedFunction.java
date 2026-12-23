@@ -18,7 +18,7 @@ package org.spongepowered.configurate.util;
 
 import static java.util.Objects.requireNonNull;
 
-import org.checkerframework.checker.nullness.qual.NonNull;
+import org.jspecify.annotations.Nullable;
 
 import java.util.function.Function;
 
@@ -31,7 +31,7 @@ import java.util.function.Function;
  * @since 4.0.0
  */
 @FunctionalInterface
-public interface CheckedFunction<I, O, E extends Exception> {
+public interface CheckedFunction<I extends @Nullable Object, O extends @Nullable Object, E extends Exception> {
 
     /**
      * Perform the action.
@@ -52,7 +52,7 @@ public interface CheckedFunction<I, O, E extends Exception> {
      * @return the function as a checked function
      * @since 4.0.0
      */
-    static <I, O> CheckedFunction<I, O, RuntimeException> from(final Function<I, @NonNull O> func) {
+    static <I, O> CheckedFunction<I, O, RuntimeException> from(final Function<I, O> func) {
         return requireNonNull(func, "func")::apply;
     }
 

@@ -24,8 +24,7 @@ import net.kyori.option.Option;
 import net.kyori.option.OptionSchema;
 import net.kyori.option.OptionState;
 import net.kyori.option.value.ValueSource;
-import org.checkerframework.checker.nullness.qual.MonotonicNonNull;
-import org.checkerframework.checker.nullness.qual.Nullable;
+import org.jspecify.annotations.Nullable;
 import org.spongepowered.configurate.ConfigurateException;
 import org.spongepowered.configurate.ConfigurationNode;
 import org.spongepowered.configurate.ConfigurationOptions;
@@ -285,7 +284,7 @@ public abstract class AbstractConfigurationLoader<N extends ScopedConfigurationN
 
         @Deprecated
         protected HeaderMode headerMode;
-        private OptionState.@MonotonicNonNull Builder optionBuilder;
+        private OptionState.@Nullable Builder optionBuilder;
         private @Nullable OptionState optionState;
         protected @Nullable Callable<BufferedReader> source;
         protected @Nullable Callable<BufferedWriter> sink;

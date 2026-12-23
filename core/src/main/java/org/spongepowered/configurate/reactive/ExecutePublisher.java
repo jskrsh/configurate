@@ -16,6 +16,7 @@
  */
 package org.spongepowered.configurate.reactive;
 
+import org.jspecify.annotations.Nullable;
 import org.spongepowered.configurate.util.CheckedSupplier;
 
 import java.util.concurrent.CompletableFuture;
@@ -31,7 +32,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  *
  * @param <V> value type
  */
-class ExecutePublisher<V> implements Publisher<V> {
+class ExecutePublisher<V extends @Nullable Object> implements Publisher<V> {
 
     private final CompletableFuture<V> actor;
     private final Executor executor;

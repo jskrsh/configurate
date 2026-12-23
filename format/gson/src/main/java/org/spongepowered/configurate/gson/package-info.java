@@ -19,8 +19,7 @@
  *
  * <p>Currently, this format is implemented using the <a href="https://github.com/google/gson/">Google Gson</a> library.</p>
  */
-@DefaultQualifier(NonNull.class)
+@NullMarked
 package org.spongepowered.configurate.gson;
 
-import org.checkerframework.checker.nullness.qual.NonNull;
-import org.checkerframework.framework.qual.DefaultQualifier;
+import org.jspecify.annotations.NullMarked;

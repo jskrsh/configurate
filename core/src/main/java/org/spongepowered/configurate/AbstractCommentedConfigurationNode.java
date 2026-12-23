@@ -16,8 +16,7 @@
  */
 package org.spongepowered.configurate;
 
-import org.checkerframework.checker.nullness.qual.NonNull;
-import org.checkerframework.checker.nullness.qual.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicReferenceFieldUpdater;
@@ -35,7 +34,7 @@ abstract class AbstractCommentedConfigurationNode<N extends CommentedConfigurati
         super(parent, copyOf);
     }
 
-    protected AbstractCommentedConfigurationNode(final @Nullable Object key, final @Nullable A parent, final @NonNull ConfigurationOptions options) {
+    protected AbstractCommentedConfigurationNode(final @Nullable Object key, final @Nullable A parent, final ConfigurationOptions options) {
         super(key, parent, options);
     }
 

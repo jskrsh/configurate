@@ -18,8 +18,7 @@
  * Configuration loader for the <a href="https://www.w3.org/TR/xml/">XML</a>
  * format.
  */
-@DefaultQualifier(NonNull.class)
+@NullMarked
 package org.spongepowered.configurate.xml;
 
-import org.checkerframework.checker.nullness.qual.NonNull;
-import org.checkerframework.framework.qual.DefaultQualifier;
+import org.jspecify.annotations.NullMarked;

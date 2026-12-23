@@ -20,8 +20,7 @@
  * <p>Comments are preserved when they are attached to a value. Free-standing
  * comments, other than the header, are discarded.</p>
  */
-@DefaultQualifier(NonNull.class)
+@NullMarked
 package org.spongepowered.configurate.toml;
 
-import org.checkerframework.checker.nullness.qual.NonNull;
-import org.checkerframework.framework.qual.DefaultQualifier;
+import org.jspecify.annotations.NullMarked;

@@ -16,6 +16,8 @@
  */
 package org.spongepowered.configurate.reactive;
 
+import org.jspecify.annotations.Nullable;
+
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
@@ -26,7 +28,7 @@ import java.util.concurrent.locks.ReentrantLock;
  * @param <V> value type
  * @since 4.0.0
  */
-interface TransactionalRegistration<V> extends AbstractProcessor.Registration<V> {
+interface TransactionalRegistration<V extends @Nullable Object> extends AbstractProcessor.Registration<V> {
 
     TransactionalProcessorImpl<V> holder();
 
@@ -59,7 +61,7 @@ interface TransactionalRegistration<V> extends AbstractProcessor.Registration<V>
      *
      * @param <V> the value type
      */
-    class Wrapped<V> implements TransactionalRegistration<V> {
+    class Wrapped<V extends @Nullable Object> implements TransactionalRegistration<V> {
 
         private final AtomicReference<V> active = new AtomicReference<>();
         private final TransactionalProcessorImpl<V> holder;
@@ -112,7 +114,7 @@ interface TransactionalRegistration<V> extends AbstractProcessor.Registration<V>
      *
      * @param <V> value type
      */
-    class Fully<V> implements TransactionalRegistration<V> {
+    class Fully<V extends @Nullable Object> implements TransactionalRegistration<V> {
 
         private final TransactionalProcessorImpl<V> holder;
         private final TransactionalSubscriber<? super V> sub;

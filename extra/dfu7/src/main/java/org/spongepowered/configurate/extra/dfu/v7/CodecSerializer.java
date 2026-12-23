@@ -22,8 +22,7 @@ import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.DynamicOps;
-import org.checkerframework.checker.nullness.qual.NonNull;
-import org.checkerframework.checker.nullness.qual.Nullable;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.spongepowered.configurate.ConfigurationNode;
@@ -59,7 +58,7 @@ final class CodecSerializer<V> implements TypeSerializer<V> {
     }
 
     @Override
-    public V deserialize(final @NonNull Type type, final @NonNull ConfigurationNode value) throws SerializationException {
+    public V deserialize(final Type type, final ConfigurationNode value) throws SerializationException {
         final DataResult<Pair<V, ConfigurationNode>> result = this.codec.decode(opsFor(value), value);
         final DataResult./* @Nullable */ Error<Pair<V, ConfigurationNode>> error = result.error().orElse(null);
         if (error != null) {
@@ -70,7 +69,7 @@ final class CodecSerializer<V> implements TypeSerializer<V> {
     }
 
     @Override
-    public void serialize(final @NonNull Type type, final @Nullable V obj, final @NonNull ConfigurationNode value)
+    public void serialize(final Type type, final @Nullable V obj, final ConfigurationNode value)
             throws SerializationException {
         final DataResult<ConfigurationNode> result = this.codec.encode(obj, opsFor(value), value);
         final DataResult./* @Nullable */ Error<ConfigurationNode> error = result.error().orElse(null);

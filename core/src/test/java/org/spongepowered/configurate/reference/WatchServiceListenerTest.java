@@ -19,7 +19,7 @@ package org.spongepowered.configurate.reference;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTimeout;
 
-import org.checkerframework.checker.nullness.qual.MonotonicNonNull;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Disabled;
@@ -42,7 +42,7 @@ import java.util.concurrent.atomic.AtomicReference;
 
 class WatchServiceListenerTest {
 
-    private static @MonotonicNonNull WatchServiceListener listener;
+    private static @Nullable WatchServiceListener listener;
 
     @BeforeAll
     public static void prepareClass() throws IOException {

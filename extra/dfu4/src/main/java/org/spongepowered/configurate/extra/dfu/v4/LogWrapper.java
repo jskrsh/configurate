@@ -17,7 +17,7 @@
 package org.spongepowered.configurate.extra.dfu.v4;
 
 import org.apache.logging.log4j.LogManager;
-import org.checkerframework.checker.nullness.qual.Nullable;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.LoggerFactory;
 
 import java.util.function.Supplier;

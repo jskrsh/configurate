@@ -16,7 +16,7 @@
  */
 package org.spongepowered.configurate.serialize;
 
-import org.checkerframework.checker.nullness.qual.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.lang.reflect.AnnotatedType;
 import java.util.function.Predicate;

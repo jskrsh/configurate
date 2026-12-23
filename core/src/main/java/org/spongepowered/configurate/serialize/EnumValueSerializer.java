@@ -19,7 +19,7 @@ package org.spongepowered.configurate.serialize;
 import static io.leangen.geantyref.GenericTypeReflector.erase;
 
 import io.leangen.geantyref.TypeToken;
-import org.checkerframework.checker.nullness.qual.Nullable;
+import org.jspecify.annotations.Nullable;
 import org.spongepowered.configurate.util.EnumLookup;
 
 import java.lang.reflect.Type;

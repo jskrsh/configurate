@@ -60,12 +60,12 @@ fun dataClassFieldDiscoverer(): FieldDiscoverer<*> {
 }
 
 /** Get an object mapper for the type [T] using the default object mapper factory */
-inline fun <reified T> objectMapper(): ObjectMapper<T> {
+inline fun <reified T : Any> objectMapper(): ObjectMapper<T> {
     return objectMapperFactory()[typeTokenOf()]
 }
 
 /** Get an object mapper bound to the instance of [T], resolving type parameters */
-inline fun <reified T> T.toNode(target: ConfigurationNode) {
+inline fun <reified T : Any> T.toNode(target: ConfigurationNode) {
     return objectMapperFactory().get<T>().save(this, target)
 }
 
@@ -81,7 +81,7 @@ inline fun <reified T> T.toNode(target: ConfigurationNode) {
  * See [KT-39369](https://youtrack.jetbrains.com/issue/KT-39369) for details.
  */
 private object DataClassFieldDiscoverer : FieldDiscoverer<MutableMap<KParameter, Any?>> {
-    override fun <V> discover(
+    override fun <V : Any> discover(
         target: AnnotatedType,
         collector: FieldDiscoverer.FieldCollector<MutableMap<KParameter, Any?>, V>,
     ): FieldDiscoverer.InstanceFactory<MutableMap<KParameter, Any?>>? {
@@ -102,12 +102,12 @@ private object DataClassFieldDiscoverer : FieldDiscoverer<MutableMap<KParameter,
 
             @Suppress("UNCHECKED_CAST")
             collector.accept(
-                param.name,
+                field.name,
                 resolvedType,
                 combinedAnnotations(
                     param.type.javaElement,
                     param.javaElement,
-                    field.javaField,
+                    field.javaElement,
                 ), // type, backing field, etc
                 // deserializer
                 { intermediate, arg, implicitProvider ->

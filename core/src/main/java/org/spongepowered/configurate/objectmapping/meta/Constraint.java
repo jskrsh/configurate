@@ -16,7 +16,7 @@
  */
 package org.spongepowered.configurate.objectmapping.meta;
 
-import org.checkerframework.checker.nullness.qual.Nullable;
+import org.jspecify.annotations.Nullable;
 import org.spongepowered.configurate.serialize.SerializationException;
 
 import java.lang.annotation.Annotation;

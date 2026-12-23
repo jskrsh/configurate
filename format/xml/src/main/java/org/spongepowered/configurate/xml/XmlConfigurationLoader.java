@@ -18,8 +18,7 @@ package org.spongepowered.configurate.xml;
 
 import net.kyori.option.Option;
 import net.kyori.option.OptionSchema;
-import org.checkerframework.checker.nullness.qual.NonNull;
-import org.checkerframework.checker.nullness.qual.Nullable;
+import org.jspecify.annotations.Nullable;
 import org.spongepowered.configurate.AttributedConfigurationNode;
 import org.spongepowered.configurate.CommentedConfigurationNodeIntermediary;
 import org.spongepowered.configurate.ConfigurateException;
@@ -106,7 +105,7 @@ public final class XmlConfigurationLoader extends AbstractConfigurationLoader<At
      * @return a new builder
      * @since 4.0.0
      */
-    public static @NonNull Builder builder() {
+    public static Builder builder() {
         return new Builder();
     }
 
@@ -187,7 +186,7 @@ public final class XmlConfigurationLoader extends AbstractConfigurationLoader<At
          * @return this builder (for chaining)
          * @since 4.0.0
          */
-        public @NonNull Builder indent(final int indent) {
+        public Builder indent(final int indent) {
             this.optionStateBuilder().value(INDENT, indent);
             return this;
         }
@@ -242,7 +241,7 @@ public final class XmlConfigurationLoader extends AbstractConfigurationLoader<At
          * @return the default tag name
          * @since 4.0.0
          */
-        public @NonNull String defaultTagName() {
+        public String defaultTagName() {
             return this.optionState().value(DEFAULT_TAG_NAME);
         }
 
@@ -407,7 +406,7 @@ public final class XmlConfigurationLoader extends AbstractConfigurationLoader<At
     }
 
     @Override
-    public @NonNull AttributedConfigurationNode load(@NonNull ConfigurationOptions options) throws ParsingException {
+    public AttributedConfigurationNode load(ConfigurationOptions options) throws ParsingException {
         if (this.source == null) {
             throw new ParsingException(-1, -1, "", "No source present to read from!", null);
         }

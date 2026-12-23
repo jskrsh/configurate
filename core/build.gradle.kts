@@ -13,8 +13,8 @@ configurate.useAutoValue()
 dependencies {
     api(libs.geantyref)
     api(libs.option)
-    testImplementation(libs.checkerQual)
-    compileOnlyApi(libs.checkerQual)
+    testImplementation(libs.jspecify)
+    compileOnlyApi(libs.jspecify)
     testImplementation(libs.guava)
 }
 

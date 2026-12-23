@@ -18,7 +18,7 @@ package org.spongepowered.configurate.reference;
 
 import static java.util.Objects.requireNonNull;
 
-import org.checkerframework.checker.nullness.qual.Nullable;
+import org.jspecify.annotations.Nullable;
 import org.spongepowered.configurate.reactive.Disposable;
 import org.spongepowered.configurate.reactive.Processor;
 import org.spongepowered.configurate.reactive.Subscriber;

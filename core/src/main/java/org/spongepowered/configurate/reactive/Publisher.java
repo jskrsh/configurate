@@ -18,7 +18,7 @@ package org.spongepowered.configurate.reactive;
 
 import static java.util.Objects.requireNonNull;
 
-import org.checkerframework.checker.nullness.qual.Nullable;
+import org.jspecify.annotations.Nullable;
 import org.spongepowered.configurate.util.CheckedFunction;
 import org.spongepowered.configurate.util.CheckedSupplier;
 
@@ -34,7 +34,7 @@ import java.util.concurrent.ForkJoinPool;
  * @param <V> the type of notification received by subscribers
  * @since 4.0.0
  */
-public interface Publisher<V> {
+public interface Publisher<V extends @Nullable Object> {
 
     /**
      * Execute an action returning a single value on the common {@link ForkJoinPool},
@@ -49,7 +49,7 @@ public interface Publisher<V> {
      * @return a publisher
      * @since 4.0.0
      */
-    static <V, E extends Exception> Publisher<V> execute(final CheckedSupplier<V, E> action) {
+    static <V extends @Nullable Object, E extends Exception> Publisher<V> execute(final CheckedSupplier<V, E> action) {
         return execute(action, ForkJoinPool.commonPool());
     }
 
@@ -67,7 +67,7 @@ public interface Publisher<V> {
      * @return a publisher
      * @since 4.0.0
      */
-    static <V, E extends Exception> Publisher<V> execute(final CheckedSupplier<V, E> action, final Executor executor) {
+    static <V extends @Nullable Object, E extends Exception> Publisher<V> execute(final CheckedSupplier<V, E> action, final Executor executor) {
         return new ExecutePublisher<>(requireNonNull(action, "action"), requireNonNull(executor, "executor"));
     }
 
@@ -101,7 +101,7 @@ public interface Publisher<V> {
      * @return a new publisher
      * @since 4.0.0
      */
-    default <R> Publisher<R> map(final CheckedFunction<? super V, ? extends R, TransactionFailedException> mapper) {
+    default <R extends @Nullable Object> Publisher<R> map(final CheckedFunction<? super V, ? extends R, TransactionFailedException> mapper) {
         return new MappedProcessor<>(mapper, this);
     }
 
@@ -141,7 +141,7 @@ public interface Publisher<V> {
      * @param <V> value type
      * @since 4.0.0
      */
-    interface Cached<V> extends Publisher<V> {
+    interface Cached<V extends @Nullable Object> extends Publisher<V> {
 
         /**
          * Get the last cached value.

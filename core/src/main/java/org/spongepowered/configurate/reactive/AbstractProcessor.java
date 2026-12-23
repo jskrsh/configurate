@@ -16,7 +16,7 @@
  */
 package org.spongepowered.configurate.reactive;
 
-import org.checkerframework.checker.nullness.qual.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.util.Iterator;
 import java.util.Set;
@@ -31,7 +31,7 @@ import java.util.function.Consumer;
  * @param <V> value type
  * @param <R> registration type
  */
-abstract class AbstractProcessor<V, R extends AbstractProcessor.Registration<V>> implements Processor.Iso<V> {
+abstract class AbstractProcessor<V extends @Nullable Object, R extends AbstractProcessor.Registration<V>> implements Processor.Iso<V> {
 
     private static final int CLOSED_VALUE = Integer.MIN_VALUE / 2;
     final AtomicInteger subscriberCount = new AtomicInteger();
@@ -136,7 +136,7 @@ abstract class AbstractProcessor<V, R extends AbstractProcessor.Registration<V>>
      * <p>methods mostly replicate those in {@link Subscriber}, delegating to
      * the underlying class
      */
-    protected interface Registration<V> extends Disposable {
+    protected interface Registration<V extends @Nullable Object> extends Disposable {
 
         void submit(V value);
 

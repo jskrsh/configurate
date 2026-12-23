@@ -16,15 +16,14 @@
  */
 package org.spongepowered.configurate;
 
-import org.checkerframework.checker.nullness.qual.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.util.Collections;
 
 /**
  * A {@link ConfigValue} which holds no value.
  */
-final class NullConfigValue<N extends @Nullable ScopedConfigurationNode<N>,
-        A extends @Nullable AbstractConfigurationNode<N, A>> implements ConfigValue<N, A> {
+final class NullConfigValue<N extends ScopedConfigurationNode<N>, A extends AbstractConfigurationNode<N, A>> implements ConfigValue<N, A> {
 
     @SuppressWarnings("rawtypes")
     private static final NullConfigValue INSTANCE = new NullConfigValue();

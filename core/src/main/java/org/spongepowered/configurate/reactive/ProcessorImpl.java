@@ -16,13 +16,13 @@
  */
 package org.spongepowered.configurate.reactive;
 
-import org.checkerframework.checker.nullness.qual.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.util.Iterator;
 import java.util.concurrent.Executor;
 
 // Java 9 has reactive API... but we can't use that :(
-class ProcessorImpl<V> extends AbstractProcessor<V, RegistrationImpl<V>> implements Processor.Iso<V> {
+class ProcessorImpl<V extends @Nullable Object> extends AbstractProcessor<V, RegistrationImpl<V>> implements Processor.Iso<V> {
 
     ProcessorImpl(final Executor exec) {
         super(exec);

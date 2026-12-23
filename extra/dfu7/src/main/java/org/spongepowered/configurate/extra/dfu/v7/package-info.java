@@ -22,8 +22,7 @@
  * <p>This module is also compatible with DataFixerUpper v8, since
  * there were no major API changes.</p>
  */
-@DefaultQualifier(NonNull.class)
+@NullMarked
 package org.spongepowered.configurate.extra.dfu.v7;
 
-import org.checkerframework.checker.nullness.qual.NonNull;
-import org.checkerframework.framework.qual.DefaultQualifier;
+import org.jspecify.annotations.NullMarked;

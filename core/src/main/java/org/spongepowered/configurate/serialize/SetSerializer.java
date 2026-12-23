@@ -17,7 +17,7 @@
 package org.spongepowered.configurate.serialize;
 
 import io.leangen.geantyref.GenericTypeReflector;
-import org.checkerframework.checker.nullness.qual.Nullable;
+import org.jspecify.annotations.Nullable;
 import org.spongepowered.configurate.util.CheckedConsumer;
 
 import java.lang.reflect.AnnotatedParameterizedType;
