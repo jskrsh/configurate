@@ -1,11 +1,8 @@
-import static org.eclipse.jgit.lib.Repository.shortenRefName
-
 plugins {
     alias(libs.plugins.kotlin) apply false
     alias(libs.plugins.dokka) apply false
     alias(libs.plugins.detekt) apply false
     alias(libs.plugins.aggregateJavadoc)
-    alias(libs.plugins.gitPublish)
     alias(libs.plugins.indra.git)
     alias(libs.plugins.indra.sonatype)
     alias(libs.plugins.nexusPublish)
@@ -44,35 +41,4 @@ tasks.register('test') {
 }
 tasks.check {
     dependsOn('test')
-}
-
-gitPublish {
-    def repo = indraGit.git()
-    if (repo != null) {
-        repo.remoteList().call().find { config -> config.name == "origin" }?.with { remote ->
-            repoUri.set((remote.pushURIs.find() ?: remote.URIs.first()).toPrivateString())
-            referenceRepoUri.set(project.rootDir.toURI().toString())
-        }
-    }
-
-    branch = "gh-pages"
-    contents {
-        from("src/site") {
-            def versionProvider = { 
-                ([project.version as String] + indraGit.tags().collect { tag -> shortenRefName(tag.name) }.reverse())
-                    .unique()
-                    .findAll { tag -> repoDir.get().dir(tag).getAsFile().exists() || tag == project.version }
-            }
-            expand project: project, versions: versionProvider
-        }
-        from(tasks.aggregateJavadoc) {
-            into("$version/apidocs")
-        }
-    }
-
-    preserve {
-        include(".gitattributes")
-        include("**/") // include everything in directories
-        exclude("/*.html")
-    }
 }
