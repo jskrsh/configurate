@@ -45,6 +45,7 @@ import org.spongepowered.configurate.gson.GsonConfigurationLoader
 import org.spongepowered.configurate.hocon.HoconConfigurationLoader
 import org.spongepowered.configurate.loader.ConfigurationLoader
 import org.spongepowered.configurate.loader.HeaderMode
+import org.spongepowered.configurate.toml.TomlConfigurationLoader
 import org.spongepowered.configurate.xml.XmlConfigurationLoader
 import org.spongepowered.configurate.yaml.NodeStyle
 import org.spongepowered.configurate.yaml.YamlConfigurationLoader
@@ -108,7 +109,7 @@ class Tool :
             autoEnvvarPrefix = "CONFIGURATE"
             console = JAnsiConsole()
         }
-        subcommands(Xml(), Yaml(), Json(), Hocon())
+        subcommands(Xml(), Yaml(), Json(), Hocon(), Toml())
     }
 
     override fun run() = Unit
@@ -277,6 +278,13 @@ class Hocon : FormatSubcommand<CommentedConfigurationNode>("HOCON") {
 
     override fun createLoader(): ConfigurationLoader<CommentedConfigurationNode> {
         return HoconConfigurationLoader.builder().headerMode(header).path(path).build()
+    }
+}
+
+class Toml : FormatSubcommand<CommentedConfigurationNode>("TOML") {
+
+    override fun createLoader(): ConfigurationLoader<CommentedConfigurationNode> {
+        return TomlConfigurationLoader.builder().headerMode(header).path(path).build()
     }
 }
 

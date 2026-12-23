@@ -1,0 +1,8 @@
+"dotted.key" = 1
+
+[server]
+  # where to listen
+  host = "localhost"
+
+  [server.tls]
+    enabled = true

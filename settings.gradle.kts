@@ -49,7 +49,7 @@ rootProject.name = "configurate-parent"
 listOf("core", "tool", "bom", "examples").forEach { include(":$it") }
 
 // formats
-listOf("gson", "hocon", "jackson", "xml", "yaml").forEach { include(":format:$it") }
+listOf("gson", "hocon", "jackson", "toml", "xml", "yaml").forEach { include(":format:$it") }
 
 // extras
 listOf("kotlin", "guice", "dfu2", "dfu3", "dfu4", "dfu7").forEach {
