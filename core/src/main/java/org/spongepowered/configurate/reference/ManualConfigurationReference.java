@@ -19,8 +19,7 @@ package org.spongepowered.configurate.reference;
 import static java.util.Objects.requireNonNull;
 
 import io.leangen.geantyref.TypeToken;
-import org.checkerframework.checker.nullness.qual.MonotonicNonNull;
-import org.checkerframework.checker.nullness.qual.Nullable;
+import org.jspecify.annotations.Nullable;
 import org.spongepowered.configurate.ConfigurateException;
 import org.spongepowered.configurate.ConfigurationNode;
 import org.spongepowered.configurate.NodePath;
@@ -39,7 +38,7 @@ import java.util.function.Function;
  */
 class ManualConfigurationReference<N extends ScopedConfigurationNode<N>> implements ConfigurationReference<N> {
 
-    protected volatile @MonotonicNonNull N node;
+    protected volatile @Nullable N node;
     private final ConfigurationLoader<? extends N> loader;
     protected final Processor.TransactionalIso<N> updateListener;
     protected final Processor.Iso<Map.Entry<ErrorPhase, Throwable>> errorListener;

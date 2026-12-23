@@ -28,8 +28,7 @@
  * implementations. See the method documentation for each field discoverer to
  * understand the limitations in each type.</p>
  */
-@DefaultQualifier(NonNull.class)
+@NullMarked
 package org.spongepowered.configurate.objectmapping;
 
-import org.checkerframework.checker.nullness.qual.NonNull;
-import org.checkerframework.framework.qual.DefaultQualifier;
+import org.jspecify.annotations.NullMarked;

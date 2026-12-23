@@ -16,6 +16,8 @@
  */
 package org.spongepowered.configurate.reactive;
 
+import org.jspecify.annotations.Nullable;
+
 /**
  * A subscriber that is transaction-aware. As opposed to standard Subscribers
  * which receive simple value events, transactional subscribers receive a series
@@ -30,7 +32,7 @@ package org.spongepowered.configurate.reactive;
  * @param <V> the value handled by this subscriber
  * @since 4.0.0
  */
-public interface TransactionalSubscriber<V> extends Subscriber<V> {
+public interface TransactionalSubscriber<V extends @Nullable Object> extends Subscriber<V> {
 
     @Override
     default void submit(final V item) {

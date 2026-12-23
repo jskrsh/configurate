@@ -18,8 +18,7 @@
  * An extension to the object mapper that will create constructors
  * using Guice {@link com.google.inject.Injector}s.
  */
-@DefaultQualifier(NonNull.class)
+@NullMarked
 package org.spongepowered.configurate.objectmapping.guice;
 
-import org.checkerframework.checker.nullness.qual.NonNull;
-import org.checkerframework.framework.qual.DefaultQualifier;
+import org.jspecify.annotations.NullMarked;

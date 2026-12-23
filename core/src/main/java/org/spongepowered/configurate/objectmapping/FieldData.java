@@ -20,7 +20,7 @@ import static io.leangen.geantyref.GenericTypeReflector.box;
 import static io.leangen.geantyref.GenericTypeReflector.erase;
 
 import com.google.auto.value.AutoValue;
-import org.checkerframework.checker.nullness.qual.Nullable;
+import org.jspecify.annotations.Nullable;
 import org.spongepowered.configurate.ConfigurationNode;
 import org.spongepowered.configurate.objectmapping.meta.Constraint;
 import org.spongepowered.configurate.objectmapping.meta.NodeResolver;

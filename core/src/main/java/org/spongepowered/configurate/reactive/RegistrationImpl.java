@@ -16,12 +16,14 @@
  */
 package org.spongepowered.configurate.reactive;
 
+import org.jspecify.annotations.Nullable;
+
 /**
  * A registration for non-transactional processors.
  *
  * @param <V> the value type
  */
-class RegistrationImpl<V> implements AbstractProcessor.Registration<V> {
+class RegistrationImpl<V extends @Nullable Object> implements AbstractProcessor.Registration<V> {
 
     final ProcessorImpl<V> holder;
     final Subscriber<? super V> subscriber;

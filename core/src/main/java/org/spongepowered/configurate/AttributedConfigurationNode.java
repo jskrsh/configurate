@@ -16,7 +16,7 @@
  */
 package org.spongepowered.configurate;
 
-import org.checkerframework.checker.nullness.qual.Nullable;
+import org.jspecify.annotations.Nullable;
 import org.spongepowered.configurate.util.CheckedConsumer;
 
 import java.util.Map;

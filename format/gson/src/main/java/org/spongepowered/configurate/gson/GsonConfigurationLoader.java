@@ -29,8 +29,7 @@ import com.google.gson.stream.JsonWriter;
 import com.google.gson.stream.MalformedJsonException;
 import net.kyori.option.Option;
 import net.kyori.option.OptionSchema;
-import org.checkerframework.checker.nullness.qual.NonNull;
-import org.checkerframework.checker.nullness.qual.Nullable;
+import org.jspecify.annotations.Nullable;
 import org.spongepowered.configurate.BasicConfigurationNode;
 import org.spongepowered.configurate.ConfigurateException;
 import org.spongepowered.configurate.ConfigurationNode;
@@ -74,7 +73,7 @@ public final class GsonConfigurationLoader extends AbstractConfigurationLoader<B
      * @return a new builder
      * @since 4.0.0
      */
-    public static @NonNull Builder builder() {
+    public static Builder builder() {
         return new Builder();
     }
 
@@ -146,7 +145,7 @@ public final class GsonConfigurationLoader extends AbstractConfigurationLoader<B
          * @return this builder (for chaining)
          * @since 4.0.0
          */
-        public @NonNull Builder indent(final int indent) {
+        public Builder indent(final int indent) {
             this.optionStateBuilder().value(INDENT, indent);
             return this;
         }
@@ -169,7 +168,7 @@ public final class GsonConfigurationLoader extends AbstractConfigurationLoader<B
          * @see JsonReader#setLenient(boolean)
          * @since 4.0.0
          */
-        public @NonNull Builder lenient(final boolean lenient) {
+        public Builder lenient(final boolean lenient) {
             this.optionStateBuilder().value(LENIENT, lenient);
             return this;
         }
@@ -185,7 +184,7 @@ public final class GsonConfigurationLoader extends AbstractConfigurationLoader<B
         }
 
         @Override
-        public @NonNull GsonConfigurationLoader build() {
+        public GsonConfigurationLoader build() {
             this.defaultOptions(o -> o.nativeTypes(NATIVE_TYPES));
             return new GsonConfigurationLoader(this);
         }

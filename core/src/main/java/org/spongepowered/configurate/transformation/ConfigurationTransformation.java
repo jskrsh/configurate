@@ -18,7 +18,6 @@ package org.spongepowered.configurate.transformation;
 
 import static java.util.Objects.requireNonNull;
 
-import org.checkerframework.checker.nullness.qual.NonNull;
 import org.spongepowered.configurate.ConfigurateException;
 import org.spongepowered.configurate.ConfigurationNode;
 import org.spongepowered.configurate.NodePath;
@@ -197,7 +196,7 @@ public interface ConfigurationTransformation {
          * @return this builder (for chaining)
          * @since 4.0.0
          */
-        public @NonNull VersionedBuilder addVersion(final int version, final @NonNull ConfigurationTransformation transformation) {
+        public VersionedBuilder addVersion(final int version, final ConfigurationTransformation transformation) {
             if (version < 0) {
                 throw new IllegalArgumentException("Version must be at least 0");
             }
@@ -219,7 +218,7 @@ public interface ConfigurationTransformation {
          * @return this builder
          * @since 4.0.0
          */
-        public @NonNull VersionedBuilder addVersion(final int version, final @NonNull ConfigurationTransformation... transformations) {
+        public VersionedBuilder addVersion(final int version, final ConfigurationTransformation... transformations) {
             return this.addVersion(version, chain(transformations));
         }
 
@@ -236,7 +235,7 @@ public interface ConfigurationTransformation {
          * @return this builder
          * @since 4.0.0
          */
-        public @NonNull VersionedBuilder makeVersion(final int version, final @NonNull Consumer<? super Builder> maker) {
+        public VersionedBuilder makeVersion(final int version, final Consumer<? super Builder> maker) {
             final Builder builder = builder();
             maker.accept(builder);
             return this.addVersion(version, builder.build());
@@ -248,7 +247,7 @@ public interface ConfigurationTransformation {
          * @return the transformation
          * @since 4.0.0
          */
-        public ConfigurationTransformation.@NonNull Versioned build() {
+        public ConfigurationTransformation.Versioned build() {
             if (this.versions.isEmpty()) {
                 throw new IllegalArgumentException("At least one version must be specified to build a transformation");
             }

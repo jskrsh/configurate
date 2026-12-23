@@ -18,7 +18,7 @@ package org.spongepowered.configurate.serialize;
 
 import com.google.errorprone.annotations.ForOverride;
 import io.leangen.geantyref.GenericTypeReflector;
-import org.checkerframework.checker.nullness.qual.Nullable;
+import org.jspecify.annotations.Nullable;
 import org.spongepowered.configurate.ConfigurationNode;
 import org.spongepowered.configurate.ConfigurationOptions;
 import org.spongepowered.configurate.util.CheckedConsumer;

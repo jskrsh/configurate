@@ -30,7 +30,7 @@ import org.spongepowered.configurate.serialize.TypeSerializerCollection
  * Create an object mapper with the given [Factory] for objects of type [T], accepting parameterized
  * types.
  */
-inline fun <reified T> Factory.get(): ObjectMapper<T> {
+inline fun <reified T : Any> Factory.get(): ObjectMapper<T> {
     return get(typeTokenOf())
 }
 
@@ -46,7 +46,7 @@ fun <T : Any> Factory.get(type: KClass<T>): ObjectMapper<T> {
 /**
  * Get the appropriate [TypeSerializer] for the provided type [T], or null if none is applicable.
  */
-inline fun <reified T> TypeSerializerCollection.get(): TypeSerializer<T>? {
+inline fun <reified T : Any> TypeSerializerCollection.get(): TypeSerializer<T>? {
     return get(typeTokenOf())
 }
 
@@ -65,7 +65,7 @@ fun <T : Any> TypeSerializerCollection.get(type: KClass<T>): TypeSerializer<T>? 
  */
 fun <A : Annotation> Builder.addProcessor(
     definition: KClass<A>,
-    factory: Processor.Factory<A, Any?>,
+    factory: Processor.Factory<A, Any>,
 ): Builder = addProcessor(definition.java, factory)
 
 /**
@@ -76,7 +76,7 @@ fun <A : Annotation> Builder.addProcessor(
 fun <A : Annotation, T : Any> Builder.addProcessor(
     definition: KClass<A>,
     valueType: KClass<T>,
-    factory: Processor.Factory<A, T?>,
+    factory: Processor.Factory<A, T>,
 ): Builder = addProcessor(definition.java, valueType.java, factory)
 
 /**
@@ -84,7 +84,7 @@ fun <A : Annotation, T : Any> Builder.addProcessor(
  *
  * @see Builder.addProcessor
  */
-inline fun <reified A : Annotation> Builder.addProcessor(factory: Processor.Factory<A, Any?>) =
+inline fun <reified A : Annotation> Builder.addProcessor(factory: Processor.Factory<A, Any>) =
     addProcessor(A::class, factory)
 
 /**
@@ -94,7 +94,7 @@ inline fun <reified A : Annotation> Builder.addProcessor(factory: Processor.Fact
  */
 @JvmName("addProcessorFull")
 inline fun <reified A : Annotation, reified T : Any> Builder.addProcessor(
-    factory: Processor.Factory<A, T?>
+    factory: Processor.Factory<A, T>
 ) = addProcessor(A::class, T::class, factory)
 
 // Constraints
@@ -105,7 +105,7 @@ inline fun <reified A : Annotation, reified T : Any> Builder.addProcessor(
  */
 fun <A : Annotation> Builder.addConstraint(
     definition: KClass<A>,
-    factory: Constraint.Factory<A, Any?>,
+    factory: Constraint.Factory<A, Any>,
 ): Builder = addConstraint(definition.java, factory)
 
 /**
@@ -116,7 +116,7 @@ fun <A : Annotation> Builder.addConstraint(
 fun <A : Annotation, T : Any> Builder.addConstraint(
     definition: KClass<A>,
     valueType: KClass<T>,
-    factory: Constraint.Factory<A, T?>,
+    factory: Constraint.Factory<A, T>,
 ): Builder = addConstraint(definition.java, valueType.java, factory)
 
 /**
@@ -124,7 +124,7 @@ fun <A : Annotation, T : Any> Builder.addConstraint(
  *
  * @see Builder.addConstraint
  */
-inline fun <reified A : Annotation> Builder.addConstraint(factory: Constraint.Factory<A, Any?>) =
+inline fun <reified A : Annotation> Builder.addConstraint(factory: Constraint.Factory<A, Any>) =
     addConstraint(A::class, factory)
 
 /**
@@ -134,5 +134,5 @@ inline fun <reified A : Annotation> Builder.addConstraint(factory: Constraint.Fa
  */
 @JvmName("addConstraintFull")
 inline fun <reified A : Annotation, reified T : Any> Builder.addConstraint(
-    factory: Constraint.Factory<A, T?>
+    factory: Constraint.Factory<A, T>
 ) = addConstraint(A::class, T::class, factory)

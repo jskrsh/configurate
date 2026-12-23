@@ -21,7 +21,7 @@ When breaking lines to meet the maximums (80 columns for Javadoc, 150 columns fo
 We differ from the Sponge project as a whole in the following areas:
 
 - We avoid using the `Optional` class, instead preferring thorough nullability annotations. Most modern IDEs can verify those annotations
-- Only `checker-qual` nullability annotations should be used.
+- Only `JSpecify` nullability annotations should be used. Packages are `@NullMarked`, so only `@Nullable` needs to be written explicitly.
 - Lambda methods may use `$` to indicate an unused parameter
 - Local variables and method parameters should be marked `final` if they are unchanged.
 - Usage of Guava should be minimized. If an equivalent exists in the JDK, it should be used.

@@ -19,8 +19,7 @@
  *
  * <p>DataFixerUpper v3 was used in Minecraft 1.16 and 1.16.1</p>
  */
-@DefaultQualifier(NonNull.class)
+@NullMarked
 package org.spongepowered.configurate.extra.dfu.v3;
 
-import org.checkerframework.checker.nullness.qual.NonNull;
-import org.checkerframework.framework.qual.DefaultQualifier;
+import org.jspecify.annotations.NullMarked;

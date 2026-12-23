@@ -17,7 +17,7 @@
 package org.spongepowered.configurate.reference;
 
 import io.leangen.geantyref.TypeToken;
-import org.checkerframework.checker.nullness.qual.Nullable;
+import org.jspecify.annotations.Nullable;
 import org.spongepowered.configurate.ConfigurateException;
 import org.spongepowered.configurate.NodePath;
 import org.spongepowered.configurate.ScopedConfigurationNode;
@@ -33,7 +33,7 @@ import org.spongepowered.configurate.util.UnmodifiableCollections;
 import java.util.concurrent.Executor;
 import java.util.function.Function;
 
-class ValueReferenceImpl<T extends @Nullable Object, N extends ScopedConfigurationNode<N>> implements ValueReference<T, N>, Publisher<T> {
+class ValueReferenceImpl<T, N extends ScopedConfigurationNode<N>> implements ValueReference<T, N>, Publisher<T> {
 
     // Information about the reference
     private final ManualConfigurationReference<N> root;

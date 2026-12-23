@@ -17,7 +17,7 @@
 package org.spongepowered.configurate.gson;
 
 import com.google.gson.stream.JsonReader;
-import org.checkerframework.checker.nullness.qual.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;

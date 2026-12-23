@@ -18,8 +18,7 @@ package org.spongepowered.configurate.examples;
 
 import static java.util.Objects.requireNonNull;
 
-import org.checkerframework.checker.nullness.qual.MonotonicNonNull;
-import org.checkerframework.checker.nullness.qual.Nullable;
+import org.jspecify.annotations.Nullable;
 import org.spongepowered.configurate.CommentedConfigurationNode;
 import org.spongepowered.configurate.ConfigurateException;
 import org.spongepowered.configurate.hocon.HoconConfigurationLoader;
@@ -75,7 +74,7 @@ public final class ObjectMapperExample {
         private List<Section> sections = new ArrayList<>();
 
         // This won't be written to the file because it's marked as `transient`
-        private transient @MonotonicNonNull String decoratedName;
+        private transient @Nullable String decoratedName;
 
         public @Nullable String itemName() {
             return this.itemName;

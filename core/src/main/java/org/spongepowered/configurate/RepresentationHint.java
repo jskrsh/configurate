@@ -18,7 +18,7 @@ package org.spongepowered.configurate;
 
 import com.google.auto.value.AutoValue;
 import io.leangen.geantyref.TypeToken;
-import org.checkerframework.checker.nullness.qual.Nullable;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A flag for configuration loaders describing how a node should be serialized.

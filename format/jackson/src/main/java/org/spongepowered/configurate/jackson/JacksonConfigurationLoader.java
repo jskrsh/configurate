@@ -26,8 +26,7 @@ import com.fasterxml.jackson.core.exc.StreamReadException;
 import com.fasterxml.jackson.core.json.JsonReadFeature;
 import net.kyori.option.Option;
 import net.kyori.option.OptionSchema;
-import org.checkerframework.checker.nullness.qual.NonNull;
-import org.checkerframework.checker.nullness.qual.Nullable;
+import org.jspecify.annotations.Nullable;
 import org.spongepowered.configurate.BasicConfigurationNode;
 import org.spongepowered.configurate.ConfigurateException;
 import org.spongepowered.configurate.ConfigurationNode;
@@ -296,7 +295,7 @@ public final class JacksonConfigurationLoader extends AbstractConfigurationLoade
     }
 
     @Override
-    public BasicConfigurationNode createNode(final @NonNull ConfigurationOptions options) {
+    public BasicConfigurationNode createNode(final ConfigurationOptions options) {
         return BasicConfigurationNode.root(options.nativeTypes(NATIVE_TYPES));
     }
 

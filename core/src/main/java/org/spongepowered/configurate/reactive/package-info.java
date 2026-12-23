@@ -44,8 +44,7 @@
  * {@link org.spongepowered.configurate.reactive.Publisher} side of the
  * processor, so that the submission of values can be more easily controlled.
  */
-@DefaultQualifier(NonNull.class)
+@NullMarked
 package org.spongepowered.configurate.reactive;
 
-import org.checkerframework.checker.nullness.qual.NonNull;
-import org.checkerframework.framework.qual.DefaultQualifier;
+import org.jspecify.annotations.NullMarked;

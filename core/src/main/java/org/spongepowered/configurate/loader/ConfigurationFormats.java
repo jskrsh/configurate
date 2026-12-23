@@ -18,7 +18,7 @@ package org.spongepowered.configurate.loader;
 
 import static java.util.Objects.requireNonNull;
 
-import org.checkerframework.checker.nullness.qual.Nullable;
+import org.jspecify.annotations.Nullable;
 import org.spongepowered.configurate.util.UnmodifiableCollections;
 
 import java.util.HashMap;

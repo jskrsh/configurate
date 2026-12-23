@@ -16,7 +16,7 @@
  */
 package org.spongepowered.configurate.yaml;
 
-import org.checkerframework.checker.nullness.qual.Nullable;
+import org.jspecify.annotations.Nullable;
 import org.yaml.snakeyaml.DumperOptions;
 
 /**

@@ -25,8 +25,7 @@
  * provides many common behaviours. Core scalar serializers are included in
  * the {@link org.spongepowered.configurate.serialize.Scalars} interface.
  */
-@DefaultQualifier(NonNull.class)
+@NullMarked
 package org.spongepowered.configurate.serialize;
 
-import org.checkerframework.checker.nullness.qual.NonNull;
-import org.checkerframework.framework.qual.DefaultQualifier;
+import org.jspecify.annotations.NullMarked;

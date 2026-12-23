@@ -16,6 +16,8 @@
  */
 package org.spongepowered.configurate.reactive;
 
+import org.jspecify.annotations.Nullable;
+
 /**
  * A listener to events that may be called by an {@link Publisher}.
  *
@@ -27,7 +29,7 @@ package org.spongepowered.configurate.reactive;
  * @since 4.0.0
  */
 @FunctionalInterface
-public interface Subscriber<V> {
+public interface Subscriber<V extends @Nullable Object> {
 
     /**
      * Called to submit a new item.

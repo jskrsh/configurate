@@ -18,7 +18,6 @@ package org.spongepowered.configurate.loader;
 
 import static java.util.Objects.requireNonNull;
 
-import org.checkerframework.checker.nullness.qual.NonNull;
 import org.spongepowered.configurate.ConfigurationNode;
 import org.spongepowered.configurate.ScopedConfigurationNode;
 import org.spongepowered.configurate.util.UnmodifiableCollections;
@@ -79,14 +78,14 @@ public abstract class AbstractConfigurationFormat<
     }
 
     @Override
-    public ConfigurationLoader<? extends @NonNull Object> create(final Path file) {
+    public ConfigurationLoader<?> create(final Path file) {
         return this.builderMaker.get()
             .path(file)
             .build();
     }
 
     @Override
-    public ConfigurationLoader<? extends @NonNull Object> create(final Path file, final ConfigurationNode options) {
+    public ConfigurationLoader<?> create(final Path file, final ConfigurationNode options) {
         return this.builderMaker.get()
             .editOptions(opts -> opts.values(ValueSources.node(options)))
             .path(file)
@@ -94,14 +93,14 @@ public abstract class AbstractConfigurationFormat<
     }
 
     @Override
-    public ConfigurationLoader<? extends @NonNull Object> create(final URL url) {
+    public ConfigurationLoader<?> create(final URL url) {
         return this.builderMaker.get()
             .url(url)
             .build();
     }
 
     @Override
-    public ConfigurationLoader<? extends @NonNull Object> create(final URL url, final ConfigurationNode options) {
+    public ConfigurationLoader<?> create(final URL url, final ConfigurationNode options) {
         return this.builderMaker.get()
             .editOptions(opts -> opts.values(ValueSources.node(options)))
             .url(url)

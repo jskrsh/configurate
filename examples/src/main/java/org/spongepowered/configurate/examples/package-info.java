@@ -21,4 +21,7 @@
  * informational purposes only. These may change at any time as new best
  * practices are developed.</p>
  */
+@NullMarked
 package org.spongepowered.configurate.examples;
+
+import org.jspecify.annotations.NullMarked;

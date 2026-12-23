@@ -17,7 +17,7 @@
 package org.spongepowered.configurate.jackson;
 
 import com.fasterxml.jackson.core.JsonGenerator;
-import org.checkerframework.checker.nullness.qual.Nullable;
+import org.jspecify.annotations.Nullable;
 import org.spongepowered.configurate.ConfigurateException;
 import org.spongepowered.configurate.ConfigurationNode;
 import org.spongepowered.configurate.ConfigurationVisitor;

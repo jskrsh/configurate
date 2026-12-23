@@ -18,7 +18,7 @@ package org.spongepowered.configurate.examples;
 
 import static org.spongepowered.configurate.NodePath.path;
 
-import org.checkerframework.checker.nullness.qual.Nullable;
+import org.jspecify.annotations.Nullable;
 import org.spongepowered.configurate.ConfigurateException;
 import org.spongepowered.configurate.ConfigurationNode;
 import org.spongepowered.configurate.hocon.HoconConfigurationLoader;

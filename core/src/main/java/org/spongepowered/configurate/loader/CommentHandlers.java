@@ -17,7 +17,7 @@
 package org.spongepowered.configurate.loader;
 
 import com.google.errorprone.annotations.Immutable;
-import org.checkerframework.checker.nullness.qual.Nullable;
+import org.jspecify.annotations.Nullable;
 import org.spongepowered.configurate.util.Strings;
 
 import java.io.BufferedReader;

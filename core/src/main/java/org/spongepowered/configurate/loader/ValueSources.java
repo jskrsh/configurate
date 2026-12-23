@@ -20,7 +20,7 @@ import static java.util.Objects.requireNonNull;
 
 import net.kyori.option.Option;
 import net.kyori.option.value.ValueSource;
-import org.checkerframework.checker.nullness.qual.Nullable;
+import org.jspecify.annotations.Nullable;
 import org.spongepowered.configurate.ConfigurationNode;
 import org.spongepowered.configurate.serialize.SerializationException;
 

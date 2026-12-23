@@ -16,12 +16,13 @@
  */
 package org.spongepowered.configurate.reactive;
 
-import org.checkerframework.checker.nullness.qual.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.util.Iterator;
 import java.util.concurrent.Executor;
 
-class TransactionalProcessorImpl<V> extends AbstractProcessor<V, TransactionalRegistration<V>> implements Processor.TransactionalIso<V> {
+class TransactionalProcessorImpl<V extends @Nullable Object> extends AbstractProcessor<V, TransactionalRegistration<V>>
+    implements Processor.TransactionalIso<V> {
 
     protected TransactionalProcessorImpl(final Executor executor) {
         super(executor);

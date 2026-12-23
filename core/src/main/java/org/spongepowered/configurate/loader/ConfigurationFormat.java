@@ -16,8 +16,7 @@
  */
 package org.spongepowered.configurate.loader;
 
-import org.checkerframework.checker.nullness.qual.NonNull;
-import org.checkerframework.checker.nullness.qual.Nullable;
+import org.jspecify.annotations.Nullable;
 import org.spongepowered.configurate.BasicConfigurationNode;
 import org.spongepowered.configurate.ConfigurationNode;
 
@@ -93,7 +92,7 @@ public interface ConfigurationFormat {
      * @return a newly configured loader
      * @since 4.2.0
      */
-    default ConfigurationLoader<? extends @NonNull Object> create(final Path file) {
+    default ConfigurationLoader<?> create(final Path file) {
         return create(file, BasicConfigurationNode.factory().createNode());
     }
 
@@ -105,7 +104,7 @@ public interface ConfigurationFormat {
      * @return a newly configured loader
      * @since 4.2.0
      */
-    ConfigurationLoader<? extends @NonNull Object> create(Path file, ConfigurationNode options);
+    ConfigurationLoader<?> create(Path file, ConfigurationNode options);
 
     /**
      * Create a new loader configured to load from the provided URL,
@@ -117,7 +116,7 @@ public interface ConfigurationFormat {
      * @return a newly configured loader
      * @since 4.2.0
      */
-    default ConfigurationLoader<? extends @NonNull Object> create(final URL url) {
+    default ConfigurationLoader<?> create(final URL url) {
         return create(url, BasicConfigurationNode.factory().createNode());
     }
 
@@ -131,6 +130,6 @@ public interface ConfigurationFormat {
      * @return a newly configured loader
      * @since 4.2.0
      */
-    ConfigurationLoader<? extends @NonNull Object> create(URL url, ConfigurationNode options);
+    ConfigurationLoader<?> create(URL url, ConfigurationNode options);
 
 }

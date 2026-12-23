@@ -18,7 +18,7 @@ package org.spongepowered.configurate.yaml;
 
 import net.kyori.option.Option;
 import net.kyori.option.OptionSchema;
-import org.checkerframework.checker.nullness.qual.Nullable;
+import org.jspecify.annotations.Nullable;
 import org.spongepowered.configurate.CommentedConfigurationNode;
 import org.spongepowered.configurate.ConfigurationNode;
 import org.spongepowered.configurate.ConfigurationOptions;

@@ -17,7 +17,7 @@
 package org.spongepowered.configurate.objectmapping.meta;
 
 import io.leangen.geantyref.GenericTypeReflector;
-import org.checkerframework.checker.nullness.qual.Nullable;
+import org.jspecify.annotations.Nullable;
 import org.spongepowered.configurate.serialize.SerializationException;
 import org.spongepowered.configurate.util.Types;
 

@@ -22,8 +22,7 @@ import com.mojang.datafixers.DSL;
 import com.mojang.datafixers.DataFixUtils;
 import com.mojang.datafixers.DataFixer;
 import com.mojang.datafixers.util.Pair;
-import org.checkerframework.checker.nullness.qual.NonNull;
-import org.checkerframework.checker.nullness.qual.Nullable;
+import org.jspecify.annotations.Nullable;
 import org.spongepowered.configurate.ConfigurateException;
 import org.spongepowered.configurate.ConfigurationNode;
 import org.spongepowered.configurate.NodePath;
@@ -68,7 +67,7 @@ public final class DataFixerTransformation implements ConfigurationTransformatio
     }
 
     @Override
-    public void apply(final @NonNull ConfigurationNode node) throws ConfigurateException {
+    public void apply(final ConfigurationNode node) throws ConfigurateException {
         final ConfigurationNode versionNode = node.node(this.versionPath);
         final int currentVersion = versionNode.getInt(-1);
         if (currentVersion < this.targetVersion) {

@@ -18,7 +18,7 @@ package org.spongepowered.configurate.extra.dfu.v4;
 
 import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.MapLike;
-import org.checkerframework.checker.nullness.qual.Nullable;
+import org.jspecify.annotations.Nullable;
 import org.spongepowered.configurate.BasicConfigurationNode;
 import org.spongepowered.configurate.ConfigurationNode;
 import org.spongepowered.configurate.ConfigurationOptions;
