@@ -51,6 +51,7 @@ guice = "com.google.inject:guice:6.0.0"
 # Formats
 gson = "com.google.code.gson:gson:2.15.0"
 jackson = "com.fasterxml.jackson.core:jackson-core:2.23.1"
+tomlj = "org.tomlj:tomlj:2.2.0"
 
 # Tool
 clikt = "com.github.ajalt:clikt:2.8.0"

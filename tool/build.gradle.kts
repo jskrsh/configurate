@@ -17,6 +17,7 @@ dependencies {
     implementation(projects.format.yaml)
     implementation(projects.format.gson)
     implementation(projects.format.hocon)
+    implementation(projects.format.toml)
     implementation(projects.extra.extraKotlin)
 
     // Libraries

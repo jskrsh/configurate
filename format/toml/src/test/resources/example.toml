@@ -1,0 +1,30 @@
+# Example configuration
+
+title = "unicorn"
+# The port to listen on
+# Must be unused
+port = 8080  # not 80
+ratio = 0.5  # between 0 and 1
+created = 1979-05-27T07:32:00Z
+tags = ["a", "b"]
+ports = [
+  # http
+  80,
+  443,  # https
+]
+
+# Server settings
+[server]
+host = "localhost"
+
+[server.tls]
+enabled = false
+
+[empty]
+
+# First product
+[[product]]
+name = "hammer"
+
+[[product]]
+name = "nail"
