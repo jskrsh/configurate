@@ -30,8 +30,7 @@ final class UuidSerializer extends ScalarSerializer<UUID> {
 
     @Override
     public UUID deserialize(final Type type, final Object obj) throws SerializationException {
-        if (obj instanceof long[]) {
-            final long[] arr = (long[]) obj;
+        if (obj instanceof long[] arr) {
             if (arr.length == 2) { // big-endian, cuz we're java
                 return new UUID(arr[0], arr[1]);
             }

@@ -56,7 +56,7 @@ final class ListConfigValue<N extends ScopedConfigurationNode<N>, A extends Abst
      * @return if the key is likely to create a new list.
      */
     static boolean likelyNewListKey(final @Nullable Object key) {
-        return (key instanceof Integer && ((Integer) key).intValue() == 0) || key == UNALLOCATED_IDX;
+        return (key instanceof Integer i && i.intValue() == 0) || key == UNALLOCATED_IDX;
     }
 
     /**
@@ -67,14 +67,13 @@ final class ListConfigValue<N extends ScopedConfigurationNode<N>, A extends Abst
      * @return if the key is likely to be  an index into a list.
      */
     static boolean likelyListKey(final @Nullable ConfigValue<?, ?> configValue, final @Nullable Object key) {
-        if (!(configValue instanceof ListConfigValue<?, ?>)) {
+        if (!(configValue instanceof ListConfigValue<?, ?> listConfigValue)) {
             return false;
         }
-        if (!(key instanceof Integer)) {
+        if (!(key instanceof Integer i)) {
             return false;
         }
-        final ListConfigValue<?, ?> listConfigValue = (ListConfigValue<?, ?>) configValue;
-        final int keyAsInt = (Integer) key;
+        final int keyAsInt = i;
         return keyAsInt >= 0 && keyAsInt <= listConfigValue.values.size();
     }
 
@@ -271,10 +270,9 @@ final class ListConfigValue<N extends ScopedConfigurationNode<N>, A extends Abst
         if (this == other) {
             return true;
         }
-        if (!(other instanceof ListConfigValue<?, ?>)) {
+        if (!(other instanceof ListConfigValue<?, ?> that)) {
             return false;
         }
-        final ListConfigValue<?, ?> that = (ListConfigValue<?, ?>) other;
         return Objects.equals(this.values, that.values);
     }
 

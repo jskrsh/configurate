@@ -269,7 +269,7 @@ public final class HoconConfigurationLoader extends AbstractConfigurationLoader<
         }
 
         switch (value.valueType()) {
-            case OBJECT:
+            case OBJECT -> {
                 final ConfigObject object = (ConfigObject) value;
                 if (object.isEmpty()) {
                     node.raw(Collections.emptyMap());
@@ -278,8 +278,8 @@ public final class HoconConfigurationLoader extends AbstractConfigurationLoader<
                         readConfigValue(ent.getValue(), node.node(ent.getKey()));
                     }
                 }
-                break;
-            case LIST:
+            }
+            case LIST -> {
                 final ConfigList list = (ConfigList) value;
                 if (list.isEmpty()) {
                     node.raw(Collections.emptyList());
@@ -288,12 +288,11 @@ public final class HoconConfigurationLoader extends AbstractConfigurationLoader<
                         readConfigValue(list.get(i), node.node(i));
                     }
                 }
-                break;
-            case NULL:
+            }
+            case NULL -> {
                 return;
-            default:
-                node.raw(value.unwrapped());
-                break;
+            }
+            default -> node.raw(value.unwrapped());
         }
     }
 
@@ -330,8 +329,7 @@ public final class HoconConfigurationLoader extends AbstractConfigurationLoader<
         } else {
             ret = ConfigValueFactory.fromAnyRef(node.rawScalar(), CONFIGURATE_ORIGIN.description());
         }
-        if (node instanceof CommentedConfigurationNodeIntermediary<?>) {
-            final CommentedConfigurationNodeIntermediary<?> commentedNode = (CommentedConfigurationNodeIntermediary<?>) node;
+        if (node instanceof CommentedConfigurationNodeIntermediary<?> commentedNode) {
             final @Nullable String origComment = commentedNode.comment();
             if (origComment != null) {
                 final List<ConfigNodeComment> nodes = new ArrayList<>();

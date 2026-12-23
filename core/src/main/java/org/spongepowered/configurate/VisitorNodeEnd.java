@@ -44,25 +44,24 @@ final class VisitorNodeEnd {
             return true;
         }
 
-        if (!(o instanceof VisitorNodeEnd)) {
+        if (!(o instanceof VisitorNodeEnd that)) {
             return false;
         }
 
-        final VisitorNodeEnd that = (VisitorNodeEnd) o;
         return end().equals(that.end());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(end());
+        return Objects.hashCode(end());
     }
 
     @SuppressWarnings("unchecked")
     static <A extends AbstractConfigurationNode<?, A>, S, E extends Exception> @Nullable A
             popFromVisitor(final Object unknown, final ConfigurationVisitor<S, ?, E> visitor, final S state) throws E {
-        if (unknown instanceof VisitorNodeEnd) {
-            final ConfigurationNode node = ((VisitorNodeEnd) unknown).end();
-            if (((VisitorNodeEnd) unknown).isMap) {
+        if (unknown instanceof VisitorNodeEnd visitorNodeEnd) {
+            final ConfigurationNode node = visitorNodeEnd.end();
+            if (visitorNodeEnd.isMap) {
                 visitor.exitMappingNode(node, state);
             } else {
                 visitor.exitListNode(node, state);

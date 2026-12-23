@@ -353,7 +353,7 @@ class TypeSerializersTest {
         final TypeSerializer<URL> urlSerializer = this.serializer(urlType);
 
         final String urlString = "http://google.com";
-        final URL testUrl = new URL(urlString);
+        final URL testUrl = URI.create(urlString).toURL();
 
         final BasicConfigurationNode node = BasicConfigurationNode.root(ConfigurationOptions.defaults()
                 .nativeTypes(UnmodifiableCollections.toSet(String.class, Integer.class)))

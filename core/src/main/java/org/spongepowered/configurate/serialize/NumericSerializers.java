@@ -107,8 +107,8 @@ final class NumericSerializers {
             return v.toString();
         }
     }, v -> {
-            if (v instanceof Number) {
-                final double d = ((Number) v).doubleValue();
+            if (v instanceof Number number) {
+                final double d = number.doubleValue();
                 if (!canRepresentDoubleAsFloat(d)) {
                     throw new SerializationException("Value " + d + " cannot be represented as a float without significant loss of precision");
                 }
@@ -131,8 +131,8 @@ final class NumericSerializers {
     static final ScalarSerializer<Double> DOUBLE = TypeSerializer.of(Double.class, (v, pass) -> { // we don't want to lose precision
         return v.toString();
     }, v -> {
-            if (v instanceof Number) {
-                return ((Number) v).doubleValue();
+            if (v instanceof Number number) {
+                return number.doubleValue();
             } else if (v instanceof CharSequence) {
                 String value = v.toString();
                 if (value.endsWith("d") || value.endsWith("D")) {
@@ -171,8 +171,8 @@ final class NumericSerializers {
                 }
             }
 
-            if (value instanceof Number) {
-                final long full = ((Number) value).longValue();
+            if (value instanceof Number number) {
+                final long full = number.longValue();
                 if (full > Byte.MAX_VALUE || full < Byte.MIN_VALUE) {
                     throw new SerializationException("Value " + full
                             + " is out of range for a byte ([" + Byte.MIN_VALUE + "," + Byte.MAX_VALUE + "])");
@@ -207,8 +207,8 @@ final class NumericSerializers {
                 }
             }
 
-            if (value instanceof Number) {
-                final long full = ((Number) value).longValue();
+            if (value instanceof Number number) {
+                final long full = number.longValue();
                 if (full > Short.MAX_VALUE || full < Short.MIN_VALUE) {
                     throw new SerializationException("Value " + full
                             + " is out of range for a short ([" + Short.MIN_VALUE + "," + Short.MAX_VALUE + "])");
@@ -241,8 +241,8 @@ final class NumericSerializers {
                 }
             }
 
-            if (value instanceof Number) {
-                final long full = ((Number) value).longValue();
+            if (value instanceof Number number) {
+                final long full = number.longValue();
                 if (full > Integer.MAX_VALUE || full < Integer.MIN_VALUE) {
                     throw new SerializationException("Value " + full
                             + " is out of range for an integer ([" + Integer.MIN_VALUE + "," + Integer.MAX_VALUE + "])");
@@ -269,8 +269,8 @@ final class NumericSerializers {
                 }
             }
 
-            if (value instanceof Number) {
-                return ((Number) value).longValue();
+            if (value instanceof Number number) {
+                return number.longValue();
             }
 
             if (value instanceof CharSequence) {

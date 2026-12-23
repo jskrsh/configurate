@@ -124,8 +124,8 @@ class WatchServiceListenerTest {
         final CyclicBarrier barrier = new CyclicBarrier(2);
 
         listener.listenToDirectory(tempFolder, event -> {
-            if (event.context() instanceof Path) {
-                lastPath.set((Path) event.context());
+            if (event.context() instanceof Path path) {
+                lastPath.set(path);
             } else {
                 throw new RuntimeException("Event " + event + " received, was not expected");
             }

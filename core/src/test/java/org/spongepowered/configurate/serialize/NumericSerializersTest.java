@@ -48,7 +48,7 @@ class NumericSerializersTest {
     }
 
     private static final class CustomNumber extends Number {
-        public static final long serialVersionUID = 4647727438607023527L;
+        static final long serialVersionUID = 4647727438607023527L;
 
         @Override
         public int intValue() {

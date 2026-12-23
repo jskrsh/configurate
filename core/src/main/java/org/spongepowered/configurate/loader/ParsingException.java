@@ -53,8 +53,8 @@ public class ParsingException extends ConfigurateException {
      * @since 4.0.0
      */
     public static ParsingException wrap(final ConfigurationNode source, final IOException ex) {
-        if (ex instanceof ParsingException) {
-            return (ParsingException) ex;
+        if (ex instanceof ParsingException parsingException) {
+            return parsingException;
         } else {
             return new ParsingException(source, -1, -1, null, null, ex);
         }

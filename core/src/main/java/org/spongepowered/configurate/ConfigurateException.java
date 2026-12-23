@@ -48,8 +48,8 @@ public class ConfigurateException extends IOException {
      * @since 4.0.0
      */
     public static ConfigurateException wrap(final ConfigurationNode source, final IOException ex) {
-        if (ex instanceof ConfigurateException) {
-            return (ConfigurateException) ex;
+        if (ex instanceof ConfigurateException configurateException) {
+            return configurateException;
         } else {
             return new ConfigurateException(source, ex);
         }

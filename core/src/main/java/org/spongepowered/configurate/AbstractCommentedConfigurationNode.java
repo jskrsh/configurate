@@ -62,8 +62,8 @@ abstract class AbstractCommentedConfigurationNode<N extends CommentedConfigurati
 
     @Override
     public N from(final ConfigurationNode that) {
-        if (that instanceof CommentedConfigurationNodeIntermediary<?>) {
-            final @Nullable String otherComment = ((CommentedConfigurationNodeIntermediary<?>) that).comment();
+        if (that instanceof CommentedConfigurationNodeIntermediary<?> commentedConfigurationNodeIntermediary) {
+            final @Nullable String otherComment = commentedConfigurationNodeIntermediary.comment();
             if (otherComment != null) {
                 comment(otherComment);
             }
@@ -73,8 +73,8 @@ abstract class AbstractCommentedConfigurationNode<N extends CommentedConfigurati
 
     @Override
     public N mergeFrom(final ConfigurationNode other) {
-        if (other instanceof CommentedConfigurationNodeIntermediary<?>) {
-            final @Nullable String otherComment = ((CommentedConfigurationNodeIntermediary<?>) other).comment();
+        if (other instanceof CommentedConfigurationNodeIntermediary<?> commentedConfigurationNodeIntermediary) {
+            final @Nullable String otherComment = commentedConfigurationNodeIntermediary.comment();
             if (otherComment != null) {
                 commentIfAbsent(otherComment);
             }
@@ -88,7 +88,7 @@ abstract class AbstractCommentedConfigurationNode<N extends CommentedConfigurati
             return true;
         }
 
-        if (!(o instanceof AbstractCommentedConfigurationNode)) {
+        if (!(o instanceof AbstractCommentedConfigurationNode<?, ?> that)) {
             return false;
         }
 
@@ -96,7 +96,6 @@ abstract class AbstractCommentedConfigurationNode<N extends CommentedConfigurati
             return false;
         }
 
-        final AbstractCommentedConfigurationNode<?, ?> that = (AbstractCommentedConfigurationNode<?, ?>) o;
         return Objects.equals(this.comment, that.comment);
     }
 

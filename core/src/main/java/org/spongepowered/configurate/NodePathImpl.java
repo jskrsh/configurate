@@ -81,7 +81,7 @@ final class NodePathImpl implements NodePath {
             return this;
         }
 
-        final Object[] otherArr = (other instanceof NodePathImpl) ? ((NodePathImpl) other).arr : other.array();
+        final Object[] otherArr = (other instanceof NodePathImpl nodePathImpl) ? nodePathImpl.arr : other.array();
         final Object[] result = new Object[this.arr.length + otherArr.length];
         System.arraycopy(this.arr, 0, result, 0, this.arr.length);
         System.arraycopy(otherArr, 0, result, this.arr.length, otherArr.length);

@@ -236,29 +236,19 @@ public final class GsonConfigurationLoader extends AbstractConfigurationLoader<B
 
         try {
             switch (token) {
-                case BEGIN_OBJECT:
-                    this.parseObject(parser, node);
-                    break;
-                case BEGIN_ARRAY:
-                    this.parseArray(parser, node);
-                    break;
-                case NUMBER:
-                    node.raw(this.readNumber(parser));
-                    break;
-                case STRING:
-                    node.raw(parser.nextString());
-                    break;
-                case BOOLEAN:
-                    node.raw(parser.nextBoolean());
-                    break;
-                case NULL: // Ignored values
+                case BEGIN_OBJECT -> this.parseObject(parser, node);
+                case BEGIN_ARRAY -> this.parseArray(parser, node);
+                case NUMBER -> node.raw(this.readNumber(parser));
+                case STRING -> node.raw(parser.nextString());
+                case BOOLEAN -> node.raw(parser.nextBoolean());
+                case NULL -> {
+                    // Ignored values
                     parser.nextNull();
                     node.raw(null);
-                    break;
-                case NAME:
-                    break;
-                default:
-                    throw this.newException(parser, node, "Unsupported token type: " + token, null);
+                }
+                case NAME -> {
+                }
+                default -> throw this.newException(parser, node, "Unsupported token type: " + token, null);
             }
         } catch (final JsonParseException | MalformedJsonException ex) {
             throw this.newException(parser, node, ex.getMessage(), ex.getCause());
@@ -316,20 +306,19 @@ public final class GsonConfigurationLoader extends AbstractConfigurationLoader<B
         @Nullable JsonToken token;
         while ((token = parser.peek()) != null) {
             switch (token) {
-                case END_OBJECT:
-                case END_DOCUMENT:
+                case END_OBJECT, END_DOCUMENT -> {
                     parser.endObject();
                     // ensure the type is preserved
                     if (!written) {
                         node.raw(Collections.emptyMap());
                     }
                     return;
-                case NAME:
+                }
+                case NAME -> {
                     this.parseValue(parser, node.node(parser.nextName()));
                     written = true;
-                    break;
-                default:
-                    throw new JsonParseException("Received improper object value " + token);
+                }
+                default -> throw new JsonParseException("Received improper object value " + token);
             }
         }
         throw new JsonParseException("Reached end of stream with unclosed object!");

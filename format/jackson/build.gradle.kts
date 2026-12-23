@@ -1,0 +1,11 @@
+plugins {
+    id("org.spongepowered.configurate.build.component")
+}
+
+description = "JSON format loader for Configurate, implemented using Jackson"
+
+dependencies {
+    api(projects.core)
+    api(libs.jackson)
+    testImplementation(libs.guava)
+}

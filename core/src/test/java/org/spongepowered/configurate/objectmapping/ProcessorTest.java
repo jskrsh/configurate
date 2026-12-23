@@ -59,7 +59,7 @@ class ProcessorTest {
 
     @Test
     void testCommentLocalized() throws SerializationException {
-        final ResourceBundle bundle = ResourceBundle.getBundle("org.spongepowered.configurate.objectmapping.messages", new Locale("en", "US"));
+        final ResourceBundle bundle = ResourceBundle.getBundle("org.spongepowered.configurate.objectmapping.messages", Locale.of("en", "US"));
         final ObjectMapper<TestCommentLocalized> mapper = ObjectMapper.factoryBuilder()
                 .addProcessor(Comment.class, Processor.localizedComments(bundle))
                 .build().get(TestCommentLocalized.class);

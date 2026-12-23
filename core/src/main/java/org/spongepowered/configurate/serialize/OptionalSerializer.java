@@ -39,11 +39,11 @@ final class OptionalSerializer implements TypeSerializer.Annotated<Optional<?>> 
     }
 
     private static AnnotatedType extractParameter(final AnnotatedType optional) throws SerializationException {
-        if (!(optional instanceof AnnotatedParameterizedType)) {
+        if (!(optional instanceof AnnotatedParameterizedType annotatedParameterizedType)) {
             throw new SerializationException(optional, "Required type parameters on annotated type");
         }
 
-        return ((AnnotatedParameterizedType) optional).getAnnotatedActualTypeArguments()[0];
+        return annotatedParameterizedType.getAnnotatedActualTypeArguments()[0];
     }
 
     @Override

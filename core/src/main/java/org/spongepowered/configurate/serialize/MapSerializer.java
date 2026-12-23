@@ -43,10 +43,9 @@ final class MapSerializer implements TypeSerializer.Annotated<Map<?, ?>> {
     public Map<?, ?> deserialize(final AnnotatedType type, final ConfigurationNode node) throws SerializationException {
         final Map<Object, Object> ret = new LinkedHashMap<>();
         if (node.isMap()) {
-            if (!(type instanceof AnnotatedParameterizedType)) {
+            if (!(type instanceof AnnotatedParameterizedType param)) {
                 throw new SerializationException(type, "Raw types are not supported for collections");
             }
-            final AnnotatedParameterizedType param = (AnnotatedParameterizedType) type;
             final AnnotatedType[] typeArgs = param.getAnnotatedActualTypeArguments();
             if (typeArgs.length != 2) {
                 throw new SerializationException(type, "Map expected two type arguments!");
@@ -77,10 +76,9 @@ final class MapSerializer implements TypeSerializer.Annotated<Map<?, ?>> {
     @Override
     @SuppressWarnings({"rawtypes", "unchecked"})
     public void serialize(final AnnotatedType type, final @Nullable Map<?, ?> obj, final ConfigurationNode node) throws SerializationException {
-        if (!(type instanceof AnnotatedParameterizedType)) {
+        if (!(type instanceof AnnotatedParameterizedType param)) {
             throw new SerializationException(type, "Raw types are not supported for collections");
         }
-        final AnnotatedParameterizedType param = (AnnotatedParameterizedType) type;
         final AnnotatedType[] typeArgs = param.getAnnotatedActualTypeArguments();
         if (typeArgs.length != 2) {
             throw new SerializationException(type, "Map expected two type arguments!");

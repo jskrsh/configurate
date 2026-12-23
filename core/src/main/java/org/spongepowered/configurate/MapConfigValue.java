@@ -63,9 +63,9 @@ final class MapConfigValue<N extends ScopedConfigurationNode<N>, A extends Abstr
 
     @Override
     public void set(final @Nullable Object value) {
-        if (value instanceof Map) {
+        if (value instanceof Map<?, ?> map) {
             final Map<Object, A> newValue = newMap();
-            for (Map.Entry<?, ?> ent : ((Map<?, ?>) value).entrySet()) {
+            for (Map.Entry<?, ?> ent : map.entrySet()) {
                 if (ent.getValue() == null) {
                     continue;
                 }
@@ -149,10 +149,9 @@ final class MapConfigValue<N extends ScopedConfigurationNode<N>, A extends Abstr
         if (this == other) {
             return true;
         }
-        if (!(other instanceof MapConfigValue<?, ?>)) {
+        if (!(other instanceof MapConfigValue<?, ?> that)) {
             return false;
         }
-        final MapConfigValue<?, ?> that = (MapConfigValue<?, ?>) other;
         return Objects.equals(this.values, that.values);
     }
 

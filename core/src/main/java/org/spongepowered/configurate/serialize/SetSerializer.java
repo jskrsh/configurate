@@ -39,10 +39,10 @@ final class SetSerializer extends AbstractListChildSerializer<Set<?>> {
 
     @Override
     protected AnnotatedType elementType(final AnnotatedType containerType) throws SerializationException {
-        if (!(containerType instanceof AnnotatedParameterizedType)) {
+        if (!(containerType instanceof AnnotatedParameterizedType annotatedParameterizedType)) {
             throw new SerializationException("Raw types are not supported for collections");
         }
-        return ((AnnotatedParameterizedType) containerType).getAnnotatedActualTypeArguments()[0];
+        return annotatedParameterizedType.getAnnotatedActualTypeArguments()[0];
     }
 
     @Override

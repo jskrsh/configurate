@@ -142,8 +142,8 @@ public final class ConfigurateOps implements DynamicOps<ConfigurationNode> {
     public Optional<Number> getNumberValue(final ConfigurationNode input) {
         if (!(input.isMap() || input.isList())) {
             final @Nullable Object raw = input.rawScalar();
-            if (raw instanceof Number) {
-                return Optional.of((Number) raw);
+            if (raw instanceof Number number) {
+                return Optional.of(number);
             } else if (raw instanceof Boolean) {
                 return Optional.of(input.getBoolean() ? 1 : 0);
             }

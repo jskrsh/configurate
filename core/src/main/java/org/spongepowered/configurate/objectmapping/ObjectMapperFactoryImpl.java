@@ -315,8 +315,8 @@ final class ObjectMapperFactoryImpl implements ObjectMapper.Factory, TypeSeriali
                 try {
                     return creator.apply(k);
                 } catch (final Exception e) {
-                    if (e instanceof RuntimeException) {
-                        throw (RuntimeException) e;
+                    if (e instanceof RuntimeException runtimeException) {
+                        throw runtimeException;
                     } else {
                         throw new StacklessWrapper(e);
                     }

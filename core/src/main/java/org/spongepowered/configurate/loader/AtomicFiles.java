@@ -108,7 +108,7 @@ public final class AtomicFiles {
         private final Path targetPath;
         private final Path writePath;
 
-        protected AtomicFileWriter(final Path writePath, final Path targetPath, final Writer wrapping) {
+        AtomicFileWriter(final Path writePath, final Path targetPath, final Writer wrapping) {
             super(wrapping);
             this.writePath = writePath;
             this.targetPath = targetPath;

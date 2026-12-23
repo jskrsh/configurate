@@ -138,11 +138,10 @@ class DirectoryListenerRegistration implements Subscriber<WatchEvent<?>> {
             return true;
         }
 
-        if (!(o instanceof DirectoryListenerRegistration)) {
+        if (!(o instanceof DirectoryListenerRegistration that)) {
             return false;
         }
 
-        final DirectoryListenerRegistration that = (DirectoryListenerRegistration) o;
         return key().equals(that.key())
             && this.fileListeners.equals(that.fileListeners)
             && this.dirListeners.equals(that.dirListeners);

@@ -243,19 +243,19 @@ public final class ConfigurateOps implements DynamicOps<ConfigurationNode> {
      * @return a node with equivalent data
      */
     ConfigurationNode guardOutputRead(final ConfigurationNode untrusted) {
-        switch (this.readProtection) {
-            case COPY_DEEP: return untrusted.copy();
-            case NONE: return untrusted;
-            default: throw new IllegalArgumentException("Unexpected state");
-        }
+        return switch (this.readProtection) {
+            case COPY_DEEP -> untrusted.copy();
+            case NONE -> untrusted;
+            default -> throw new IllegalArgumentException("Unexpected state");
+        };
     }
 
     ConfigurationNode guardInputWrite(final ConfigurationNode untrusted) {
-        switch (this.writeProtection) {
-            case COPY_DEEP: return untrusted.copy();
-            case NONE: return untrusted;
-            default: throw new IllegalArgumentException("Unexpected state");
-        }
+        return switch (this.writeProtection) {
+            case COPY_DEEP -> untrusted.copy();
+            case NONE -> untrusted;
+            default -> throw new IllegalArgumentException("Unexpected state");
+        };
     }
 
     /**
@@ -314,28 +314,28 @@ public final class ConfigurateOps implements DynamicOps<ConfigurationNode> {
             final @Nullable Object value = source.rawScalar();
             if (value == null) {
                 return targetOps.empty();
-            } else if (value instanceof String) {
-                return targetOps.createString((String) value);
-            } else if (value instanceof Boolean) {
-                return targetOps.createBoolean((Boolean) value);
-            } else if (value instanceof Short) {
-                return targetOps.createShort((Short) value);
-            } else if (value instanceof Integer) {
-                return targetOps.createInt((Integer) value);
-            } else if (value instanceof Long) {
-                return targetOps.createLong((Long) value);
-            } else if (value instanceof Float) {
-                return targetOps.createFloat((Float) value);
-            } else if (value instanceof Double) {
-                return targetOps.createDouble((Double) value);
-            } else if (value instanceof Byte) {
-                return targetOps.createByte((Byte) value);
-            } else if (value instanceof byte[]) {
-                return targetOps.createByteList(ByteBuffer.wrap((byte[]) value));
-            } else if (value instanceof int[]) {
-                return targetOps.createIntList(IntStream.of((int[]) value));
-            } else if (value instanceof long[]) {
-                return targetOps.createLongList(LongStream.of((long[]) value));
+            } else if (value instanceof String string) {
+                return targetOps.createString(string);
+            } else if (value instanceof Boolean b) {
+                return targetOps.createBoolean(b);
+            } else if (value instanceof Short s) {
+                return targetOps.createShort(s);
+            } else if (value instanceof Integer i) {
+                return targetOps.createInt(i);
+            } else if (value instanceof Long l) {
+                return targetOps.createLong(l);
+            } else if (value instanceof Float f) {
+                return targetOps.createFloat(f);
+            } else if (value instanceof Double d) {
+                return targetOps.createDouble(d);
+            } else if (value instanceof Byte b) {
+                return targetOps.createByte(b);
+            } else if (value instanceof byte[] array) {
+                return targetOps.createByteList(ByteBuffer.wrap(array));
+            } else if (value instanceof int[] array) {
+                return targetOps.createIntList(IntStream.of(array));
+            } else if (value instanceof long[] array) {
+                return targetOps.createLongList(LongStream.of(array));
             } else {
                 throw new IllegalArgumentException("Scalar value '" + source + "' has an unknown type: " + value.getClass().getName());
             }
@@ -355,8 +355,8 @@ public final class ConfigurateOps implements DynamicOps<ConfigurationNode> {
     public DataResult<Number> getNumberValue(final ConfigurationNode input) {
         if (!(input.isMap() || input.isList())) {
             final @Nullable Object value = input.raw();
-            if (value instanceof Number) {
-                return DataResult.success((Number) value);
+            if (value instanceof Number number) {
+                return DataResult.success(number);
             } else if (value instanceof Boolean) {
                 return DataResult.success((boolean) value ? 1 : 0);
             }

@@ -247,8 +247,8 @@ abstract class AbstractConfigurationNode<N extends ScopedConfigurationNode<N>, A
     @Override
     public final N set(final @Nullable Object newValue) throws SerializationException {
         // if the value to be set is a configuration node already, unwrap and store the raw data
-        if (newValue instanceof ConfigurationNode) {
-            this.from((ConfigurationNode) newValue);
+        if (newValue instanceof ConfigurationNode configurationNode) {
+            this.from(configurationNode);
             return this.self();
         }
 
@@ -768,8 +768,8 @@ abstract class AbstractConfigurationNode<N extends ScopedConfigurationNode<N>, A
                     }
                 } catch (final Exception ex) {
                     // Assign an appropriate path to ConfigurateExceptions
-                    if (ex instanceof ConfigurateException) {
-                        ((ConfigurateException) ex).initPath(current::path);
+                    if (ex instanceof ConfigurateException configurateException) {
+                        configurateException.initPath(current::path);
                     }
                     throw (E) ex;
                 }
@@ -821,11 +821,10 @@ abstract class AbstractConfigurationNode<N extends ScopedConfigurationNode<N>, A
             return true;
         }
 
-        if (!(o instanceof AbstractConfigurationNode)) {
+        if (!(o instanceof AbstractConfigurationNode<?, ?> that)) {
             return false;
         }
 
-        final AbstractConfigurationNode<?, ?> that = (AbstractConfigurationNode<?, ?>) o;
         return Objects.equals(this.key, that.key) && Objects.equals(this.value, that.value);
     }
 

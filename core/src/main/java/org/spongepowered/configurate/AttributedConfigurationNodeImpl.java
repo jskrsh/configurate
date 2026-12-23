@@ -120,8 +120,7 @@ class AttributedConfigurationNodeImpl extends AbstractCommentedConfigurationNode
 
     @Override
     public AttributedConfigurationNode from(final ConfigurationNode that) {
-        if (that instanceof AttributedConfigurationNode) {
-            final AttributedConfigurationNode node = (AttributedConfigurationNode) that;
+        if (that instanceof AttributedConfigurationNode node) {
             tagName(node.tagName());
             attributes(node.attributes());
         }
@@ -130,8 +129,7 @@ class AttributedConfigurationNodeImpl extends AbstractCommentedConfigurationNode
 
     @Override
     public AttributedConfigurationNode mergeFrom(final ConfigurationNode other) {
-        if (other instanceof AttributedConfigurationNode) {
-            final AttributedConfigurationNode node = (AttributedConfigurationNode) other;
+        if (other instanceof AttributedConfigurationNode node) {
             tagName(node.tagName());
             for (Map.Entry<String, String> attribute : node.attributes().entrySet()) {
                 addAttribute(attribute.getKey(), attribute.getValue());
@@ -164,7 +162,7 @@ class AttributedConfigurationNodeImpl extends AbstractCommentedConfigurationNode
             return true;
         }
 
-        if (!(o instanceof AttributedConfigurationNodeImpl)) {
+        if (!(o instanceof AttributedConfigurationNodeImpl that)) {
             return false;
         }
 
@@ -172,7 +170,6 @@ class AttributedConfigurationNodeImpl extends AbstractCommentedConfigurationNode
             return false;
         }
 
-        final AttributedConfigurationNodeImpl that = (AttributedConfigurationNodeImpl) o;
         return this.tagName.equals(that.tagName) && this.attributes.equals(that.attributes);
     }
 

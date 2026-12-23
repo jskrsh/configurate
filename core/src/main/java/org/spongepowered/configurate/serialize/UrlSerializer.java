@@ -18,6 +18,8 @@ package org.spongepowered.configurate.serialize;
 
 import java.lang.reflect.Type;
 import java.net.MalformedURLException;
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.net.URL;
 import java.util.function.Predicate;
 
@@ -31,8 +33,8 @@ final class UrlSerializer extends ScalarSerializer<URL> {
     public URL deserialize(final Type type, final Object obj) throws SerializationException {
         final String plainUri = obj.toString();
         try {
-            return new URL(plainUri);
-        } catch (final MalformedURLException e) {
+            return new URI(plainUri).toURL();
+        } catch (final URISyntaxException | MalformedURLException | IllegalArgumentException e) {
             throw new CoercionFailedException(obj, "URL");
         }
     }

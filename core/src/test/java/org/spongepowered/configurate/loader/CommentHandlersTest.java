@@ -38,17 +38,21 @@ class CommentHandlersTest {
 
     @Test
     void testExtractBlockCommentHeader() throws IOException {
-        final String testDocument = "/*\n"
-                + " * First header line\n"
-                + " * more header\n"
-                + " * even more header\n"
-                + " */";
+        final String testDocument = """
+                /*
+                 * First header line
+                 * more header
+                 * even more header
+                 */\
+                """;
 
         final @Nullable String head = CommentHandlers.SLASH_BLOCK.extractHeader(new BufferedReader(new StringReader(testDocument)));
         assertNotNull(head);
-        assertEquals("First header line\n"
-                + "more header\n"
-                + "even more header", head);
+        assertEquals("""
+                First header line
+                more header
+                even more header\
+                """, head);
         assertEquals(testDocument,
                 CommentHandlers.SLASH_BLOCK.toComment(AbstractConfigurationLoader.CONFIGURATE_LINE_PATTERN.splitAsStream(head))
                         .collect(Collectors.joining("\n")));
@@ -67,15 +71,19 @@ class CommentHandlersTest {
 
     @Test
     void testExtractLineCommentHeader() throws IOException {
-        final String testDocument = "# First header line\n"
-                + "# more header\n"
-                + "# even more header";
+        final String testDocument = """
+                # First header line
+                # more header
+                # even more header\
+                """;
 
         final @Nullable String head = CommentHandlers.HASH.extractHeader(new BufferedReader(new StringReader(testDocument)));
         assertNotNull(head);
-        assertEquals("First header line\n"
-                + "more header\n"
-                + "even more header", head);
+        assertEquals("""
+                First header line
+                more header
+                even more header\
+                """, head);
 
     }
 

@@ -71,8 +71,7 @@ public interface Processor<V> {
      */
     static Processor.Factory<Comment, Object> comments() {
         return (data, fieldType) -> (value, destination) -> {
-            if (destination instanceof CommentedConfigurationNodeIntermediary<?>) {
-                final CommentedConfigurationNodeIntermediary<?> commented = (CommentedConfigurationNodeIntermediary<?>) destination;
+            if (destination instanceof CommentedConfigurationNodeIntermediary<?> commented) {
                 if (data.override()) {
                     commented.comment(data.value());
                 } else {
@@ -97,8 +96,7 @@ public interface Processor<V> {
         return (data, fieldType) -> {
             final String translated = Localization.key(source, data.value());
             return (value, destination) -> {
-                if (destination instanceof CommentedConfigurationNodeIntermediary<?>) {
-                    final CommentedConfigurationNodeIntermediary<?> commented = (CommentedConfigurationNodeIntermediary<?>) destination;
+                if (destination instanceof CommentedConfigurationNodeIntermediary<?> commented) {
                     if (data.override()) {
                         commented.comment(translated);
                     } else {

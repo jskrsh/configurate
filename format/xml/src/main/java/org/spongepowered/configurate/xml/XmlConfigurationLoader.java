@@ -616,8 +616,8 @@ public final class XmlConfigurationLoader extends AbstractConfigurationLoader<At
     }
 
     private @Nullable Node createCommentNode(final Document doc, final ConfigurationNode node) {
-        if (node instanceof CommentedConfigurationNodeIntermediary<?>) {
-            final @Nullable String comment = ((CommentedConfigurationNodeIntermediary<?>) node).comment();
+        if (node instanceof CommentedConfigurationNodeIntermediary<?> commentedConfigurationNodeIntermediary) {
+            final @Nullable String comment = commentedConfigurationNodeIntermediary.comment();
             if (comment != null) {
                 return doc.createComment(" " + comment.trim() + " ");
             }
@@ -629,8 +629,7 @@ public final class XmlConfigurationLoader extends AbstractConfigurationLoader<At
         String tag = this.defaultTagName;
         Map<String, String> attributes = Collections.emptyMap();
 
-        if (node instanceof AttributedConfigurationNode) {
-            final AttributedConfigurationNode attributedNode = (AttributedConfigurationNode) node;
+        if (node instanceof AttributedConfigurationNode attributedNode) {
             tag = attributedNode.tagName();
             attributes = attributedNode.attributes();
         }

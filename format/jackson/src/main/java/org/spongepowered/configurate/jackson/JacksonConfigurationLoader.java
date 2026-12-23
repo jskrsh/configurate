@@ -217,41 +217,33 @@ public final class JacksonConfigurationLoader extends AbstractConfigurationLoade
         try {
             final JsonToken token = parser.getCurrentToken();
             switch (token) {
-                case START_OBJECT:
-                    parseObject(parser, node);
-                    break;
-                case START_ARRAY:
-                    parseArray(parser, node);
-                    break;
-                case VALUE_NUMBER_FLOAT:
+                case START_OBJECT -> parseObject(parser, node);
+                case START_ARRAY -> parseArray(parser, node);
+                case VALUE_NUMBER_FLOAT -> {
                     final double doubleVal = parser.getDoubleValue();
                     if ((float) doubleVal != doubleVal) {
                         node.raw(parser.getDoubleValue());
                     } else {
                         node.raw(parser.getFloatValue());
                     }
-                    break;
-                case VALUE_NUMBER_INT:
+                }
+                case VALUE_NUMBER_INT -> {
                     final long longVal = parser.getLongValue();
                     if ((int) longVal != longVal) {
                         node.raw(parser.getLongValue());
                     } else {
                         node.raw(parser.getIntValue());
                     }
-                    break;
-                case VALUE_STRING:
-                    node.raw(parser.getText());
-                    break;
-                case VALUE_TRUE:
-                case VALUE_FALSE:
-                    node.raw(parser.getBooleanValue());
-                    break;
-                case VALUE_NULL: // Ignored values
-                case FIELD_NAME:
-                    break;
-                default:
+                }
+                case VALUE_STRING -> node.raw(parser.getText());
+                case VALUE_TRUE, VALUE_FALSE -> node.raw(parser.getBooleanValue());
+                case VALUE_NULL, FIELD_NAME -> {
+                    // Ignored values
+                }
+                default -> {
                     final JsonLocation loc = JacksonCompat.currentTokenLocation(parser);
                     throw new ParsingException(node, loc.getLineNr(), loc.getColumnNr(), parser.getText(), "Unsupported token type: " + token, null);
+                }
             }
         } catch (final StreamReadException ex) {
             throw newException(node, ex.getLocation(), ex.getRequestPayloadAsString(), ex.getMessage(), ex.getCause());

@@ -40,9 +40,9 @@ final class NodePathComparator implements Comparator<NodePath> {
                     return a == WILDCARD_OBJECT ? 1 : -1;
                 }
 
-            } else if (a instanceof Comparable) {
-                @SuppressWarnings({"unchecked", "rawtypes"})
-                final int comp = ((Comparable) a).compareTo(b);
+            } else if (a instanceof Comparable comparable) {
+                @SuppressWarnings("unchecked")
+                final int comp = comparable.compareTo(b);
                 if (comp != 0) {
                     return comp;
                 }

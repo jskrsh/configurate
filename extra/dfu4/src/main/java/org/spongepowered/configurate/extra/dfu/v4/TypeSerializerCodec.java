@@ -67,8 +67,8 @@ final class TypeSerializerCodec<V> implements Codec<V> {
     @Override
     public <T> DataResult<T> encode(final V input, final DynamicOps<T> ops, final T container) {
         try {
-            if (container instanceof ConfigurationNode) {
-                this.serializer.serialize(this.token.getType(), input, (ConfigurationNode) container);
+            if (container instanceof ConfigurationNode configurationNode) {
+                this.serializer.serialize(this.token.getType(), input, configurationNode);
                 return DataResult.success(container);
             } else {
                 final ConfigurationNode dest = this.ops.empty();

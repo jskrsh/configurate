@@ -241,27 +241,31 @@ class HoconConfigurationLoaderTest {
             .sink(() -> new BufferedWriter(new OutputStreamWriter(s, StandardCharsets.UTF_8)))
             .build();
         loader.save(loader.load());
-        final String out = s.toString(StandardCharsets.UTF_8.name());
+        final String out = s.toString(StandardCharsets.UTF_8);
         assertEquals(expectedOut, out);
     }
 
     @Test
     void testSaveEmptyCommentLine() throws IOException {
-        final String in = "##\n"
-                + "#\n"
-                + "##\n"
-                + "key=value\n";
-        final String expectedOut = "##\n"
-                + "# \n"
-                + "##\n"
-                + "key=value\n";
+        final String in = """
+                ##
+                #
+                ##
+                key=value
+                """;
+        final String expectedOut = """
+                ##
+                #\s
+                ##
+                key=value
+                """;
         final ByteArrayOutputStream s = new ByteArrayOutputStream();
         final HoconConfigurationLoader loader = HoconConfigurationLoader.builder()
                 .source(() -> new BufferedReader(new StringReader(in)))
                 .sink(() -> new BufferedWriter(new OutputStreamWriter(s, StandardCharsets.UTF_8)))
                 .build();
         loader.save(loader.load());
-        final String out = s.toString(StandardCharsets.UTF_8.name());
+        final String out = s.toString(StandardCharsets.UTF_8);
         assertEquals(expectedOut, out);
     }
 

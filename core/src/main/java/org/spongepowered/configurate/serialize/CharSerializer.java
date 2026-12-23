@@ -29,14 +29,13 @@ final class CharSerializer extends ScalarSerializer<Character> {
 
     @Override
     public Character deserialize(final Type type, final Object val) throws SerializationException {
-        if (val instanceof String) {
-            final String strVal = (String) val;
+        if (val instanceof String strVal) {
             if (strVal.length() == 1) {
                 return strVal.charAt(0);
             }
             throw new SerializationException(type, "Only single character expected, but received " + strVal);
-        } else if (val instanceof Number) {
-            return (char) ((Number) val).shortValue();
+        } else if (val instanceof Number number) {
+            return (char) number.shortValue();
         }
         throw new CoercionFailedException(type, val, "char");
     }

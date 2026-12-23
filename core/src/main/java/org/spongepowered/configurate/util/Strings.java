@@ -42,14 +42,19 @@ public final class Strings {
         requireNonNull(content, "content");
 
         switch (times) {
-            case 0: return "";
-            case 1: return content;
-            default:
+            case 0 -> {
+                return "";
+            }
+            case 1 -> {
+                return content;
+            }
+            default -> {
                 final StringBuilder ret = new StringBuilder(content.length() * times);
                 for (int i = 0; i < times; ++i) {
                     ret.append(content);
                 }
                 return ret.toString();
+            }
         }
     }
 

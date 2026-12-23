@@ -28,6 +28,7 @@ import org.spongepowered.configurate.objectmapping.meta.Required;
 import org.spongepowered.configurate.serialize.SerializationException;
 
 import java.net.MalformedURLException;
+import java.net.URI;
 import java.net.URL;
 import java.util.Set;
 
@@ -72,7 +73,7 @@ class RecordDiscovererTest {
         ) {}
 
         final var record = new AnnotatedRecord(new TestRecord("nested", 0xFACE),
-                new URL("https://spongepowered.org/"));
+                URI.create("https://spongepowered.org/").toURL());
 
         final var target = CommentedConfigurationNode.root(ConfigurationOptions.defaults()
                 .nativeTypes(Set.of(String.class, Integer.class)));

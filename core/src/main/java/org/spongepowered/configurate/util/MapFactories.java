@@ -127,7 +127,7 @@ public final class MapFactories {
 
         @Override
         public boolean equals(final Object obj) {
-            return obj instanceof SortedMapFactory && this.comparator.equals(((SortedMapFactory) obj).comparator);
+            return obj instanceof SortedMapFactory sortedMapFactory && this.comparator.equals(sortedMapFactory.comparator);
         }
 
         @Override

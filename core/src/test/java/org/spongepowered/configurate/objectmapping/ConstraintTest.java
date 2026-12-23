@@ -133,7 +133,7 @@ class ConstraintTest {
     @Test
     void testLocalizedPattern() throws SerializationException {
         // load a bundle with fixed locale, to avoid regional dependence
-        final ResourceBundle bundle = ResourceBundle.getBundle("org.spongepowered.configurate.objectmapping.messages", new Locale("en", "US"));
+        final ResourceBundle bundle = ResourceBundle.getBundle("org.spongepowered.configurate.objectmapping.messages", Locale.of("en", "US"));
 
         // Create a mapper from a customized factory that does our localization
         final ObjectMapper<TestLocalizedPattern> mapper = ObjectMapper.factoryBuilder()

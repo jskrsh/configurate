@@ -100,10 +100,10 @@ public final class Types {
      * @since 4.0.0
      */
     public static boolean isArray(final Type input) {
-        if (input instanceof Class<?>) {
-            return ((Class<?>) input).isArray();
-        } else if (input instanceof ParameterizedType) {
-            return isArray(((ParameterizedType) input).getRawType());
+        if (input instanceof Class<?> c) {
+            return c.isArray();
+        } else if (input instanceof ParameterizedType parameterizedType) {
+            return isArray(parameterizedType.getRawType());
         } else {
             return input instanceof GenericArrayType;
         }
@@ -151,7 +151,7 @@ public final class Types {
         if (!type.isPrimitive() || type == void.class) {
             return null;
         } else if (type == boolean.class) {
-            return Boolean.FALSE;
+            return false;
         } else if (type == char.class) {
             return (char) 0;
         } else if (type == byte.class) {
@@ -381,11 +381,11 @@ public final class Types {
 
             // Calculate the next step depending on the type of Type seen
             // Arrays, covariant based on component type
-            if ((head instanceof Class<?> && ((Class<?>) head).isArray()) || head instanceof GenericArrayType) {
+            if ((head instanceof Class<?> c && c.isArray()) || head instanceof GenericArrayType) {
                 // find a super component-type
                 final Type componentType;
-                if (head instanceof Class<?>) {
-                    componentType = ((Class<?>) head).getComponentType();
+                if (head instanceof Class<?> c) {
+                    componentType = c.getComponentType();
                 } else {
                     componentType = ((GenericArrayType) head).getGenericComponentType();
                 }
@@ -393,22 +393,21 @@ public final class Types {
                 addSuperClassAndInterface(componentType, erase(componentType), TypeFactory::arrayOf);
             } else if (head instanceof Class<?> || head instanceof ParameterizedType) {
                 final Class<?> clazz;
-                if (head instanceof ParameterizedType) {
-                    final ParameterizedType parameterized = (ParameterizedType) head;
+                if (head instanceof ParameterizedType parameterized) {
                     clazz = (Class<?>) parameterized.getRawType();
                 } else {
                     clazz = (Class<?>) head;
                 }
                 addSuperClassAndInterface(head, clazz, null);
-            } else if (head instanceof TypeVariable<?>) {
-                addAllIfUnseen(head, ((TypeVariable<?>) head).getBounds());
-            } else if (head instanceof WildcardType) {
-                final Type[] upperBounds = ((WildcardType) head).getUpperBounds();
+            } else if (head instanceof TypeVariable<?> typeVariable) {
+                addAllIfUnseen(head, typeVariable.getBounds());
+            } else if (head instanceof WildcardType wildcardType) {
+                final Type[] upperBounds = wildcardType.getUpperBounds();
                 if (upperBounds.length == 1) { // single type
                     final Type upperBound = upperBounds[0];
                     addSuperClassAndInterface(head, erase(upperBound), TypeFactory::wildcardExtends);
                 } else { // for each bound, add as a single supertype
-                    addAllIfUnseen(head, ((WildcardType) head).getUpperBounds());
+                    addAllIfUnseen(head, wildcardType.getUpperBounds());
                 }
             }
             return head;

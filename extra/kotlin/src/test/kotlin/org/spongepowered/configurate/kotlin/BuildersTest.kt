@@ -16,6 +16,7 @@
  */
 package org.spongepowered.configurate.kotlin
 
+import java.net.URI
 import java.net.URL
 import java.util.UUID
 import org.junit.jupiter.api.Test
@@ -54,7 +55,7 @@ class BuildersTest {
     fun testBuildBasic() {
         node {
             this.node("test").set("hello")
-            this.node("value").set(URL::class.java, URL("https://spongepowered.org"))
+            this.node("value").set(URL::class.java, URI.create("https://spongepowered.org").toURL())
         }
     }
 }

@@ -41,6 +41,7 @@ import org.spongepowered.configurate.util.UnmodifiableCollections;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
 import java.net.MalformedURLException;
+import java.net.URI;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -308,7 +309,7 @@ class ObjectMapperTest {
         });
 
         final ParentTypesResolved resolved = mapper.load(urlNode);
-        assertEquals(Arrays.asList(new URL("https://spongepowered.org"), new URL("https://yaml.org")), resolved.elements);
+        assertEquals(Arrays.asList(URI.create("https://spongepowered.org").toURL(), URI.create("https://yaml.org").toURL()), resolved.elements);
         assertEquals("bye", resolved.test);
 
     }

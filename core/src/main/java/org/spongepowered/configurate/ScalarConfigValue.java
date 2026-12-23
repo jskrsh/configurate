@@ -78,8 +78,8 @@ final class ScalarConfigValue<N extends ScopedConfigurationNode<N>, A extends Ab
     @SuppressWarnings("checkstyle:UnnecessaryParentheses")
     public boolean isEmpty() {
         final @Nullable Object value = this.value;
-        return (value instanceof String && ((String) value).isEmpty())
-                || (value instanceof Collection<?> && ((Collection<?>) value).isEmpty());
+        return (value instanceof String string && string.isEmpty())
+                || (value instanceof Collection<?> collection && collection.isEmpty());
     }
 
     @Override
@@ -92,10 +92,9 @@ final class ScalarConfigValue<N extends ScopedConfigurationNode<N>, A extends Ab
         if (this == other) {
             return true;
         }
-        if (!(other instanceof ScalarConfigValue<?, ?>)) {
+        if (!(other instanceof ScalarConfigValue<?, ?> that)) {
             return false;
         }
-        final ScalarConfigValue<?, ?> that = (ScalarConfigValue<?, ?>) other;
         return Objects.equals(this.value, that.value);
     }
 

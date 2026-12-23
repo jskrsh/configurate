@@ -441,8 +441,8 @@ class AbstractConfigurationNodeTest {
 
         @Override
         public boolean equals(final Object that) {
-            return that instanceof Empty
-                    && Objects.equals(this.ignoreMe, ((Empty) that).ignoreMe);
+            return that instanceof Empty empty
+                    && Objects.equals(this.ignoreMe, empty.ignoreMe);
         }
 
         @Override

@@ -55,8 +55,8 @@ final class PathSerializer implements TypeSerializer<Path> {
             throw new SerializationException("must have scalar value");
         }
 
-        if (value instanceof URI) {
-            return Paths.get((URI) value);
+        if (value instanceof URI uri) {
+            return Paths.get(uri);
         } else {
             return Paths.get(value.toString());
         }

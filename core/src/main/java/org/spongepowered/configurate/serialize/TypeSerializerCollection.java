@@ -234,10 +234,9 @@ public final class TypeSerializerCollection {
         if (this == other) {
             return true;
         }
-        if (!(other instanceof TypeSerializerCollection)) {
+        if (!(other instanceof TypeSerializerCollection that)) {
             return false;
         }
-        final TypeSerializerCollection that = (TypeSerializerCollection) other;
         return Objects.equals(this.parent, that.parent)
                 && this.serializers.equals(that.serializers);
     }
@@ -382,8 +381,8 @@ public final class TypeSerializerCollection {
                 }
 
                 // And upper bounds
-                if (test instanceof WildcardType) {
-                    final Type[] upperBounds = ((WildcardType) test).getUpperBounds();
+                if (test instanceof WildcardType wildcardType) {
+                    final Type[] upperBounds = wildcardType.getUpperBounds();
                     if (upperBounds.length == 1) {
                         return isSuperType(type, upperBounds[0]);
                     }

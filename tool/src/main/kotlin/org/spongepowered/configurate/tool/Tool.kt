@@ -86,7 +86,7 @@ class JAnsiConsole(val console: Console? = System.console()) : CliktConsole {
                 console.readLine()
             }
         } else {
-            readLine()
+            readlnOrNull()
         }
     }
 }
