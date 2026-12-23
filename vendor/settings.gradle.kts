@@ -34,5 +34,7 @@ if (!propsFile.exists()) {
 }
 
 include("snakeyaml")
+val typesafeConfigDir = file("typesafe-config/config")
+typesafeConfigDir.mkdirs()
 include("typesafe-config")
-project(":typesafe-config").projectDir = file("typesafe-config/config")
+project(":typesafe-config").projectDir = typesafeConfigDir
