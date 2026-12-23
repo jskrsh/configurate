@@ -24,6 +24,11 @@ tasks.shadowJar {
     minimize()
 }
 
+// The default artifact is already replaced by the shadow jar
+shadow {
+    addShadowVariantIntoJavaComponent = false
+}
+
 tasks.assemble {
     dependsOn(tasks.shadowJar)
 }

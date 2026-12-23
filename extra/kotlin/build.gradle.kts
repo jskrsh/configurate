@@ -9,6 +9,7 @@ plugins {
     alias(libs.plugins.dokka.javadoc)
     alias(libs.plugins.detekt)
     id("configurate.java-conventions")
+    id("configurate.publishing-conventions")
 }
 
 description = "Kotlin API support for Configurate"

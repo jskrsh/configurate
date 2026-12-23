@@ -1,5 +1,6 @@
 plugins {
     id("configurate.shadow-conventions")
+    id("configurate.publishing-conventions")
 }
 
 description = "YAML format loader for Configurate"

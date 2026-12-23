@@ -6,6 +6,7 @@ plugins {
     application
     alias(libs.plugins.kotlin)
     id("configurate.java-conventions")
+    id("configurate.publishing-conventions")
     alias(libs.plugins.detekt)
 }
 

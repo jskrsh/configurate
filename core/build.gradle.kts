@@ -1,6 +1,7 @@
 plugins {
     jacoco
     id("configurate.java-conventions")
+    id("configurate.publishing-conventions")
     eclipse
 }
 

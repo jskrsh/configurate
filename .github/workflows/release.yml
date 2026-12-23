@@ -1,0 +1,48 @@
+name: release
+
+on:
+  release:
+    types: [published]
+
+concurrency:
+  group: "release-${{ github.event.release.tag_name }}"
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: checkout
+        uses: actions/checkout@v7
+        with:
+          submodules: recursive
+      - name: check version
+        env:
+          TAG: "${{ github.event.release.tag_name }}"
+        run: |
+          version=$(sed -n 's/^version=//p' gradle.properties | tr -d '\r')
+          if [ "${TAG#v}" != "$version" ]; then
+            echo "::error::Tag '$TAG' does not match version in gradle.properties: $version"
+            exit 1
+          fi
+          if [[ "$version" == *-SNAPSHOT ]]; then
+            echo "::error::Snapshot version '$version' can not be released"
+            exit 1
+          fi
+      - name: setup java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: setup gradle
+        uses: gradle/actions/setup-gradle@v6
+      - name: build
+        run: ./gradlew build
+      - name: publish to maven
+        env:
+          MAVEN_USER: "${{ secrets.MAVEN_USER }}"
+          MAVEN_SECRET: "${{ secrets.MAVEN_SECRET }}"
+        run: ./gradlew publish

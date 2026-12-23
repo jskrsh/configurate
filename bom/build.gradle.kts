@@ -1,6 +1,6 @@
 plugins {
     `java-platform`
-    id("configurate.base-conventions")
+    id("configurate.publishing-conventions")
 }
 
 description = "Dependency alignment for all Configurate modules"
