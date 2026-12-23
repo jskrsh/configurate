@@ -10,5 +10,5 @@ dependencies {
 }
 
 tasks.shadowJar {
-    relocate("org.yaml.snakeyaml", "${project.group}.configurate.yaml.internal.snakeyaml")
+    relocate("org.yaml.snakeyaml", "${project.group}.yaml.internal.snakeyaml")
 }

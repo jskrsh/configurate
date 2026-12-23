@@ -14,5 +14,5 @@ dependencies {
 }
 
 tasks.shadowJar {
-    relocate("com.typesafe.config", "${project.group}.configurate.hocon.internal.typesafeconfig")
+    relocate("com.typesafe.config", "${project.group}.hocon.internal.typesafeconfig")
 }

@@ -119,7 +119,7 @@ plugins.withId("org.jetbrains.kotlin.jvm") {
 }
 
 // Set up automatic module name
-val automaticModuleName = "$group.configurate.${name.replace('-', '.')}"
+val automaticModuleName = "$group.${name.replace('-', '.')}"
 tasks.jar {
     manifest.attributes["Automatic-Module-Name"] = automaticModuleName
 }
@@ -198,7 +198,7 @@ pmd {
 
 // API diff viewer
 
-val previousArtifactPrefix = "$group:configurate-$name"
+val previousArtifactPrefix = "org.spongepowered:configurate-$name"
 val apiDiffPrevious = configurations.dependencyScope("apiDiffPrevious") {
     defaultDependencies {
         // create based on git's previous tag

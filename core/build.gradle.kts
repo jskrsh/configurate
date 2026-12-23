@@ -19,7 +19,7 @@ dependencies {
 }
 
 tasks.jar {
-    manifest.attributes["Automatic-Module-Name"] = "${project.group}.configurate"
+    manifest.attributes["Automatic-Module-Name"] = "${project.group}"
 }
 
 tasks.test {

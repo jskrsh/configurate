@@ -10,5 +10,5 @@ dependencies {
 }
 
 tasks.shadowJar {
-    relocate("org.tomlj", "${project.group}.configurate.toml.internal.tomlj")
+    relocate("org.tomlj", "${project.group}.toml.internal.tomlj")
 }
