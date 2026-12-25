@@ -22,17 +22,21 @@ import org.jspecify.annotations.Nullable;
 import org.spongepowered.configurate.CommentedConfigurationNode;
 import org.spongepowered.configurate.ConfigurationNode;
 import org.spongepowered.configurate.ConfigurationOptions;
+import org.spongepowered.configurate.RepresentationHint;
 import org.spongepowered.configurate.loader.AbstractConfigurationLoader;
 import org.spongepowered.configurate.loader.CommentHandler;
 import org.spongepowered.configurate.loader.CommentHandlers;
+import org.spongepowered.configurate.loader.ParsingException;
 import org.spongepowered.configurate.util.UnmodifiableCollections;
 import org.yaml.snakeyaml.DumperOptions;
 import org.yaml.snakeyaml.LoaderOptions;
 import org.yaml.snakeyaml.Yaml;
-import org.yaml.snakeyaml.constructor.Constructor;
-import org.yaml.snakeyaml.representer.Representer;
+import org.yaml.snakeyaml.nodes.Node;
 
 import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.StringReader;
+import java.io.StringWriter;
 import java.io.Writer;
 import java.math.BigInteger;
 import java.sql.Timestamp;
@@ -57,6 +61,23 @@ public final class YamlConfigurationLoader extends AbstractConfigurationLoader<C
             byte[].class, String.class, Date.class, java.sql.Date.class, Timestamp.class); // complex types
 
     /**
+     * Whether a node's comment is placed on the same line as its value, rather
+     * than on the lines above it.
+     *
+     * <p>If the comment has multiple lines, only the last line is placed on the
+     * same line as the value. Comments in flow style collections, and on list
+     * items that span multiple lines, are always placed above.</p>
+     *
+     * @since 4.6.0
+     */
+    public static final RepresentationHint<Boolean> INLINE_COMMENT = RepresentationHint.<Boolean>builder()
+            .identifier("configurate:yaml/inline-comment")
+            .valueType(Boolean.class)
+            .defaultValue(false)
+            .inheritable(false)
+            .build();
+
+    /**
      * Creates a new {@link YamlConfigurationLoader} builder.
      *
      * @return a new builder
@@ -73,6 +94,8 @@ public final class YamlConfigurationLoader extends AbstractConfigurationLoader<C
      * <dl>
      *     <dt>&lt;prefix&gt;.yaml.node-style</dt>
      *     <dd>Equivalent to {@link #nodeStyle(NodeStyle)}</dd>
+     *     <dt>&lt;prefix&gt;.yaml.emit_comments</dt>
+     *     <dd>Equivalent to {@link #emitComments(boolean)}</dd>
      * </dl>
      *
      * @since 4.0.0
@@ -105,6 +128,14 @@ public final class YamlConfigurationLoader extends AbstractConfigurationLoader<C
          * @since 4.2.0
          */
         public static final Option<Integer> INDENT = UNSAFE_SCHEMA.intOption("yaml:indent", 4);
+
+        /**
+         * Set whether comments will be emitted.
+         *
+         * @see #emitComments(boolean)
+         * @since 4.6.0
+         */
+        public static final Option<Boolean> COMMENTS = UNSAFE_SCHEMA.booleanOption("yaml:emit_comments", true);
 
         private final DumperOptions options = new DumperOptions();
 
@@ -181,6 +212,31 @@ public final class YamlConfigurationLoader extends AbstractConfigurationLoader<C
             return this.optionState().value(NODE_STYLE);
         }
 
+        /**
+         * Set whether comments should be emitted.
+         *
+         * <p>Comments will always be loaded from files and
+         * stored in memory.</p>
+         *
+         * @param emitComments whether to emit comments
+         * @return this builder (for chaining)
+         * @since 4.6.0
+         */
+        public Builder emitComments(final boolean emitComments) {
+            this.optionStateBuilder().value(COMMENTS, emitComments);
+            return this;
+        }
+
+        /**
+         * Gets whether comments should be emitted by the resultant loader.
+         *
+         * @return whether to emit comments
+         * @since 4.6.0
+         */
+        public boolean emitComments() {
+            return this.optionState().value(COMMENTS);
+        }
+
         @Override
         public YamlConfigurationLoader build() {
             return new YamlConfigurationLoader(this);
@@ -200,18 +256,33 @@ public final class YamlConfigurationLoader extends AbstractConfigurationLoader<C
         this.dumperOpts = builder.options;
         this.dumperOpts.setDefaultFlowStyle(NodeStyle.asSnakeYaml(builder.optionState().value(Builder.NODE_STYLE)));
         this.dumperOpts.setIndent(builder.optionState().value(Builder.INDENT));
+        this.dumperOpts.setProcessComments(builder.optionState().value(Builder.COMMENTS));
     }
 
     @Override
-    protected void loadInternal(final CommentedConfigurationNode node, final BufferedReader reader) {
-        final Yaml yaml = new Yaml(new Constructor(this.loaderOpts), new Representer(this.dumperOpts), this.dumperOpts, this.loaderOpts);
-        node.raw(yaml.load(reader));
+    protected void loadInternal(final CommentedConfigurationNode node, final BufferedReader reader) throws ParsingException {
+        final StringWriter document = new StringWriter();
+        try {
+            reader.transferTo(document);
+        } catch (final IOException ex) {
+            throw ParsingException.wrap(node, ex);
+        }
+
+        final YamlConstructor constructor = new YamlConstructor(this.loaderOpts);
+        final @Nullable Node root = this.createYaml(constructor).compose(new StringReader(document.toString()));
+        if (root != null) {
+            constructor.construct(root, YamlCommentCollector.collect(document.toString(), root), node);
+        }
     }
 
     @Override
     protected void saveInternal(final ConfigurationNode node, final Writer writer) {
-        final Yaml yaml = new Yaml(new Constructor(this.loaderOpts), new Representer(this.dumperOpts), this.dumperOpts, this.loaderOpts);
-        yaml.dump(node.raw(), writer);
+        this.createYaml(new YamlConstructor(this.loaderOpts)).dump(node, writer);
+    }
+
+    private Yaml createYaml(final YamlConstructor constructor) {
+        final YamlRepresenter representer = new YamlRepresenter(this.dumperOpts, this.dumperOpts.isProcessComments());
+        return new Yaml(constructor, representer, this.dumperOpts, this.loaderOpts);
     }
 
     @Override

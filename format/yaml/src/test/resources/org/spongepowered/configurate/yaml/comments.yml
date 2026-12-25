@@ -1,0 +1,23 @@
+# Example configuration
+
+title: unicorn
+# The port to listen on
+# Must be unused
+port: 8080 # not 80
+# Server settings
+server:
+    host: localhost # where to listen
+    # shown on join
+    motd: |
+        Hello
+        World
+products:
+# First product
+-   name: hammer
+    price: 5
+-   # Internal name
+    name: nail
+    price: 1
+tags: # all of them
+    - a
+    - b
