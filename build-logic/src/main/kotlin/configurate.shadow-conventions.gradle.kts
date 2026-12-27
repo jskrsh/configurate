@@ -19,12 +19,15 @@ configurations.runtimeClasspath { extendsFrom(shaded.get()) }
 configurations.testImplementation { extendsFrom(shaded.get()) }
 
 tasks.shadowJar {
-    dependsOn(":core:jar") // why?
     configurations = setOf(shadedClasspath.get())
+    archiveClassifier = ""
+    excludes.remove("module-info.class")
     minimize()
 }
+tasks.jar {
+    archiveClassifier = "thin"
+}
 
-// The default artifact is already replaced by the shadow jar
 shadow {
     addShadowVariantIntoJavaComponent = false
 }
@@ -37,31 +40,9 @@ tasks.named("pmdMain") {
     enabled = false
 }
 
-// We have to replace the default artifact which is a bit ugly
-// https://github.com/gradle/gradle/pull/13650 should make it easier
-val relevantOutgoings = listOf(
-    JavaPlugin.API_ELEMENTS_CONFIGURATION_NAME,
-    JavaPlugin.RUNTIME_ELEMENTS_CONFIGURATION_NAME,
-)
-
-relevantOutgoings.forEach { configurationName ->
-    configurations.named(configurationName) {
+listOf(configurations.apiElements, configurations.runtimeElements).forEach {
+    it.configure {
+        outgoing.artifacts.clear()
         outgoing.artifact(tasks.shadowJar)
-    }
-}
-
-tasks.shadowJar {
-    archiveClassifier = ""
-    excludes.remove("module-info.class")
-}
-tasks.jar {
-    archiveClassifier = "thin"
-}
-
-afterEvaluate {
-    relevantOutgoings.forEach { configurationName ->
-        configurations.named(configurationName) {
-            outgoing.artifacts.removeIf { it.classifier == "thin" }
-        }
     }
 }

@@ -8,7 +8,6 @@ plugins {
 val libs = the<LibrariesForLibs>()
 val rootDirectory = isolated.rootProject.projectDirectory
 
-// Apply a license header
 val lineSeparator: String = System.lineSeparator()
 val licenseText = rootDirectory.file("LICENSE_HEADER").asFile
     .readLines(Charsets.UTF_8)

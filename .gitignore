@@ -3,29 +3,14 @@
 /*/build/
 /*/out/
 /*/bin/
-/*/.factorypath
-/*/.apt_generated/
-/*/.apt_generated_tests/
-/*/.checkstyle
-/*/.settings
 build-logic/*/bin/
 /build/
 /format/*/bin/
 /format/*/build/
 /format/*/out/
-/format/*/.factorypath
-/format/*/.apt_generated/
-/format/*/.apt_generated_tests/
-/format/*/.checkstyle
-/format/*/.settings/
 /extra/*/build/
 /extra/*/out/
 /extra/*/bin/
-/extra/*/.factorypath
-/extra/*/.apt_generated/
-/format/*/.apt_generated_tests/
-/extra/*/.checkstyle
-/extra/*/.settings/
 
 # gitpatcher local data
 /vendor/snakeyaml

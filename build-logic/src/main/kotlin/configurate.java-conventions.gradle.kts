@@ -1,12 +1,9 @@
 import de.thetaphi.forbiddenapis.gradle.CheckForbiddenApis
 import net.ltgt.gradle.errorprone.errorprone
 import org.gradle.accessors.dm.LibrariesForLibs
-import org.gradle.plugins.ide.eclipse.model.ResourceFilterAppliesTo
-import org.gradle.plugins.ide.eclipse.model.ResourceFilterType
-import org.spongepowered.configurate.build.CorrectlyClassifyMilestonesRule
 
 plugins {
-    id("configurate.base-conventions")
+    id("configurate.publishing-conventions")
     id("net.kyori.indra")
     id("net.kyori.indra.checkstyle")
     id("net.ltgt.errorprone")
@@ -25,12 +22,6 @@ configurations.configureEach {
     }
 }
 
-dependencies {
-    components {
-        all(CorrectlyClassifyMilestonesRule::class.java)
-    }
-}
-
 tasks.withType<JavaCompile>().configureEach {
     options.errorprone {
         disableWarningsInGeneratedCode = true
@@ -40,11 +31,14 @@ tasks.withType<JavaCompile>().configureEach {
 }
 
 tasks.withType<Javadoc>().configureEach {
-    val docletOptions = options
-    if (docletOptions is StandardJavadocDocletOptions) {
-        docletOptions.links("https://lightbend.github.io/config/latest/api/")
-        docletOptions.linkSource()
-    }
+    enabled = false
+}
+tasks.named("javadocJar") {
+    enabled = false
+}
+val javaComponent = components["java"] as AdhocComponentWithVariants
+javaComponent.withVariantsFromConfiguration(configurations["javadocElements"]) {
+    skip()
 }
 
 dependencies {
@@ -74,9 +68,6 @@ if (file("src/main/java/module-info.java").exists()) {
     tasks.compileJava {
         options.compilerArgs.addAll(listOf("--add-reads", addReads))
     }
-    tasks.javadoc {
-        (options as CoreJavadocOptions).addStringOption("-add-reads", addReads)
-    }
 } else {
     tasks.jar {
         manifest.attributes["Automatic-Module-Name"] = moduleName
@@ -92,41 +83,10 @@ indra {
     }
 }
 
-val javaTarget = indra.javaVersions().target()
-tasks.withType<JavaCompile>().configureEach {
-    sourceCompatibility = javaTarget.get().toString()
-    targetCompatibility = javaTarget.get().toString()
-}
-
-// Don't compile AP-generated sources from within IDE
-// IntelliJ puts its output *within* the Gradle source root.....................
-
 sourceSets.configureEach {
-    tasks.named<JavaCompile>(compileJavaTaskName) {
-        exclude("generated/**")
-    }
     tasks.named<Pmd>(getTaskName("pmd", null)) {
         val platformClasses = javaLauncher.map { it.metadata.installationPath.file("lib/jrt-fs.jar") }
         classpath = output + compileClasspath + files(platformClasses)
-    }
-}
-tasks.withType<Checkstyle>().configureEach {
-    exclude("generated/**")
-}
-tasks.withType<Pmd>().configureEach {
-    exclude("generated/**")
-}
-
-eclipse {
-    project {
-        resourceFilter {
-            appliesTo = ResourceFilterAppliesTo.FOLDERS
-            type = ResourceFilterType.EXCLUDE_ALL
-            matcher {
-                id = "org.eclipse.ui.ide.multiFilter"
-                arguments = "1.0-name-matches-true-false-generated"
-            }
-        }
     }
 }
 
@@ -142,15 +102,11 @@ tasks.withType<CheckForbiddenApis>().configureEach {
 }
 
 // Checkstyle (based on Sponge config)
-// We have the checkstyle version exposed as a property for use in checkstyle's own CI
-// do not modify the checkstyle configuration without an understanding of how they test against Configurate
 dependencies {
     checkstyle(libs.stylecheck)
 }
 
-indra.checkstyle().set(
-    providers.gradleProperty("checkstyleVersion").orElse(libs.versions.checkstyle.get())
-)
+indra.checkstyle(libs.versions.checkstyle.get())
 
 pmd {
     isConsoleOutput = true

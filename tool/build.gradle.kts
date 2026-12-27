@@ -1,15 +1,9 @@
-import dev.detekt.gradle.Detekt
-import org.jetbrains.kotlin.gradle.dsl.JvmTarget
-
 plugins {
     application
-    alias(libs.plugins.kotlin)
-    id("configurate.java-conventions")
-    id("configurate.publishing-conventions")
-    alias(libs.plugins.detekt)
+    id("configurate.kotlin-conventions")
 }
 
-description = "CLI tool to inspect Configurate's view of files"
+description = "CLI tool to inspect, compare and convert configuration files"
 
 dependencies {
     // Configurate
@@ -18,17 +12,10 @@ dependencies {
     implementation(projects.format.gson)
     implementation(projects.format.hocon)
     implementation(projects.format.toml)
-    implementation(projects.extra.extraKotlin)
 
     // Libraries
     implementation(libs.clikt)
-    implementation(libs.jansi)
-}
-
-kotlin {
-    compilerOptions {
-        jvmTarget = JvmTarget.JVM_21
-    }
+    implementation(libs.java.diff.utils)
 }
 
 val projectVersion = version.toString()
@@ -46,12 +33,7 @@ tasks.distTar {
     archiveExtension = "tar.gz"
 }
 
-tasks.withType<Detekt>().configureEach {
-    config.setFrom(isolated.rootProject.projectDirectory.file(".detekt/detekt.yml"))
-    jvmTarget = "21"
-}
-
 application {
-    mainClass = "org.spongepowered.configurate.tool.ToolKt"
+    mainClass = "org.spongepowered.configurate.tool.launcher.LauncherKt"
     applicationDefaultJvmArgs = listOf("--enable-native-access=ALL-UNNAMED")
 }

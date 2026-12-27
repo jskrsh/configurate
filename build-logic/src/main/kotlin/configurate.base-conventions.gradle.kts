@@ -1,10 +1,6 @@
 plugins {
-    eclipse
     id("com.diffplug.spotless")
 }
-
-val projectName = "configurate"
-val gradleProjectName = name
 
 spotless {
     format("configs") {
@@ -16,13 +12,5 @@ spotless {
 
         endWithNewline()
         trimTrailingWhitespace()
-    }
-}
-
-eclipse {
-    project {
-        if (!gradleProjectName.startsWith(projectName)) {
-            name = "$projectName-$gradleProjectName"
-        }
     }
 }

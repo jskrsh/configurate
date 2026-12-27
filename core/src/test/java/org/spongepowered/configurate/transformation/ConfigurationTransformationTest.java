@@ -265,6 +265,12 @@ class ConfigurationTransformationTest {
         assertEquals(transformed, original);
     }
 
+    private static TransformAction throwing(final String message) {
+        return (path, value) -> {
+            throw new ConfigurateException(message);
+        };
+    }
+
     private void assertConfigurateEx(final ConfigurationNode root, final ConfigurationTransformation transformation, final int suppressedAmount) {
         final ConfigurateException ex = assertThrows(ConfigurateException.class, () -> transformation.apply(root));
         assertEquals(ex.rawMessage(), "test exception");
@@ -288,15 +294,9 @@ class ConfigurationTransformationTest {
         });
 
         final ConfigurationTransformation transformation = ConfigurationTransformation.builder()
-                .addAction(path("test-key"), (path, value) -> {
-                    throw new ConfigurateException("test exception");
-                })
-                .addAction(path("zzz"), (path, value) -> {
-                    throw new ConfigurateException("test suppressed exception");
-                })
-                .addAction(path("zzzz"), (path, value) -> {
-                    throw new ConfigurateException("test suppressed exception");
-                })
+                .addAction(path("test-key"), throwing("test exception"))
+                .addAction(path("zzz"), throwing("test suppressed exception"))
+                .addAction(path("zzzz"), throwing("test suppressed exception"))
                 .build();
 
         this.assertConfigurateEx(root, transformation, 2);
@@ -353,15 +353,9 @@ class ConfigurationTransformationTest {
                 version.addAction(path("test"), (path, value) -> null);
             })
             .makeVersion(1, (version) -> {
-                version.addAction(path("test"), (path, value) -> {
-                    throw new ConfigurateException("test exception");
-                });
-                version.addAction(path("zzz"), (path, value) -> {
-                    throw new ConfigurateException("test suppressed exception");
-                });
-                version.addAction(path("zzzz"), (path, value) -> {
-                    throw new ConfigurateException("test suppressed exception");
-                });
+                version.addAction(path("test"), throwing("test exception"));
+                version.addAction(path("zzz"), throwing("test suppressed exception"));
+                version.addAction(path("zzzz"), throwing("test suppressed exception"));
             })
             .build();
 
@@ -378,19 +372,13 @@ class ConfigurationTransformationTest {
 
         final ConfigurationTransformation transformation = ConfigurationTransformation.chain(
             ConfigurationTransformation.builder()
-                    .addAction(path("test"), (path, value) -> {
-                        throw new ConfigurateException("test exception");
-                    })
+                    .addAction(path("test"), throwing("test exception"))
                     .build(),
             ConfigurationTransformation.builder()
-                    .addAction(path("zzz"), (path, value) -> {
-                        throw new ConfigurateException("test suppressed exception");
-                    })
+                    .addAction(path("zzz"), throwing("test suppressed exception"))
                     .build(),
             ConfigurationTransformation.builder()
-                    .addAction(path("zzzz"), (path, value) -> {
-                        throw new ConfigurateException("test suppressed exception");
-                    })
+                    .addAction(path("zzzz"), throwing("test suppressed exception"))
                     .build()
         );
 

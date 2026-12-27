@@ -1,9 +1,5 @@
 plugins {
-    alias(libs.plugins.kotlin) apply false
-    alias(libs.plugins.dokka) apply false
-    alias(libs.plugins.dokka.javadoc) apply false
-    alias(libs.plugins.detekt) apply false
-    `java-base`
+    id("java-base")
     id("configurate.base-conventions")
 }
 

@@ -11,9 +11,10 @@ dependencies {
     }
     api(libs.build.indra.common)
     api(libs.build.spotless)
+    api(libs.build.detekt)
     api(libs.build.errorprone)
-    api(libs.build.nullaway)
     api(libs.build.japicmp.plugin)
+    api(libs.build.kotlin)
     api(libs.build.forbidden.apis)
     api(libs.build.shadow)
     implementation(files(libs.javaClass.superclass.protectionDomain.codeSource.location))

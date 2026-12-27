@@ -1,6 +1,5 @@
 plugins {
     id("configurate.java-conventions")
-    id("configurate.publishing-conventions")
 }
 
 description = "JSON loader for Configurate, implemented using Gson"

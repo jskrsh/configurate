@@ -18,13 +18,8 @@ package org.spongepowered.configurate.util;
 
 import static java.util.Objects.requireNonNull;
 
-import java.util.AbstractMap;
-import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -45,18 +40,10 @@ public final class UnmodifiableCollections {
      * @param original the list to be copied
      * @param <E> the type of every item in the entry
      * @return a unmodifiable copy of the given {@link List} instance
-     *
      * @since 4.0.0
      */
     public static <E> List<E> copyOf(final List<E> original) {
-        switch (original.size()) {
-            case 0:
-                return Collections.emptyList();
-            case 1:
-                return Collections.singletonList(original.get(0));
-            default:
-                return Collections.unmodifiableList(new ArrayList<>(original));
-        }
+        return List.copyOf(original);
     }
 
     /**
@@ -68,14 +55,7 @@ public final class UnmodifiableCollections {
      * @since 4.0.0
      */
     public static <E> Set<E> copyOf(final Set<E> original) {
-        switch (original.size()) {
-            case 0:
-                return Collections.emptySet();
-            case 1:
-                return Collections.singleton(original.iterator().next());
-            default:
-                return Collections.unmodifiableSet(new LinkedHashSet<>(original));
-        }
+        return Set.copyOf(original);
     }
 
     /**
@@ -87,42 +67,24 @@ public final class UnmodifiableCollections {
      * @return an unmodifiable copy of the given {@link Map} instance.
      * @since 4.1.0
      */
-    public static <K, V> Map<K, V> copyOf(final Map<K, V> original) {
-        switch (original.size()) {
-            case 0:
-                return Collections.emptyMap();
-            case 1:
-                final Map.Entry<K, V> entry = original.entrySet().iterator().next();
-                return Collections.singletonMap(entry.getKey(), entry.getValue());
-            default:
-                if (original instanceof LinkedHashMap<?, ?>) {
-                    return Collections.unmodifiableMap(new LinkedHashMap<>(original));
-                } else {
-                    return Collections.unmodifiableMap(new HashMap<>(original));
-                }
-        }
+    public static <K, V> Map<K, V> copyOf(final Map<? extends K, ? extends V> original) {
+        return Map.copyOf(original);
     }
 
     /**
-     * Creates an unmodifiable copy of the given array as a list,
-     * preserving order.
+     * Creates an unmodifiable copy of the given array as a list, preserving
+     * order.
      *
      * @param original the array to be copied into a list
      * @param <E> the type of every item in the entry
-     * @return a unmodifiable copy of the given array as a {@link List} instance
+     * @return a unmodifiable copy of the given array as a {@link List}
+     *         instance
      * @since 4.0.0
      */
     @SafeVarargs
     @SuppressWarnings("varargs")
     public static <E> List<E> toList(final E... original) {
-        switch (original.length) {
-            case 0:
-                return Collections.emptyList();
-            case 1:
-                return Collections.singletonList(original[0]);
-            default:
-                return Collections.unmodifiableList(new ArrayList<>(Arrays.asList(original)));
-        }
+        return List.of(original);
     }
 
     /**
@@ -136,14 +98,7 @@ public final class UnmodifiableCollections {
     @SafeVarargs
     @SuppressWarnings("varargs")
     public static <E> Set<E> toSet(final E... original) {
-        switch (original.length) {
-            case 0:
-                return Collections.emptySet();
-            case 1:
-                return Collections.singleton(original[0]);
-            default:
-                return Collections.unmodifiableSet(new LinkedHashSet<>(Arrays.asList(original)));
-        }
+        return Set.of(original);
     }
 
     /**
@@ -156,7 +111,7 @@ public final class UnmodifiableCollections {
      * @since 4.0.0
      */
     public static <K, V> Map<K, V> buildMap(final Consumer<Map<K, V>> handler) {
-        final Map<K, V> builder = new LinkedHashMap<>();
+        final var builder = new LinkedHashMap<K, V>();
         requireNonNull(handler, "handler").accept(builder);
         return Collections.unmodifiableMap(builder);
     }
@@ -172,7 +127,7 @@ public final class UnmodifiableCollections {
      * @since 4.0.0
      */
     public static <K, V> Map.Entry<K, V> immutableMapEntry(final K key, final V value) {
-        return new AbstractMap.SimpleImmutableEntry<>(key, value);
+        return Map.entry(key, value);
     }
 
 }

@@ -1,6 +1,5 @@
 plugins {
     id("configurate.java-conventions")
-    id("configurate.publishing-conventions")
 }
 
 description = "Integration between Configurate and Mojang's DataFixerUpper v7 library"

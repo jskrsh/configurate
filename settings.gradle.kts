@@ -1,14 +1,8 @@
 pluginManagement {
     includeBuild("build-logic")
     repositories {
-        maven("https://repo.stellardrift.ca/maven/internal/") {
-            name = "stellardriftReleases"
-            mavenContent { releasesOnly() }
-        }
-        maven("https://repo.papermc.io/repository/maven-snapshots/") {
-            name = "papermcSnapshots"
-            mavenContent { snapshotsOnly() }
-        }
+        gradlePluginPortal()
+        mavenCentral()
     }
 }
 
@@ -19,38 +13,18 @@ plugins {
 dependencyResolutionManagement {
     repositoriesMode = RepositoriesMode.FAIL_ON_PROJECT_REPOS
     repositories {
-        pluginManagement.repositories.forEach { add(it) }
-        maven("https://repo.jskrsh.com/releases") {
-            content { includeGroup("com.jskrsh.configurate") }
-        }
-        // Allow checkstyle only to be resolved from mavenLocal if set to a snapshot
-        if (providers.gradleProperty("checkstyleVersion").getOrElse("").endsWith("-SNAPSHOT")) {
-            mavenLocal {
-                content {
-                    includeGroup("com.puppycrawl.tools")
-                }
-            }
-        }
+        mavenCentral()
+        maven("https://libraries.minecraft.net")
+        maven("https://repo.jskrsh.com/releases")
     }
 }
 
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
-if (JavaVersion.current() < JavaVersion.VERSION_25) {
-    throw GradleException(
-        """
-        Configurate requires at least Java 25 to build, but you are running ${JavaVersion.current()}.
-
-        Your JAVA_HOME is currently: ${System.getenv("JAVA_HOME")}
-        Is this correct?
-        """.trimIndent()
-    )
-}
-
 rootProject.name = "configurate"
 
 // core
-listOf("core", "tool", "bom", "examples").forEach { include(":$it") }
+listOf("core", "tool", "bom").forEach { include(":$it") }
 
 // formats
 listOf("gson", "hocon", "jackson", "toml", "xml", "yaml").forEach { include(":format:$it") }

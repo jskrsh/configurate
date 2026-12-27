@@ -18,7 +18,6 @@ dependencies.components.withModule("javax.activation:activation") {
 val previousArtifactPrefix = "$group:configurate-$name"
 val apiDiffPrevious = configurations.dependencyScope("apiDiffPrevious") {
     defaultDependencies {
-        // create based on git's previous tag
         val tags = indraGit.tagNames().get()
         if (tags.isNotEmpty()) {
             add(project.dependencies.create("$previousArtifactPrefix:${tags.last().removePrefix("v")}"))

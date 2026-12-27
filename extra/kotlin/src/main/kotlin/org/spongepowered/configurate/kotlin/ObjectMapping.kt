@@ -53,7 +53,16 @@ fun objectMapperFactory(): Factory {
 /**
  * Get a field discoverer that can determine field information from data classes.
  *
- * @sample [org.spongepowered.configurate.kotlin.examples.createLoader]
+ * To use it in a loader, register an object mapper factory with the discoverer:
+ * ```
+ * loaderBuilder.defaultOptions { options ->
+ *     options.serializers {
+ *         it.registerAnnotatedObjects(
+ *             ObjectMapper.factoryBuilder().addDiscoverer(dataClassFieldDiscoverer()).build()
+ *         )
+ *     }
+ * }
+ * ```
  */
 fun dataClassFieldDiscoverer(): FieldDiscoverer<*> {
     return DataClassFieldDiscoverer

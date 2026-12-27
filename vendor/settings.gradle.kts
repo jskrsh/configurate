@@ -1,9 +1,7 @@
 pluginManagement {
     repositories {
-        maven("https://repo.stellardrift.ca/maven/internal/") {
-            name = "stellardriftReleases"
-            mavenContent { releasesOnly() }
-        }
+        gradlePluginPortal()
+        mavenCentral()
     }
 }
 
@@ -16,11 +14,11 @@ rootProject.name = "vendor"
 dependencyResolutionManagement {
     repositoriesMode = RepositoriesMode.FAIL_ON_PROJECT_REPOS
     repositories {
-        pluginManagement.repositories.forEach { add(it) }
+        mavenCentral()
     }
     versionCatalogs {
         create("libs") {
-            from(files("../gradle/libs.versions.toml")) // include from parent project
+            from(files("../gradle/libs.versions.toml"))
         }
     }
 }

@@ -1,13 +1,7 @@
 pluginManagement {
     repositories {
-        maven("https://repo.stellardrift.ca/maven/internal/") {
-            name = "stellardriftReleases"
-            mavenContent { releasesOnly() }
-        }
-        maven("https://repo.papermc.io/repository/maven-snapshots/") {
-            name = "papermcSnapshots"
-            mavenContent { snapshotsOnly() }
-        }
+        gradlePluginPortal()
+        mavenCentral()
     }
 }
 
@@ -18,11 +12,12 @@ plugins {
 dependencyResolutionManagement {
     repositoriesMode = RepositoriesMode.FAIL_ON_PROJECT_REPOS
     repositories {
-        pluginManagement.repositories.forEach { add(it) }
+        gradlePluginPortal()
+        mavenCentral()
     }
     versionCatalogs {
         create("libs") {
-            from(files("../gradle/libs.versions.toml")) // include from parent project
+            from(files("../gradle/libs.versions.toml"))
         }
     }
 }

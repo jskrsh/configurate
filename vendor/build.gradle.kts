@@ -1,10 +1,5 @@
-import com.diffplug.gradle.spotless.SpotlessExtension
-import javax.xml.parsers.DocumentBuilderFactory
-import org.w3c.dom.Element
-
 plugins {
     alias(libs.plugins.gitpatcher)
-    alias(libs.plugins.spotless) apply false
 }
 
 gitPatcher.patchedRepos {
@@ -20,15 +15,21 @@ gitPatcher.patchedRepos {
     }
 }
 
+val disableAutoPatchApply = providers.gradleProperty("vendor.disableAutoPatchApply")
+    .map { it.toBoolean() }.orElse(false).get()
+if (disableAutoPatchApply) {
+    logger.lifecycle("Compilation tasks will not trigger patch apply; vendor.disableAutoPatchApply=true")
+}
+
 subprojects {
     apply(plugin = "java-library")
-    apply(plugin = "com.diffplug.spotless")
 
     group = "configurate.thirdparty"
     version = "version-from-submodule"
 
     tasks.withType<JavaCompile>().configureEach {
         options.encoding = "UTF-8"
+        options.release = 21
         options.isWarnings = false
         options.compilerArgs.addAll(listOf("-Xlint:none", "-nowarn", "-XDsuppressNotes"))
     }
@@ -38,103 +39,27 @@ subprojects {
             languageVersion = JavaLanguageVersion.of(25)
         }
     }
+
+    if (!disableAutoPatchApply) {
+        val repoName = name.split('-').joinToString("") { it.replaceFirstChar(Char::uppercase) }
+        val applyPatches = rootProject.tasks.named("apply${repoName}Patches")
+        tasks.withType<AbstractCompile>().configureEach { dependsOn(applyPatches) }
+        tasks.withType<ProcessResources>().configureEach { dependsOn(applyPatches) }
+    }
 }
-
-val disableAutoPatchApply = providers.gradleProperty("vendor.disableAutoPatchApply")
-    .map { it.toBoolean() }.orElse(false).get()
-if (disableAutoPatchApply) {
-    logger.lifecycle("Compilation tasks will not trigger patch apply; vendor.disableAutoPatchApply=true")
-}
-
-fun Element.childElements(): List<Element> {
-    val nodes = childNodes
-    return (0 until nodes.length).map { nodes.item(it) }.filterIsInstance<Element>()
-}
-
-fun Element.childElements(tagName: String): List<Element> = childElements().filter { it.tagName == tagName }
-
-fun Element.childText(tagName: String): String = childElements(tagName).firstOrNull()?.textContent?.trim().orEmpty()
 
 val scalaLibrary = libs.vendor.scala
 val junitLibrary = libs.vendor.junit
 val liftJsonLibrary = libs.vendor.lift.json
 
-val snakeyamlPom = layout.projectDirectory.file("snakeyaml-upstream/pom.xml").asFile
-val mavenPropertyPattern = Regex("\\\$\\{([^}]+)\\}")
-
 project(":snakeyaml") {
-    if (snakeyamlPom.exists()) {
-        val document = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(snakeyamlPom).documentElement
-        val properties = document.childElements("properties")
-            .flatMap { it.childElements() }
-            .associate { it.tagName to it.textContent.trim() }
-
-        val scopes = mapOf(
-            "test" to "testImplementation",
-            "compile" to "implementation",
-            "runtime" to "runtimeOnly",
-            "provided" to "compileOnly",
-        )
-
-        dependencies {
-            document.childElements("dependencies")
-                .flatMap { it.childElements("dependency") }
-                .forEach { dep ->
-                    val group = dep.childText("groupId")
-                    val artifact = dep.childText("artifactId")
-                    val version = mavenPropertyPattern.replace(dep.childText("version")) { properties[it.groupValues[1]] ?: it.value }
-                    val configuration = scopes[dep.childText("scope")]
-                    if (configuration != null) {
-                        add(configuration, "$group:$artifact:$version")
-                        if (configuration == "testImplementation") {
-                            add("testAnnotationProcessor", "$group:$artifact:$version")
-                        }
-                    }
-                }
-        }
-    }
-
-    extensions.configure<SpotlessExtension> {
-        java {
-            targetExclude("src/main/java9/**") // upstream doesn't format this for some reason
-            eclipse().configFile("../snakeyaml-upstream/src/etc/eclipse-java-google-style.xml")
-        }
-    }
-
-    val applyPatches = rootProject.tasks.named("applySnakeyamlPatches")
-    tasks.withType<JavaCompile>().configureEach {
-        options.release = 21
-        if (!disableAutoPatchApply) {
-            dependsOn(applyPatches)
-        }
-    }
-    tasks.withType<ProcessResources>().configureEach {
-        if (!disableAutoPatchApply) {
-            dependsOn(applyPatches)
-        }
-    }
-    tasks.named("spotlessJava") {
-        if (!disableAutoPatchApply) {
-            dependsOn(applyPatches)
-        }
-    }
-
-    tasks.named<Test>("test") {
-        environment(
-            mapOf(
-                "EnvironmentKey1" to "EnvironmentValue1",
-                "environmentEmpty" to "",
-            )
-        )
-        filter {
-            // needs classpath provided via expansions, doesn't seem to be easily doable with the maven-style property names
-            excludeTest("org.yaml.snakeyaml.issues.issue318.ContextClassLoaderTest", null)
-        }
-    }
-
     // Set up multi-release jar
     val sourceSets = the<SourceSetContainer>()
     val main = sourceSets.named("main")
+    sourceSets.named("test") {
+        java.setSrcDirs(emptyList<File>())
+        resources.setSrcDirs(emptyList<File>())
+    }
     val java9 = sourceSets.create("java9") {
         compileClasspath += main.get().compileClasspath
         runtimeClasspath += main.get().runtimeClasspath
@@ -179,27 +104,9 @@ project(":typesafe-config") {
         "testImplementation"(liftJsonLibrary)
     }
 
-    val applyPatches = rootProject.tasks.named("applyTypesafeConfigPatches")
-
-    tasks.withType<JavaCompile>().configureEach {
-        options.release = 21
-        if (!disableAutoPatchApply) {
-            dependsOn(applyPatches)
-        }
-    }
-
     tasks.withType<ScalaCompile>().configureEach {
-        if (!disableAutoPatchApply) {
-            dependsOn(applyPatches)
-        }
         options.encoding = "UTF-8"
         scalaCompileOptions.additionalParameters.addAll(listOf("-target:jvm-1.8", "-nowarn"))
-    }
-
-    tasks.withType<ProcessResources>().configureEach {
-        if (!disableAutoPatchApply) {
-            dependsOn(applyPatches)
-        }
     }
 
     tasks.named<Test>("test") {
