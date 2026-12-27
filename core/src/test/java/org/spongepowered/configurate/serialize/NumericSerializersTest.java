@@ -28,6 +28,8 @@ import org.spongepowered.configurate.BasicConfigurationNode;
 import org.spongepowered.configurate.ConfigurationOptions;
 import org.spongepowered.configurate.util.UnmodifiableCollections;
 
+import java.math.BigInteger;
+
 @SuppressWarnings("UnnecessaryParentheses") // for casting negative number literals
 class NumericSerializersTest {
 
@@ -295,6 +297,37 @@ class NumericSerializersTest {
 
         this.node.set(-0d);
         assertEquals(-0f, serializer.deserialize(Float.class, this.node));
+    }
+
+    @Test
+    void testNegativeDecimalsKeepTheirSign() throws SerializationException {
+        assertEquals(-5, Scalars.INTEGER.deserialize(-5.0));
+        assertEquals(-5L, Scalars.LONG.deserialize(-5.0f));
+        assertEquals((short) -5, Scalars.SHORT.deserialize(-5.0));
+        assertEquals((byte) -128, Scalars.BYTE.deserialize(-128.0));
+        assertEquals(Integer.MIN_VALUE, Scalars.INTEGER.deserialize((double) Integer.MIN_VALUE));
+    }
+
+    @Test
+    void testLossyConversionsFail() {
+        assertThrows(SerializationException.class, () -> Scalars.INTEGER.deserialize(-5.5));
+        assertThrows(SerializationException.class, () -> Scalars.INTEGER.deserialize(-3e9));
+        assertThrows(SerializationException.class, () -> Scalars.LONG.deserialize(1e30));
+        assertThrows(SerializationException.class, () -> Scalars.LONG.deserialize(new BigInteger("99999999999999999999")));
+    }
+
+    @Test
+    void testNumbersToBoolean() throws SerializationException {
+        assertEquals(false, Scalars.BOOLEAN.deserialize(0L));
+        assertEquals(false, Scalars.BOOLEAN.deserialize(0.0));
+        assertEquals(true, Scalars.BOOLEAN.deserialize(0.5));
+        assertEquals(true, Scalars.BOOLEAN.deserialize("on"));
+        assertEquals(false, Scalars.BOOLEAN.deserialize("Off"));
+    }
+
+    @Test
+    void testFloatIsWidenedWithoutNoise() {
+        assertEquals(0.1d, Scalars.FLOAT.serialize(0.1f, Double.class::equals));
     }
 
 }

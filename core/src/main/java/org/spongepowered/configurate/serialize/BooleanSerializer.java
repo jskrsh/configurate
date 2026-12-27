@@ -41,8 +41,8 @@ final class BooleanSerializer extends ScalarSerializer<Boolean> {
 
     @Override
     public Boolean deserialize(final Type type, final Object value) throws SerializationException {
-        if (value instanceof Number) {
-            return !value.equals(0);
+        if (value instanceof Number number) {
+            return number.doubleValue() != 0;
         }
 
         final String potential = value.toString().toLowerCase(Locale.ROOT);
@@ -50,12 +50,14 @@ final class BooleanSerializer extends ScalarSerializer<Boolean> {
                 || potential.equals("t")
                 || potential.equals("yes")
                 || potential.equals("y")
+                || potential.equals("on")
                 || potential.equals("1")) {
             return true;
         } else if (potential.equals("false")
                 || potential.equals("f")
                 || potential.equals("no")
                 || potential.equals("n")
+                || potential.equals("off")
                 || potential.equals("0")) {
             return false;
         }

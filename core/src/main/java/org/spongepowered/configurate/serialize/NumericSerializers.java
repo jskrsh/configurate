@@ -16,6 +16,8 @@
  */
 package org.spongepowered.configurate.serialize;
 
+import java.math.BigDecimal;
+import java.math.BigInteger;
 import java.util.Locale;
 import java.util.function.BiFunction;
 
@@ -74,7 +76,7 @@ import java.util.function.BiFunction;
  */
 final class NumericSerializers {
 
-    private static final float EPSILON = Float.MIN_NORMAL;
+    private static final double LONG_LIMIT = 0x1p63;
 
     private NumericSerializers() {}
 
@@ -102,7 +104,7 @@ final class NumericSerializers {
 
     static final ScalarSerializer<Float> FLOAT = TypeSerializer.of(Float.class, (v, pass) -> {
         if (pass.test(Double.class)) {
-            return v.doubleValue();
+            return Double.parseDouble(v.toString()); // widening directly would turn 0.1f into 0.10000000149011612
         } else {
             return v.toString();
         }
@@ -161,18 +163,8 @@ final class NumericSerializers {
             return v.toString();
         }
     }, value -> {
-            if (value instanceof Float
-                    || value instanceof Double) {
-                final double absVal = Math.abs(((Number) value).doubleValue());
-                if ((absVal - Math.floor(absVal)) < EPSILON && absVal <= Byte.MAX_VALUE) {
-                    return (byte) absVal;
-                } else {
-                    throw new CoercionFailedException(value, "byte");
-                }
-            }
-
             if (value instanceof Number number) {
-                final long full = number.longValue();
+                final long full = toLong(number, "byte");
                 if (full > Byte.MAX_VALUE || full < Byte.MIN_VALUE) {
                     throw new SerializationException("Value " + full
                             + " is out of range for a byte ([" + Byte.MIN_VALUE + "," + Byte.MAX_VALUE + "])");
@@ -197,18 +189,8 @@ final class NumericSerializers {
             return v.toString();
         }
     }, value -> {
-            if (value instanceof Float
-                    || value instanceof Double) {
-                final double absVal = Math.abs(((Number) value).doubleValue());
-                if ((absVal - Math.floor(absVal)) < EPSILON && absVal <= Short.MAX_VALUE) {
-                    return (short) absVal;
-                } else {
-                    throw new CoercionFailedException(value, "short");
-                }
-            }
-
             if (value instanceof Number number) {
-                final long full = number.longValue();
+                final long full = toLong(number, "short");
                 if (full > Short.MAX_VALUE || full < Short.MIN_VALUE) {
                     throw new SerializationException("Value " + full
                             + " is out of range for a short ([" + Short.MIN_VALUE + "," + Short.MAX_VALUE + "])");
@@ -231,18 +213,8 @@ final class NumericSerializers {
             return v.toString();
         }
     }, value -> {
-            if (value instanceof Float
-                    || value instanceof Double) {
-                final double absVal = Math.abs(((Number) value).doubleValue());
-                if ((absVal - Math.floor(absVal)) < EPSILON && absVal <= Integer.MAX_VALUE) {
-                    return (int) absVal;
-                } else {
-                    throw new CoercionFailedException(value, "int");
-                }
-            }
-
             if (value instanceof Number number) {
-                final long full = number.longValue();
+                final long full = toLong(number, "int");
                 if (full > Integer.MAX_VALUE || full < Integer.MIN_VALUE) {
                     throw new SerializationException("Value " + full
                             + " is out of range for an integer ([" + Integer.MIN_VALUE + "," + Integer.MAX_VALUE + "])");
@@ -259,18 +231,8 @@ final class NumericSerializers {
     static final ScalarSerializer<Long> LONG = TypeSerializer.of(Long.class, (v, pass) -> { // serialize
         return v.toString();
     }, value -> {
-            if (value instanceof Float
-                    || value instanceof Double) {
-                final double absVal = Math.abs(((Number) value).doubleValue());
-                if ((absVal - Math.floor(absVal)) < EPSILON && absVal <= Long.MAX_VALUE) {
-                    return (long) absVal;
-                } else {
-                    throw new CoercionFailedException(value, "long");
-                }
-            }
-
             if (value instanceof Number number) {
-                return number.longValue();
+                return toLong(number, "long");
             }
 
             if (value instanceof CharSequence) {
@@ -278,6 +240,36 @@ final class NumericSerializers {
             }
             throw new CoercionFailedException(value, "long");
         });
+
+    /**
+     * Convert a number to a long, without changing its value.
+     *
+     * @param number the number to convert
+     * @param targetType the name of the type to show in errors
+     * @return the number as a long
+     * @throws SerializationException if the number has a fraction, or is out of
+     *                                range for a long
+     */
+    private static long toLong(final Number number, final String targetType) throws SerializationException {
+        if (number instanceof Float || number instanceof Double) {
+            final double value = number.doubleValue();
+            if (value != Math.rint(value) || value < -LONG_LIMIT || value >= LONG_LIMIT) {
+                throw new CoercionFailedException(number, targetType);
+            }
+            return (long) value;
+        }
+
+        try {
+            if (number instanceof BigInteger integer) {
+                return integer.longValueExact();
+            } else if (number instanceof BigDecimal decimal) {
+                return decimal.longValueExact();
+            }
+        } catch (final ArithmeticException ex) {
+            throw new CoercionFailedException(number, targetType);
+        }
+        return number.longValue();
+    }
 
     /**
      * Parse a number, resolving hex and binary values, as well as a type

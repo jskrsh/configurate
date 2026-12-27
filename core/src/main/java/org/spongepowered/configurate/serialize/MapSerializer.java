@@ -115,6 +115,7 @@ final class MapSerializer implements TypeSerializer.Annotated<Map<?, ?>> {
                     valueSerial.serialize(value, ent.getValue(), child);
                 } catch (final SerializationException ex) {
                     ex.initPath(child::path);
+                    throw ex;
                 } finally {
                     unvisitedKeys.remove(keyObj);
                 }
