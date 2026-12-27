@@ -2,6 +2,7 @@
 
 ## 4.7.0
 
+- `ConfigurationNode#require` now throws a `SerializationException` instead of a `NoSuchElementException` if there is no value (breaking)
 - Fixed errors in transformations with wildcard paths being ignored
 
 ## 4.6.0
