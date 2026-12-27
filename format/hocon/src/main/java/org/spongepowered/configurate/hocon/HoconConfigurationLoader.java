@@ -26,6 +26,7 @@ import com.typesafe.config.ConfigOriginFactory;
 import com.typesafe.config.ConfigRenderOptions;
 import com.typesafe.config.ConfigValue;
 import com.typesafe.config.ConfigValueFactory;
+import com.typesafe.config.ConfigValueType;
 import com.typesafe.config.impl.ConfigNodeComment;
 import net.kyori.option.Option;
 import net.kyori.option.OptionSchema;
@@ -36,6 +37,7 @@ import org.spongepowered.configurate.CommentedConfigurationNodeIntermediary;
 import org.spongepowered.configurate.ConfigurateException;
 import org.spongepowered.configurate.ConfigurationNode;
 import org.spongepowered.configurate.ConfigurationOptions;
+import org.spongepowered.configurate.RepresentationHint;
 import org.spongepowered.configurate.loader.AbstractConfigurationLoader;
 import org.spongepowered.configurate.loader.CommentHandler;
 import org.spongepowered.configurate.loader.CommentHandlers;
@@ -44,6 +46,8 @@ import org.spongepowered.configurate.util.UnmodifiableCollections;
 
 import java.io.BufferedReader;
 import java.io.IOException;
+import java.io.StringReader;
+import java.io.StringWriter;
 import java.io.Writer;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
@@ -52,6 +56,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
@@ -77,6 +82,29 @@ public final class HoconConfigurationLoader extends AbstractConfigurationLoader<
      * An instance of {@link ConfigOrigin} for configurate.
      */
     private static final ConfigOrigin CONFIGURATE_ORIGIN = ConfigOriginFactory.newSimple("configurate-hocon");
+
+    /**
+     * A comment that is rendered in place of a blank line. No other comment
+     * has the same contents, since those start with a space or hash.
+     */
+    private static final ConfigNodeComment BLANK_LINE = ConfigNodeComment.hashComment("\0");
+    private static final Pattern RENDERED_BLANK_LINE = Pattern.compile("^ *#\0$", Pattern.MULTILINE);
+
+    /**
+     * The amount of blank lines above a node and its comment.
+     *
+     * <p>This is set when loading, and only applies when
+     * {@linkplain Builder#prettyPrinting(boolean) pretty-printing}. Blank lines
+     * at the beginning of a file are ignored.</p>
+     *
+     * @since 4.6.1
+     */
+    public static final RepresentationHint<Integer> BLANK_LINES = RepresentationHint.<Integer>builder()
+            .identifier("configurate:hocon/blank-lines")
+            .valueType(Integer.class)
+            .defaultValue(0)
+            .inheritable(false)
+            .build();
 
     /**
      * Creates a new {@link HoconConfigurationLoader} builder.
@@ -249,20 +277,41 @@ public final class HoconConfigurationLoader extends AbstractConfigurationLoader<
 
     @Override
     protected void loadInternal(final CommentedConfigurationNode node, final BufferedReader reader) throws ParsingException {
+        final StringWriter document = new StringWriter();
+        try {
+            reader.transferTo(document);
+        } catch (final IOException ex) {
+            throw ParsingException.wrap(node, ex);
+        }
+
         Config hoconConfig;
         try {
-            hoconConfig = ConfigFactory.parseReader(reader);
+            hoconConfig = ConfigFactory.parseReader(new StringReader(document.toString()));
             hoconConfig = hoconConfig.resolve();
         } catch (final ConfigException ex) {
             throw new ParsingException(node, ex.origin().lineNumber(), 0, ex.origin().description(), null, ex);
         }
 
+        final String[] lines = document.toString().split("\n", -1);
+        int line = 0;
         for (Map.Entry<String, ConfigValue> ent : hoconConfig.root().entrySet()) {
-            readConfigValue(ent.getValue(), node.node(ent.getKey()));
+            line = readConfigValue(ent.getValue(), ent.getKey(), node.node(ent.getKey()), lines, line);
         }
     }
 
-    private static void readConfigValue(final ConfigValue value, final CommentedConfigurationNode node) {
+    /**
+     * Read a value to a node.
+     *
+     * @param value the value
+     * @param key the key of the value, or null for a list element
+     * @param node the node to read to
+     * @param lines the lines of the document
+     * @param previousLine the line of the previous value, starting at 1
+     * @return the line of this value, or the previous line if this value isn't
+     *         at the beginning of a later line
+     */
+    private static int readConfigValue(final ConfigValue value, final @Nullable String key, final CommentedConfigurationNode node,
+            final String[] lines, final int previousLine) {
         if (!value.origin().comments().isEmpty()) {
             node.comment(value.origin().comments().stream()
                 .map(input -> {
@@ -276,14 +325,24 @@ public final class HoconConfigurationLoader extends AbstractConfigurationLoader<
                 .collect(Collectors.joining("\n")));
         }
 
+        final int line = value.origin().lineNumber();
+        final boolean startsLine = line > previousLine && startsLine(value.origin(), key, lines);
+        if (startsLine && value.valueType() != ConfigValueType.NULL) {
+            final int blankLines = blankLinesAbove(lines, line);
+            if (blankLines > 0) {
+                node.hint(BLANK_LINES, blankLines);
+            }
+        }
+
         switch (value.valueType()) {
             case OBJECT -> {
                 final ConfigObject object = (ConfigObject) value;
                 if (object.isEmpty()) {
                     node.raw(Collections.emptyMap());
                 } else {
+                    int childLine = line;
                     for (Map.Entry<String, ConfigValue> ent : object.entrySet()) {
-                        readConfigValue(ent.getValue(), node.node(ent.getKey()));
+                        childLine = readConfigValue(ent.getValue(), ent.getKey(), node.node(ent.getKey()), lines, childLine);
                     }
                 }
             }
@@ -292,16 +351,47 @@ public final class HoconConfigurationLoader extends AbstractConfigurationLoader<
                 if (list.isEmpty()) {
                     node.raw(Collections.emptyList());
                 } else {
+                    int childLine = line;
                     for (int i = 0; i < list.size(); ++i) {
-                        readConfigValue(list.get(i), node.node(i));
+                        childLine = readConfigValue(list.get(i), null, node.node(i), lines, childLine);
                     }
                 }
             }
-            case NULL -> {
-                return;
-            }
+            case NULL -> { }
             default -> node.raw(value.unwrapped());
         }
+        return startsLine ? line : previousLine;
+    }
+
+    /**
+     * Get whether a value, or its key, is the first thing on its line. This is
+     * not the case for values that come from a substitution or another file.
+     */
+    private static boolean startsLine(final ConfigOrigin origin, final @Nullable String key, final String[] lines) {
+        final int line = origin.lineNumber();
+        if (line < 1 || line > lines.length || origin.filename() != null || origin.url() != null || origin.resource() != null) {
+            return false;
+        }
+        final String text = lines[line - 1].strip();
+        return key == null || text.startsWith(key) || text.startsWith('"' + key + '"');
+    }
+
+    private static int blankLinesAbove(final String[] lines, final int line) {
+        int above = line - 2;
+        while (above >= 0 && isComment(lines[above])) {
+            --above;
+        }
+        int blankLines = 0;
+        while (above >= 0 && lines[above].isBlank()) {
+            --above;
+            ++blankLines;
+        }
+        return blankLines;
+    }
+
+    private static boolean isComment(final String line) {
+        final String text = line.strip();
+        return text.startsWith("#") || text.startsWith("//");
     }
 
     @Override
@@ -311,36 +401,43 @@ public final class HoconConfigurationLoader extends AbstractConfigurationLoader<
                 writer.write(SYSTEM_LINE_SEPARATOR);
                 return;
             }
-            final ConfigValue value = fromValue(node);
-            final String renderedValue = value.render(this.render);
-            writer.write(renderedValue);
+            final ConfigValue value = this.fromValue(node);
+            final String renderedValue = value.render(this.render.setComments(true)); // unwanted comments are never added
+            writer.write(RENDERED_BLANK_LINE.matcher(renderedValue).replaceAll("").replaceFirst("^\n+", ""));
         } catch (final IOException io) {
             throw new ConfigurateException(node, io);
         }
     }
 
-    private static ConfigValue fromValue(final ConfigurationNode node) {
-        ConfigValue ret;
+    private ConfigValue fromValue(final ConfigurationNode node) {
+        final ConfigValue ret;
         if (node.isMap()) {
             final Map<String, ConfigValue> children = node.options().mapFactory().create();
             for (Map.Entry<Object, ? extends ConfigurationNode> ent : node.childrenMap().entrySet()) {
-                children.put(String.valueOf(ent.getKey()), fromValue(ent.getValue()));
+                children.put(String.valueOf(ent.getKey()), this.fromValue(ent.getValue()));
             }
             ret = newConfigObject(children);
         } else if (node.isList()) {
             final List<ConfigValue> children = new ArrayList<>();
             for (ConfigurationNode ent : node.childrenList()) {
-                children.add(fromValue(ent));
+                children.add(this.fromValue(ent));
             }
             ret = newConfigList(children);
 
         } else {
             ret = ConfigValueFactory.fromAnyRef(node.rawScalar(), CONFIGURATE_ORIGIN.description());
         }
-        if (node instanceof CommentedConfigurationNodeIntermediary<?> commentedNode) {
+
+        final List<ConfigNodeComment> nodes = new ArrayList<>();
+        final @Nullable Integer blankLines = node.hint(BLANK_LINES);
+        if (this.render.getFormatted() && blankLines != null) {
+            for (int i = 0; i < blankLines; ++i) {
+                nodes.add(BLANK_LINE);
+            }
+        }
+        if (this.render.getComments() && node instanceof CommentedConfigurationNodeIntermediary<?> commentedNode) {
             final @Nullable String origComment = commentedNode.comment();
             if (origComment != null) {
-                final List<ConfigNodeComment> nodes = new ArrayList<>();
                 for (final String line : CONFIGURATE_LINE_PATTERN.split(origComment, -1)) {
                     if (line.length() != 0 && line.charAt(0) == '#') {
                         // allow lines that are only the comment character, for box drawing
@@ -349,10 +446,9 @@ public final class HoconConfigurationLoader extends AbstractConfigurationLoader<
                         nodes.add(ConfigNodeComment.hashComment(' ' + line));
                     }
                 }
-                ret = ret.withOrigin(ret.origin().withComments(nodes));
             }
         }
-        return ret;
+        return nodes.isEmpty() ? ret : ret.withOrigin(ret.origin().withComments(nodes));
     }
 
     static ConfigValue newConfigObject(final Map<String, ConfigValue> vals) {

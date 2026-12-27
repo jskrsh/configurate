@@ -1,7 +1,8 @@
 # Changelog
 
-## 4.7.0
+## 4.6.1
 
+- Blank lines in HOCON files are now kept when saving
 - `ConfigurationNode#require` now throws a `SerializationException` instead of a `NoSuchElementException` if there is no value (breaking)
 - Fixed errors in transformations with wildcard paths being ignored
 - Fixed some numbers being read as the wrong boolean with DataFixerUpper 7, such as `256` and `0.5`

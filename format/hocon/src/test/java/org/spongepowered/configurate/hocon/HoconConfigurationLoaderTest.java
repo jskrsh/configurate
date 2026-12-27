@@ -42,6 +42,7 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.OutputStreamWriter;
 import java.io.StringReader;
+import java.io.StringWriter;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -50,6 +51,7 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.UnaryOperator;
 
 /**
  * Basic sanity checks for the loader.
@@ -267,6 +269,143 @@ class HoconConfigurationLoaderTest {
         loader.save(loader.load());
         final String out = s.toString(StandardCharsets.UTF_8);
         assertEquals(expectedOut, out);
+    }
+
+    private static String roundtrip(final String in, final UnaryOperator<HoconConfigurationLoader.Builder> options) throws IOException {
+        final StringWriter out = new StringWriter();
+        final HoconConfigurationLoader loader = options.apply(HoconConfigurationLoader.builder())
+                .source(() -> new BufferedReader(new StringReader(in)))
+                .sink(() -> new BufferedWriter(out))
+                .build();
+        loader.save(loader.load());
+        return out.toString();
+    }
+
+    @Test
+    void testBlankLinesPreserved() throws IOException {
+        final String in = """
+                # first
+                first=1
+
+
+                # section
+                # with two lines
+                section {
+
+                    text="# not a comment"
+                    "quoted key"=2
+
+                    empty {}
+
+                    list=[
+                        1,
+
+                        # two
+                        2,
+                        {
+                            a=1
+
+                            b=2
+                        }
+                    ]
+                }
+
+                last=3
+                """;
+        assertEquals(in, roundtrip(in, b -> b));
+        assertEquals(in, roundtrip(in.replace("\n", "\r\n"), b -> b));
+    }
+
+    @Test
+    void testBlankLinesAfterMultilineString() throws IOException {
+        final String in = """
+                text=\"""
+                a
+
+                # b
+                c\"""
+                object {
+                    a=1
+                }
+
+                other {
+                    b=2
+                }
+                """;
+        final String expected = """
+                text="\\na\\n\\n# b\\nc"
+                object {
+                    a=1
+                }
+
+                other {
+                    b=2
+                }
+                """;
+        assertEquals(expected, roundtrip(in, b -> b));
+    }
+
+    @Test
+    void testBlankLinesOnlyOnFirstNodeOfLine() throws IOException {
+        final String in = """
+                a.b.c=1
+
+                d.e=2
+
+                g { h=4, i=[5, 6] }
+                j=${g}
+                """;
+        final String expected = """
+                a {
+                    b {
+                        c=1
+                    }
+                }
+
+                d {
+                    e=2
+                }
+
+                g {
+                    h=4
+                    i=[
+                        5,
+                        6
+                    ]
+                }
+                j {
+                    h=4
+                    i=[
+                        5,
+                        6
+                    ]
+                }
+                """;
+        assertEquals(expected, roundtrip(in, b -> b));
+    }
+
+    @Test
+    void testBlankLinesWithOptions() throws IOException {
+        final String in = """
+                a=1
+
+                # comment
+                b=2
+                """;
+        assertEquals("a=1\n\nb=2\n", roundtrip(in, b -> b.emitComments(false)));
+        assertEquals("a=1,b=2", roundtrip(in, b -> b.emitComments(false).prettyPrinting(false)));
+        assertEquals("{\n    \"a\" : 1,\n\n    \"b\" : 2\n}\n", roundtrip(in, b -> b.emitComments(false).emitJsonCompatible(true)));
+    }
+
+    @Test
+    void testBlankLinesAtBeginningIgnored() throws IOException {
+        final StringWriter out = new StringWriter();
+        final HoconConfigurationLoader loader = HoconConfigurationLoader.builder().sink(() -> new BufferedWriter(out)).build();
+        final CommentedConfigurationNode node = loader.createNode();
+        node.node("a").set(1).hint(HoconConfigurationLoader.BLANK_LINES, 2);
+        node.node("b").set(2).hint(HoconConfigurationLoader.BLANK_LINES, 1);
+        loader.save(node);
+        assertEquals("a=1\n\nb=2\n", out.toString());
     }
 
     private URL requireResource(final String path) {
