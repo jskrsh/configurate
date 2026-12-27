@@ -27,6 +27,7 @@ import org.spongepowered.configurate.ConfigurationOptions;
 import org.spongepowered.configurate.loader.AbstractConfigurationLoader;
 import org.spongepowered.configurate.loader.CommentHandler;
 import org.spongepowered.configurate.loader.CommentHandlers;
+import org.spongepowered.configurate.loader.HeaderMode;
 import org.spongepowered.configurate.loader.ParsingException;
 import org.spongepowered.configurate.util.UnmodifiableCollections;
 import org.w3c.dom.Document;
@@ -41,15 +42,17 @@ import org.xml.sax.SAXParseException;
 import java.io.BufferedReader;
 import java.io.FileNotFoundException;
 import java.io.IOException;
+import java.io.StringReader;
+import java.io.StringWriter;
 import java.io.Writer;
 import java.nio.file.NoSuchFileException;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.Collections;
-import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import javax.xml.XMLConstants;
@@ -82,6 +85,19 @@ public final class XmlConfigurationLoader extends AbstractConfigurationLoader<At
     private static final String HEADER_PREFIX = "~";
 
     private static final String ATTRIBUTE_TYPE = "configurate-type";
+
+    /**
+     * Holds the key of a map entry when it isn't allowed as the name of a tag.
+     */
+    private static final String ATTRIBUTE_KEY = "configurate-key";
+
+    /**
+     * Matches keys that can be used as the name of a tag. This does not include
+     * all names XML allows.
+     */
+    private static final Pattern TAG_NAME = Pattern.compile("[\\p{L}_](?:[\\p{L}\\d_.-]|:(?=[\\p{L}_]))*");
+
+    private static final Pattern NUMBER = Pattern.compile("-?\\d+(?:\\.\\d+(?:E-?\\d+)?)?");
 
     /**
      * The user data used to store comments on nodes.
@@ -355,6 +371,7 @@ public final class XmlConfigurationLoader extends AbstractConfigurationLoader<At
     private final boolean writeExplicitType;
     private final boolean includeXmlDeclaration;
     private final boolean resolvesExternalContent;
+    private final HeaderMode headerMode;
 
     private XmlConfigurationLoader(final Builder builder) {
         super(builder, new CommentHandler[] {CommentHandlers.XML_STYLE});
@@ -364,6 +381,7 @@ public final class XmlConfigurationLoader extends AbstractConfigurationLoader<At
         this.writeExplicitType = builder.writesExplicitType();
         this.includeXmlDeclaration = builder.includesXmlDeclaration();
         this.resolvesExternalContent = builder.resolvesExternalContent();
+        this.headerMode = builder.optionState().value(Builder.HEADER_MODE);
     }
 
     private DocumentBuilder newDocumentBuilder() throws ConfigurateException {
@@ -419,11 +437,18 @@ public final class XmlConfigurationLoader extends AbstractConfigurationLoader<At
             throw new ParsingException(-1, -1, "", "No source present to read from!", null);
         }
         try (BufferedReader reader = this.source.call()) {
+            skipByteOrderMark(reader);
+            final StringWriter content = new StringWriter();
+            reader.transferTo(content);
+            if (content.toString().isBlank()) {
+                return this.createNode(options);
+            }
+
             final DocumentBuilder documentBuilder = this.newDocumentBuilder();
 
             final Document document;
             try {
-                document = documentBuilder.parse(new InputSource(reader));
+                document = documentBuilder.parse(new InputSource(new StringReader(content.toString())));
             } catch (final SAXParseException ex) {
                 throw new ParsingException(ex.getLineNumber(), ex.getColumnNumber(), "", ex.getMessage(), ex.getCause());
             } catch (final SAXException e) {
@@ -434,7 +459,9 @@ public final class XmlConfigurationLoader extends AbstractConfigurationLoader<At
             for (int i = 0; i < children.getLength(); ++i) {
                 final Node child = children.item(i);
                 if (child.getNodeType() == Node.COMMENT_NODE) {
-                    options = options.header(this.unwrapHeader(child.getTextContent().trim()));
+                    if (this.headerMode != HeaderMode.PRESET) {
+                        options = options.header(this.unwrapHeader(child.getTextContent().trim()));
+                    }
                 } else if (child.getNodeType() == Node.ELEMENT_NODE) {
                     final AttributedConfigurationNode node = this.createNode(options);
                     this.readElement(child, node);
@@ -517,21 +544,23 @@ public final class XmlConfigurationLoader extends AbstractConfigurationLoader<At
 
                     // don't add internal configurate attributes to the node
                     continue;
+                } else if (key.equals(ATTRIBUTE_KEY)) {
+                    continue;
                 }
 
                 to.addAttribute(key, value);
             }
         }
 
-        // read out the child nodes into a multimap
-        final Map<String, Collection<Node>> children = new LinkedHashMap<>();
+        // read out the child nodes
+        final List<Node> children = new ArrayList<>();
         if (from.hasChildNodes()) {
             final StringBuilder comment = new StringBuilder();
             final NodeList childNodes = from.getChildNodes();
             for (int i = 0; i < childNodes.getLength(); i++) {
                 final Node child = childNodes.item(i);
                 if (child.getNodeType() == Node.ELEMENT_NODE) {
-                    children.computeIfAbsent(child.getNodeName(), $ -> new ArrayList<>()).add(child);
+                    children.add(child);
                     if (comment.length() > 0) {
                         child.setUserData(USER_DATA_COMMENT, comment.toString(), null);
                         comment.setLength(0);
@@ -547,7 +576,7 @@ public final class XmlConfigurationLoader extends AbstractConfigurationLoader<At
         }
 
         // if there are no child nodes present, assume it's a scalar value
-        if (children.isEmpty()) {
+        if (children.isEmpty() && (type == null || !from.getTextContent().isBlank())) {
             to.raw(parseValue(from.getTextContent()));
             return;
         }
@@ -556,13 +585,8 @@ public final class XmlConfigurationLoader extends AbstractConfigurationLoader<At
         if (type == null) {
             // if there are no duplicate keys, we can infer that it is a map
             // otherwise, assume it's a list
-            type = NodeType.MAP;
-            for (final Collection<Node> child : children.values()) {
-                if (child.size() > 1) {
-                    type = NodeType.LIST;
-                    break;
-                }
-            }
+            final long distinctKeys = children.stream().map(XmlConfigurationLoader::key).distinct().count();
+            type = distinctKeys == children.size() ? NodeType.MAP : NodeType.LIST;
         }
 
         if (type == NodeType.MAP) {
@@ -572,18 +596,18 @@ public final class XmlConfigurationLoader extends AbstractConfigurationLoader<At
         }
 
         // read out the elements
-        for (final Map.Entry<String, Collection<Node>> entry : children.entrySet()) {
-            AttributedConfigurationNode child;
-            if (type == NodeType.MAP) {
-                child = to.node(entry.getKey());
-                this.readElement(entry.getValue().iterator().next(), child);
-            } else {
-                for (final Node element : entry.getValue()) {
-                    child = to.appendListNode();
-                    this.readElement(element, child);
-                }
+        for (final Node element : children) {
+            if (type == NodeType.LIST) {
+                this.readElement(element, to.appendListNode());
+            } else if (!to.hasChild(key(element))) {
+                this.readElement(element, to.node(key(element)));
             }
         }
+    }
+
+    private static String key(final Node element) {
+        final @Nullable Node key = element.getAttributes().getNamedItem(ATTRIBUTE_KEY);
+        return key == null ? element.getNodeName() : key.getNodeValue();
     }
 
     @Override
@@ -641,12 +665,15 @@ public final class XmlConfigurationLoader extends AbstractConfigurationLoader<At
             attributes = attributedNode.attributes();
         }
 
-        final Element element = document.createElement(forcedTag == null ? tag : forcedTag);
+        final Element element = forcedTag == null ? document.createElement(tag) : this.createMapEntry(document, forcedTag);
         for (final Map.Entry<String, String> attribute : attributes.entrySet()) {
             element.setAttribute(attribute.getKey(), attribute.getValue());
         }
 
         if (node.isMap()) {
+            if (this.writeExplicitType && node.childrenMap().isEmpty()) {
+                element.setAttribute(ATTRIBUTE_TYPE, "map");
+            }
             for (final Map.Entry<Object, ? extends ConfigurationNode> child : node.childrenMap().entrySet()) {
                 this.appendCommentIfNecessary(element, child.getValue());
                 element.appendChild(this.writeNode(document, child.getValue(), child.getKey().toString()));
@@ -666,36 +693,46 @@ public final class XmlConfigurationLoader extends AbstractConfigurationLoader<At
         return element;
     }
 
+    private Element createMapEntry(final Document document, final String key) {
+        if (TAG_NAME.matcher(key).matches()) {
+            return document.createElement(key);
+        }
+        final Element element = document.createElement(this.defaultTagName);
+        element.setAttribute(ATTRIBUTE_KEY, key);
+        return element;
+    }
+
     @Override
     public AttributedConfigurationNode createNode(ConfigurationOptions options) {
         options = options.nativeTypes(NATIVE_TYPES);
         return AttributedConfigurationNode.root("root", options);
     }
 
+    /**
+     * Guess the type of a value.
+     *
+     * <p>Values that would be written differently as another type, such as
+     * {@code 007} or {@code 1.10}, are kept as strings.</p>
+     */
     private static Object parseValue(final String value) {
         if (value.equals("true") || value.equals("false")) {
             return Boolean.parseBoolean(value);
+        } else if (!NUMBER.matcher(value).matches()) {
+            return value;
         }
 
         try {
-            final double doubleValue = Double.parseDouble(value);
-            if (isInteger(doubleValue)) {
-                final long longValue = Long.parseLong(value); // prevent losing precision
-                final int intValue = (int) longValue;
-                if (longValue == intValue) {
-                    return intValue;
-                } else {
-                    return longValue;
-                }
+            final long longValue = Long.parseLong(value);
+            if (!Long.toString(longValue).equals(value)) {
+                return value;
+            } else if (longValue == (int) longValue) {
+                return (int) longValue;
             }
-            return doubleValue;
+            return longValue;
         } catch (final NumberFormatException e) {
-            return value;
+            final double doubleValue = Double.parseDouble(value);
+            return Double.toString(doubleValue).equals(value) ? doubleValue : value;
         }
-    }
-
-    private static boolean isInteger(final double value) {
-        return !Double.isNaN(value) && Double.isFinite(value) && value == Math.rint(value);
     }
 
 }
