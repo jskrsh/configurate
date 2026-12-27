@@ -24,6 +24,7 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.spongepowered.configurate.ConfigurateException;
 import org.spongepowered.configurate.reactive.Disposable;
 
@@ -32,6 +33,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardOpenOption;
+import java.nio.file.StandardWatchEventKinds;
+import java.nio.file.WatchEvent;
+import java.nio.file.WatchService;
 import java.time.Duration;
 import java.util.Collections;
 import java.util.concurrent.BrokenBarrierException;
@@ -149,6 +153,35 @@ class WatchServiceListenerTest {
             barrier.await();
             assertEquals(test2.getFileName(), lastPath.get());
         });
+    }
+
+    @Test
+    void testOverflowNotifiesAllListeners(final @TempDir Path tempDir) throws IOException {
+        try (WatchService service = tempDir.getFileSystem().newWatchService()) {
+            final DirectoryListenerRegistration registration = new DirectoryListenerRegistration(
+                tempDir.register(service, StandardWatchEventKinds.ENTRY_MODIFY), Runnable::run);
+            final AtomicInteger calls = new AtomicInteger();
+            registration.subscribe(Paths.get("a.yml"), event -> calls.incrementAndGet());
+            registration.subscribe(event -> calls.incrementAndGet());
+
+            registration.submit(new WatchEvent<Object>() {
+                @Override
+                public Kind<Object> kind() {
+                    return StandardWatchEventKinds.OVERFLOW;
+                }
+
+                @Override
+                public int count() {
+                    return 1;
+                }
+
+                @Override
+                public @Nullable Object context() {
+                    return null;
+                }
+            });
+            assertEquals(2, calls.get());
+        }
     }
 
 }

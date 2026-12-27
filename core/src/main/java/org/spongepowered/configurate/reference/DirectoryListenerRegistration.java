@@ -63,7 +63,13 @@ class DirectoryListenerRegistration implements Subscriber<WatchEvent<?>> {
             return;
         }
 
-        final Path file = (Path) item.context();
+        final @Nullable Path file = (Path) item.context();
+        if (file == null) { // some events have been lost, so any file might have changed
+            this.dirListeners.submit(item);
+            this.fileListeners.values().forEach(listeners -> listeners.submit(item));
+            return;
+        }
+
         final @Nullable Processor<WatchEvent<?>, WatchEvent<?>> fileListeners =
                 this.fileListeners.computeIfPresent(file, (key, old) -> old.closeIfUnsubscribed() ? null : old);
         this.dirListeners.submit(item);
