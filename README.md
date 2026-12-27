@@ -3,11 +3,9 @@
 ![Build Status](https://img.shields.io/github/actions/workflow/status/jskrsh/configurate/build.yml?branch=trunk)
 [![Apache 2.0 License](https://img.shields.io/badge/license-Apache%202.0-blue)](LICENSE)
 
-A fork of [Configurate](https://github.com/SpongePowered/Configurate) that mainly adds support for TOML and updates a few things.
+A fork of [Configurate](https://github.com/SpongePowered/Configurate) that mainly adds support for TOML and comments in YAML. See the [changelog](CHANGELOG.md) for a full overview of all changes.
 
 ## Usage
-
-Replace `VERSION` with the latest [release](https://github.com/jskrsh/configurate/releases).
 
 #### Gradle
 
@@ -18,7 +16,7 @@ repositories {
 }
 
 dependencies {
-    implementation("com.jskrsh.configurate:configurate-yaml:VERSION")
+    implementation("com.jskrsh.configurate:configurate-yaml:4.6.0")
 }
 ```
 
@@ -36,7 +34,7 @@ dependencies {
     <dependency>
         <groupId>com.jskrsh.configurate</groupId>
         <artifactId>configurate-yaml</artifactId>
-        <version>VERSION</version>
+        <version>4.6.0</version>
     </dependency>
 </dependencies>
 ```

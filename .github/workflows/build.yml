@@ -14,12 +14,25 @@ jobs:
     runs-on: "${{ matrix.os }}"
     strategy:
       matrix:
-        os: [ubuntu-24.04, windows-latest]
+        include:
+          - os: ubuntu-24.04
+            tasks: build
+          - os: windows-latest
+            tasks: test
     steps:
       - name: checkout
         uses: actions/checkout@v7
+      - name: get submodule versions
+        id: submodules
+        shell: bash
+        run: echo "hash=$(git ls-files -s vendor | grep '^160000' | git hash-object --stdin)" >> "$GITHUB_OUTPUT"
+      - name: cache submodules
+        uses: actions/cache@v6
         with:
-          submodules: recursive
+          path: .git/modules
+          key: "submodules-${{ runner.os }}-${{ steps.submodules.outputs.hash }}"
+      - name: checkout submodules
+        run: git submodule update --init --depth 1
       - name: setup java
         uses: actions/setup-java@v6
         with:
@@ -28,7 +41,7 @@ jobs:
       - name: setup gradle
         uses: gradle/actions/setup-gradle@v6
       - name: build
-        run: ./gradlew build
+        run: ./gradlew ${{ matrix.tasks }}
       - name: archive test results
         uses: actions/upload-artifact@v7
         if: ${{ always() }}
