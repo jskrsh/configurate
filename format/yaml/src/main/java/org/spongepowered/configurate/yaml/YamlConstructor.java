@@ -20,6 +20,7 @@ import org.jspecify.annotations.Nullable;
 import org.spongepowered.configurate.CommentedConfigurationNode;
 import org.yaml.snakeyaml.LoaderOptions;
 import org.yaml.snakeyaml.constructor.Constructor;
+import org.yaml.snakeyaml.nodes.CollectionNode;
 import org.yaml.snakeyaml.nodes.MappingNode;
 import org.yaml.snakeyaml.nodes.Node;
 import org.yaml.snakeyaml.nodes.NodeTuple;
@@ -49,6 +50,10 @@ final class YamlConstructor extends Constructor {
         final Map<Node, YamlCommentCollector.Comment> comments,
         final CommentedConfigurationNode node
     ) {
+        if (source instanceof CollectionNode<?> collection && !collection.getValue().isEmpty()) {
+            node.hint(YamlConfigurationLoader.COLLECTION_STYLE, NodeStyle.fromSnakeYaml(collection.getFlowStyle()));
+        }
+
         if (source instanceof MappingNode mapping && node.isMap()) {
             for (final NodeTuple entry : mapping.getValue()) {
                 final @Nullable Object key = this.constructObject(entry.getKeyNode());
@@ -68,7 +73,10 @@ final class YamlConstructor extends Constructor {
                 this.applyRepresentation(item, comments, child);
             }
         } else if (source instanceof ScalarNode scalar && Tag.STR.equals(scalar.getTag())) {
-            node.hint(YamlConfigurationLoader.SCALAR_STYLE, ScalarStyle.fromSnakeYaml(scalar.getScalarStyle()));
+            final @Nullable ScalarStyle style = ScalarStyle.fromSnakeYaml(scalar.getScalarStyle());
+            if (style != ScalarStyle.PLAIN || YamlResolver.isAmbiguous(scalar.getValue())) {
+                node.hint(YamlConfigurationLoader.SCALAR_STYLE, style);
+            }
         }
     }
 

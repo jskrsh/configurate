@@ -47,4 +47,13 @@ public enum NodeStyle {
         return style == null ? DumperOptions.FlowStyle.AUTO : style.snake;
     }
 
+    static @Nullable NodeStyle fromSnakeYaml(final DumperOptions.FlowStyle snake) {
+        for (final NodeStyle style : values()) {
+            if (style.snake == snake) {
+                return style;
+            }
+        }
+        return null;
+    }
+
 }

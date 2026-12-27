@@ -66,6 +66,8 @@ public final class YamlConfigurationLoader extends AbstractConfigurationLoader<C
             Boolean.class, Integer.class, Long.class, BigInteger.class, Double.class, // numeric
             byte[].class, String.class, Date.class, java.sql.Date.class, Timestamp.class); // complex types
 
+    private static final int MAX_NESTING_DEPTH = 500;
+
     /**
      * Whether a node's comment is placed on the same line as its value, rather
      * than on the lines above it.
@@ -86,16 +88,33 @@ public final class YamlConfigurationLoader extends AbstractConfigurationLoader<C
     /**
      * The style a string is written in.
      *
-     * <p>This is set for all strings that aren't plain when loading, and only
-     * applies to string values. If a string can't be represented in the chosen
-     * style, another one will be used. Without a style, one is chosen based on
-     * the contents of the string.</p>
+     * <p>This is set for all strings that aren't plain when loading, and for
+     * plain strings that other parsers might read as a different type, such as
+     * {@code yes}. It only applies to string values. If a string can't be
+     * represented in the chosen style, another one will be used. Without a
+     * style, one is chosen based on the contents of the string.</p>
      *
      * @since 4.6.0
      */
     public static final RepresentationHint<ScalarStyle> SCALAR_STYLE = RepresentationHint.<ScalarStyle>builder()
             .identifier("configurate:yaml/scalar-style")
             .valueType(ScalarStyle.class)
+            .inheritable(false)
+            .build();
+
+    /**
+     * The style a map or list is written in.
+     *
+     * <p>This is set for all maps and lists that aren't empty when loading, and
+     * only applies if no {@linkplain Builder#nodeStyle(NodeStyle) node style}
+     * has been set for the loader. Without a style, one is chosen based on the
+     * contents.</p>
+     *
+     * @since 4.7.0
+     */
+    public static final RepresentationHint<NodeStyle> COLLECTION_STYLE = RepresentationHint.<NodeStyle>builder()
+            .identifier("configurate:yaml/collection-style")
+            .valueType(NodeStyle.class)
             .inheritable(false)
             .build();
 
@@ -274,11 +293,14 @@ public final class YamlConfigurationLoader extends AbstractConfigurationLoader<C
             .setAcceptTabs(true)
             .setProcessComments(false);
         this.loaderOpts.setCodePointLimit(Integer.MAX_VALUE);
+        this.loaderOpts.setNestingDepthLimit(MAX_NESTING_DEPTH);
+        this.loaderOpts.setMaxAliasesForCollections(Integer.MAX_VALUE); // limited by YamlDocumentChecker instead
 
         this.dumperOpts = builder.options;
         this.dumperOpts.setDefaultFlowStyle(NodeStyle.asSnakeYaml(builder.optionState().value(Builder.NODE_STYLE)));
         this.dumperOpts.setIndent(builder.optionState().value(Builder.INDENT));
         this.dumperOpts.setSplitLines(false);
+        this.dumperOpts.setNonPrintableStyle(DumperOptions.NonPrintableStyle.ESCAPE);
         this.dumperOpts.setProcessComments(builder.optionState().value(Builder.COMMENTS));
     }
 
@@ -295,6 +317,7 @@ public final class YamlConfigurationLoader extends AbstractConfigurationLoader<C
         try {
             final @Nullable Node root = this.createYaml(constructor).compose(new StringReader(document.toString()));
             if (root != null) {
+                YamlDocumentChecker.check(root);
                 constructor.construct(root, YamlCommentCollector.collect(document.toString(), root), node);
             }
         } catch (final MarkedYAMLException ex) {
@@ -323,7 +346,7 @@ public final class YamlConfigurationLoader extends AbstractConfigurationLoader<C
 
     private Yaml createYaml(final YamlConstructor constructor) {
         final YamlRepresenter representer = new YamlRepresenter(this.dumperOpts, this.dumperOpts.isProcessComments());
-        return new Yaml(constructor, representer, this.dumperOpts, this.loaderOpts);
+        return new Yaml(constructor, representer, this.dumperOpts, this.loaderOpts, new YamlResolver());
     }
 
     @Override

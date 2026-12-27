@@ -31,6 +31,7 @@ import org.yaml.snakeyaml.nodes.SequenceNode;
 import org.yaml.snakeyaml.nodes.Tag;
 import org.yaml.snakeyaml.representer.Representer;
 
+import java.util.Date;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -49,6 +50,8 @@ final class YamlRepresenter extends Representer {
      */
     private static final Pattern LINE_BREAK = Pattern.compile("\\R");
 
+    private static final Pattern UNICODE_LINE_BREAK = Pattern.compile("[\\x85\\u2028\\u2029]");
+
     private final int maxSimpleKeyLength;
     private final boolean emitComments;
 
@@ -61,25 +64,50 @@ final class YamlRepresenter extends Representer {
 
     private Node representNode(final ConfigurationNode node) {
         if (node.isMap()) {
-            return this.representMap(node.childrenMap());
+            return this.representMap(node.childrenMap(), this.collectionStyle(node));
         } else if (node.isList()) {
-            return this.representList(node.childrenList());
+            return this.representList(node.childrenList(), this.collectionStyle(node));
         } else {
             return this.representScalar(node);
         }
     }
 
     private Node representScalar(final ConfigurationNode node) {
-        final Node represented = this.representData(node.rawScalar());
-        final @Nullable ScalarStyle style = node.hint(YamlConfigurationLoader.SCALAR_STYLE);
-        if (style == null || !(represented instanceof ScalarNode scalar) || !Tag.STR.equals(scalar.getTag())) {
+        final @Nullable Object value = node.rawScalar();
+        final Node represented = this.representData(isSupported(value) ? value : value.toString());
+        if (!(represented instanceof ScalarNode scalar) || !Tag.STR.equals(scalar.getTag())) {
             return represented;
         }
-        return this.representScalar(scalar.getTag(), scalar.getValue(), ScalarStyle.asSnakeYaml(style));
+
+        @Nullable ScalarStyle style = node.hint(YamlConfigurationLoader.SCALAR_STYLE);
+        if (UNICODE_LINE_BREAK.matcher(scalar.getValue()).find()) { // only kept when escaped
+            style = ScalarStyle.DOUBLE_QUOTED;
+        } else if (YamlResolver.isAmbiguous(scalar.getValue())) {
+            style = style == null ? ScalarStyle.SINGLE_QUOTED : style;
+        } else if (style == ScalarStyle.PLAIN) {
+            // the default is better at handling multiple lines
+            style = null;
+        }
+        return style == null ? represented : this.representScalar(scalar.getTag(), scalar.getValue(), ScalarStyle.asSnakeYaml(style));
     }
 
-    private Node representMap(final Map<Object, ? extends ConfigurationNode> children) {
-        final MappingNode mapping = (MappingNode) this.representMapping(Tag.MAP, children, DumperOptions.FlowStyle.AUTO);
+    /**
+     * Get whether a value can be read again. Nodes from other formats can have
+     * types that don't exist in YAML.
+     */
+    private static boolean isSupported(final @Nullable Object value) {
+        return value == null || value instanceof Number || value instanceof Boolean || value instanceof Date || value instanceof byte[];
+    }
+
+    private DumperOptions.FlowStyle collectionStyle(final ConfigurationNode node) {
+        if (this.getDefaultFlowStyle() != DumperOptions.FlowStyle.AUTO) { // chosen for the whole loader
+            return DumperOptions.FlowStyle.AUTO;
+        }
+        return NodeStyle.asSnakeYaml(node.hint(YamlConfigurationLoader.COLLECTION_STYLE));
+    }
+
+    private Node representMap(final Map<Object, ? extends ConfigurationNode> children, final DumperOptions.FlowStyle style) {
+        final MappingNode mapping = (MappingNode) this.representMapping(Tag.MAP, children, style);
         this.preferBlockStyle(mapping, children.values());
 
         final Iterator<? extends ConfigurationNode> nodes = children.values().iterator();
@@ -89,8 +117,8 @@ final class YamlRepresenter extends Representer {
         return mapping;
     }
 
-    private Node representList(final List<? extends ConfigurationNode> children) {
-        final SequenceNode sequence = (SequenceNode) this.representSequence(Tag.SEQ, children, DumperOptions.FlowStyle.AUTO);
+    private Node representList(final List<? extends ConfigurationNode> children, final DumperOptions.FlowStyle style) {
+        final SequenceNode sequence = (SequenceNode) this.representSequence(Tag.SEQ, children, style);
         this.preferBlockStyle(sequence, children);
 
         final Iterator<? extends ConfigurationNode> nodes = children.iterator();

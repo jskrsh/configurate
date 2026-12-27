@@ -28,6 +28,13 @@ import org.yaml.snakeyaml.DumperOptions;
 public enum ScalarStyle {
 
     /**
+     * Without any quotes.
+     *
+     * @since 4.7.0
+     */
+    PLAIN(DumperOptions.ScalarStyle.PLAIN),
+
+    /**
      * Surrounded by double quotes, with support for escape sequences.
      */
     DOUBLE_QUOTED(DumperOptions.ScalarStyle.DOUBLE_QUOTED),

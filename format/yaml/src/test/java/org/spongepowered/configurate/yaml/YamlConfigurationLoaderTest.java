@@ -19,6 +19,7 @@ package org.spongepowered.configurate.yaml;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.leangen.geantyref.TypeToken;
 import org.junit.jupiter.api.Test;
@@ -37,6 +38,7 @@ import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -238,6 +240,110 @@ class YamlConfigurationLoaderTest {
         try (BufferedReader reader = new BufferedReader(new InputStreamReader(source.openStream(), StandardCharsets.UTF_8))) {
             return reader.lines().collect(Collectors.toList());
         }
+    }
+
+    private static String reload(final String content) throws ConfigurateException {
+        return YamlConfigurationLoader.builder().buildAndSaveString(YamlConfigurationLoader.builder().buildAndLoadString(content));
+    }
+
+    @Test
+    void testAmbiguousValuesAreStrings() throws ConfigurateException {
+        final String content = """
+            on: yes
+            time: 12:30
+            mode: '010'
+            date: 2024-01-01
+            country: no
+            quoted: 'off'
+            """;
+        final ConfigurationNode node = YamlConfigurationLoader.builder().buildAndLoadString(content);
+        assertTrue(node.node("on").getBoolean());
+        assertEquals("12:30", node.node("time").raw());
+        assertEquals(10, YamlConfigurationLoader.builder().buildAndLoadString("mode: 010").node("mode").getInt());
+        assertEquals("2024-01-01", node.node("date").raw());
+        assertEquals("no", node.node("country").getString());
+        assertEquals(content, reload(content));
+    }
+
+    @Test
+    void testAmbiguousStringsAreQuoted() throws ConfigurateException {
+        final CommentedConfigurationNode node = YamlConfigurationLoader.builder().nodeStyle(NodeStyle.BLOCK).build().createNode();
+        node.node("a").raw("yes");
+        node.node("b").raw("12:30");
+        node.node("c").raw("plain");
+        assertEquals("a: 'yes'\nb: '12:30'\nc: plain\n",
+            YamlConfigurationLoader.builder().nodeStyle(NodeStyle.BLOCK).buildAndSaveString(node));
+    }
+
+    @Test
+    void testNumbersAndConstants() throws ConfigurateException {
+        final ConfigurationNode node = YamlConfigurationLoader.builder()
+            .buildAndLoadString("[0, -12, 1_000, 0xFF, 0b11, 1.5, .5, 1e3, -.inf, true, False, ~, null, '1', 9999999999]");
+        assertEquals(List.of(0, -12, 1000, 255, 3, 1.5, 0.5, 1000.0, Double.NEGATIVE_INFINITY, true, false, "1", 9999999999L), node.raw());
+    }
+
+    @Test
+    void testCollectionStyleIsKept() throws ConfigurateException {
+        final String content = """
+            block:
+                a: 1
+                b: 2
+            flow: {a: 1, b: 2}
+            list:
+            - 1
+            - 2
+            inline: [1, 2]
+            """;
+        assertEquals(content, reload(content));
+        assertEquals("a: 1\n", reload("a: 1\n"));
+        assertEquals("{a: 1}\n", YamlConfigurationLoader.builder().nodeStyle(NodeStyle.FLOW)
+            .buildAndSaveString(YamlConfigurationLoader.builder().buildAndLoadString("a: 1\n")));
+    }
+
+    @Test
+    void testInvalidAliases() throws ConfigurateException {
+        final ParsingException recursive = assertThrows(ParsingException.class,
+            () -> YamlConfigurationLoader.builder().buildAndLoadString("a: &a\n  b: *a\n"));
+        assertEquals(1, recursive.line());
+
+        final StringBuilder bomb = new StringBuilder("a0: &a0 [x, x, x, x, x, x, x, x, x, x]\n");
+        for (int i = 1; i < 20; ++i) {
+            bomb.append('a').append(i).append(": &a").append(i).append(" [").append(("*a" + (i - 1) + ", ").repeat(10)).append("]\n");
+        }
+        assertThrows(ParsingException.class, () -> YamlConfigurationLoader.builder().buildAndLoadString(bomb.toString()));
+    }
+
+    @Test
+    void testManyAliasesAndLevels() throws ConfigurateException {
+        final String aliases = "base: &base {k: 1}\nlist: [" + "*base, ".repeat(500) + "]\n";
+        assertEquals(500, YamlConfigurationLoader.builder().buildAndLoadString(aliases).node("list").childrenList().size());
+
+        final String nested = "[".repeat(200) + "]".repeat(200);
+        assertTrue(YamlConfigurationLoader.builder().buildAndLoadString(nested).isList());
+    }
+
+    @Test
+    void testNullKeyIsAnError() {
+        final ParsingException thrown = assertThrows(ParsingException.class,
+            () -> YamlConfigurationLoader.builder().buildAndLoadString("a: 1\n~: 2\n"));
+        assertEquals(2, thrown.line());
+    }
+
+    @Test
+    void testSpecialCharacters() throws ConfigurateException {
+        for (final String value : List.of("a\u0000b", "bell\u0007", "next\u0085line", "line\u2028separator", "esc\u001B[0m\nsecond")) {
+            final CommentedConfigurationNode node = YamlConfigurationLoader.builder().build().createNode();
+            node.node("a").raw(value);
+            final String saved = YamlConfigurationLoader.builder().buildAndSaveString(node);
+            assertEquals(value, YamlConfigurationLoader.builder().buildAndLoadString(saved).node("a").raw());
+        }
+    }
+
+    @Test
+    void testValuesFromOtherFormats() throws ConfigurateException {
+        final BasicConfigurationNode node = BasicConfigurationNode.root();
+        node.node("date").raw(LocalDate.of(2024, 1, 2));
+        assertEquals("date: '2024-01-02'\n", YamlConfigurationLoader.builder().buildAndSaveString(node));
     }
 
 }
