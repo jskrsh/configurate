@@ -29,7 +29,7 @@ import java.util.Set;
  * <p>This format should not be used directly, but instead accessed
  * through methods on {@link ConfigurationFormat}.</p>
  *
- * @since 4.3.0
+ * @since 4.5.0
  */
 public final class TomlConfigurationFormat extends AbstractConfigurationFormat<
     CommentedConfigurationNode,
@@ -42,7 +42,7 @@ public final class TomlConfigurationFormat extends AbstractConfigurationFormat<
     /**
      * For use by service loader only.
      *
-     * @since 4.3.0
+     * @since 4.5.0
      */
     public TomlConfigurationFormat() {
         super("toml", TomlConfigurationLoader::builder, SUPPORTED_EXTENSIONS);

@@ -1,0 +1,28 @@
+plain: unicorn
+double: "unicorn"
+single: 'it''s a unicorn'
+number: "8080"
+long: "a string that is a lot longer than the eighty characters at which lines would be wrapped by default"
+escaped: "first\nsecond"
+literal: | # as written
+    first
+      indented
+
+    last
+stripped: |-
+    first
+    second
+folded: > # wrapped
+    one paragraph
+
+    another paragraph
+list:
+- "a"
+- 'b'
+- c
+- |
+    first
+    second
+flow:
+- "true"
+- 'null'

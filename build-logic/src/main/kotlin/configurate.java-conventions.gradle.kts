@@ -9,7 +9,6 @@ plugins {
     id("configurate.base-conventions")
     id("net.kyori.indra")
     id("net.kyori.indra.checkstyle")
-    id("net.kyori.indra.crossdoc")
     id("net.ltgt.errorprone")
     id("de.thetaphi.forbiddenapis")
     id("configurate.spotless-conventions")
@@ -51,13 +50,6 @@ tasks.withType<Javadoc>().configureEach {
     }
 }
 
-indraCrossdoc {
-    baseUrl(providers.gradleProperty("javadocPublishRoot"))
-    nameBasedDocumentationUrlProvider {
-        projectNamePrefix = "configurate-"
-    }
-}
-
 dependencies {
     // error-prone compiler
     compileOnlyApi(libs.errorprone.annotations)
@@ -79,16 +71,19 @@ base {
     archivesName = "configurate-$name"
 }
 
-plugins.withId("org.jetbrains.kotlin.jvm") {
-    tasks.named("copyJavadoc") {
-        enabled = false
+val moduleName = if (name == "core") "$group" else "$group.${name.replace('-', '.')}"
+if (file("src/main/java/module-info.java").exists()) {
+    val addReads = "$moduleName=ALL-UNNAMED"
+    tasks.compileJava {
+        options.compilerArgs.addAll(listOf("--add-reads", addReads))
     }
-}
-
-// Set up automatic module name
-val automaticModuleName = "$group.${name.replace('-', '.')}"
-tasks.jar {
-    manifest.attributes["Automatic-Module-Name"] = automaticModuleName
+    tasks.javadoc {
+        (options as CoreJavadocOptions).addStringOption("-add-reads", addReads)
+    }
+} else {
+    tasks.jar {
+        manifest.attributes["Automatic-Module-Name"] = moduleName
+    }
 }
 
 // Configure target versions

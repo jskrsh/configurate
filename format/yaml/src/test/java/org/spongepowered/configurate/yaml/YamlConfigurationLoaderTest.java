@@ -18,6 +18,7 @@ package org.spongepowered.configurate.yaml;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import io.leangen.geantyref.TypeToken;
 import org.junit.jupiter.api.Test;
@@ -27,6 +28,7 @@ import org.spongepowered.configurate.CommentedConfigurationNode;
 import org.spongepowered.configurate.ConfigurateException;
 import org.spongepowered.configurate.ConfigurationNode;
 import org.spongepowered.configurate.loader.ConfigurationLoader;
+import org.spongepowered.configurate.loader.ParsingException;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -141,6 +143,33 @@ class YamlConfigurationLoaderTest {
     }
 
     @Test
+    void testRoundTripScalarStyles(final @TempDir Path tempDir) throws IOException {
+        final URL url = this.getClass().getResource("scalar-styles.yml");
+        final Path saveTo = tempDir.resolve("roundtrip.yml");
+        final YamlConfigurationLoader loader = YamlConfigurationLoader.builder()
+                .path(saveTo)
+                .nodeStyle(NodeStyle.BLOCK)
+                .url(url)
+                .build();
+
+        final CommentedConfigurationNode node = loader.load();
+        assertNull(node.node("plain").hint(YamlConfigurationLoader.SCALAR_STYLE));
+        assertEquals(ScalarStyle.FOLDED, node.node("folded").hint(YamlConfigurationLoader.SCALAR_STYLE));
+
+        loader.save(node);
+        assertEquals(readLines(url), Files.readAllLines(saveTo, StandardCharsets.UTF_8));
+    }
+
+    @Test
+    void testScalarStyleOnlyAppliesToStrings() throws ConfigurateException {
+        final YamlConfigurationLoader.Builder builder = YamlConfigurationLoader.builder().nodeStyle(NodeStyle.BLOCK);
+        final ConfigurationNode node = builder.buildAndLoadString("port: \"8080\"");
+        node.node("port").set(9090);
+
+        assertEquals(List.of("port: 9090"), builder.buildAndSaveString(node).lines().toList());
+    }
+
+    @Test
     void testCommentsDoNotAffectValues() throws ConfigurateException {
         final String source = """
             base: &base
@@ -194,6 +223,15 @@ class YamlConfigurationLoaderTest {
                 .emitComments(false)
                 .buildAndSaveString(node);
         assertEquals(List.of("key: value"), output.lines().toList());
+    }
+
+    @Test
+    void testParseErrorHasPosition() {
+        final ParsingException ex = assertThrows(ParsingException.class, () ->
+                YamlConfigurationLoader.builder().buildAndLoadString("a: 1\nb: ]\n"));
+        assertEquals(2, ex.line());
+        assertEquals(4, ex.column());
+        assertEquals("b: ]", ex.context());
     }
 
     private static List<String> readLines(final URL source) throws IOException {

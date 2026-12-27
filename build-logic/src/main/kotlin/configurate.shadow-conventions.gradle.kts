@@ -52,6 +52,7 @@ relevantOutgoings.forEach { configurationName ->
 
 tasks.shadowJar {
     archiveClassifier = ""
+    excludes.remove("module-info.class")
 }
 tasks.jar {
     archiveClassifier = "thin"

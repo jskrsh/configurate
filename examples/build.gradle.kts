@@ -19,7 +19,3 @@ tasks.withType<Javadoc>().configureEach {
         docletOptions.addBooleanOption("Xdoclint:-missing", true)
     }
 }
-
-tasks.named("copyJavadoc") {
-    enabled = false
-}

@@ -20,10 +20,6 @@ dependencies {
     testImplementation(libs.guava)
 }
 
-tasks.jar {
-    manifest.attributes["Automatic-Module-Name"] = "${project.group}"
-}
-
 tasks.test {
     finalizedBy(tasks.jacocoTestReport)
 }
