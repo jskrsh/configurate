@@ -6,7 +6,30 @@
 - `ConfigurationNode#require` now throws a `SerializationException` instead of a `NoSuchElementException` if there is no value (breaking)
 - Fixed errors in transformations with wildcard paths being ignored
 - Fixed some numbers being read as the wrong boolean with DataFixerUpper 7, such as `256` and `0.5`
-- Javadoc jars are no longer published, the documentation is still included in the sources jars
+- Fixed the existing file being destroyed when saving fails
+- Fixed negative decimals losing their sign when read as an integer
+- Fixed wrong elements being changed after removing an element from a list
+- Fixed `null` in HOCON lists turning the list into a map
+- Fixed files with a long comment at the top, a byte order mark, or without any content not loading
+- Fixed `//` headers changing on every save
+- Fixed hot reloading stopping after many file changes at once
+- Fixed recursive types in the object mapper and recursive aliases in YAML causing a stack overflow
+- Fixed moving a node into its own child in a transformation deleting it
+- Fixed relative symbolic links when saving
+- Fixed `0.0` and `0L` being read as `true`
+- Fixed the line in parsing errors being wrong if the file has a header
+- Errors when serializing the values of a map are no longer ignored (breaking)
+- Default values no longer replace existing values with the wrong type, such as with `getInt(5)` (breaking)
+- Merging no longer replaces empty lists and strings, attributes, and representation hints (breaking)
+- YAML: `yes`, `no`, `on`, `off`, dates, `12:30` and `010` are now strings, `getBoolean` still works (breaking)
+- YAML: Block and flow style of maps and lists are now kept when saving
+- YAML: Raised the limits for nested values and aliases
+- HOCON: Comments followed by a blank line are now kept, as well as the order of merged objects
+- HOCON: Syntax errors now have a message
+- JSON: Numbers with an exponent and very large numbers can now be loaded
+- JSON: Content after the end of the document is now an error (breaking)
+- XML: Values like `007` and `1.10` are now strings, so they are no longer changed when saving (breaking)
+- XML: Empty lists and maps, the order of lists, and keys that aren't valid tag names are now kept
 
 ## 4.6.0
 
