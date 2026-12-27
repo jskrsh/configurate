@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.7.0
+
+- Fixed errors in transformations with wildcard paths being ignored
+
 ## 4.6.0
 
 - Comments in YAML files are now kept when saving
