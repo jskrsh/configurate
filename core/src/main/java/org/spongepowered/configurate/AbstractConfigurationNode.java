@@ -359,11 +359,11 @@ abstract class AbstractConfigurationNode<N extends ScopedConfigurationNode<N>, A
     @Override
     public N mergeFrom(final ConfigurationNode other) {
         // If we are empty, then just directly set our value from the source
-        if ((this.virtual() || this.empty()) && !other.virtual()) {
+        if ((this.virtual() || (this.empty() && !this.hasSameKind(other))) && !other.virtual()) {
             return this.from(other);
         }
 
-        this.hints.putAll(other.ownHints());
+        other.ownHints().forEach(this.hints::putIfAbsent);
         if (other.isMap()) {
             final ConfigValue<N, A> oldValue;
             ConfigValue<N, A> newValue;
@@ -410,6 +410,14 @@ abstract class AbstractConfigurationNode<N extends ScopedConfigurationNode<N>, A
             this.insertNewValue(other.rawScalar(), true);
         }
         return this.self();
+    }
+
+    /**
+     * Get whether both nodes hold a list, a map, or a scalar. If so, an empty
+     * value is not missing, but has been chosen by the user.
+     */
+    private boolean hasSameKind(final ConfigurationNode other) {
+        return !this.isNull() && !other.isNull() && this.isList() == other.isList() && this.isMap() == other.isMap();
     }
 
     @Override

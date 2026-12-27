@@ -181,7 +181,7 @@ final class ListConfigValue<N extends ScopedConfigurationNode<N>, A extends Abst
                         ret = values.remove(index);
                         // update indexes for subsequent elements
                         for (int i = index; i < values.size(); ++i) {
-                            values.get(i).key = index;
+                            values.get(i).key = i;
                         }
                     }
                 } else {

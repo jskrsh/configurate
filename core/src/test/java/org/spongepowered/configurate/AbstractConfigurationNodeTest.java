@@ -568,4 +568,54 @@ class AbstractConfigurationNodeTest {
             .isThrownBy(() -> BasicConfigurationNode.root().node("hello", 3).set("abc"));
     }
 
+    @Test
+    void testRemoveListElementUpdatesFollowingIndexes() throws SerializationException {
+        final BasicConfigurationNode root = BasicConfigurationNode.root();
+        root.set(Arrays.asList("a", "x", "b", "x", "c"));
+        root.childrenList().stream()
+            .filter(child -> "x".equals(child.raw()))
+            .forEach(child -> child.raw(null));
+        assertEquals(Arrays.asList("a", "b", "c"), root.raw());
+        assertEquals(Arrays.asList(0, 1, 2), root.childrenList().stream().map(ConfigurationNode::key).toList());
+    }
+
+    @Test
+    void testUnserializableMapValueIsReported() {
+        final BasicConfigurationNode root = BasicConfigurationNode.root();
+        final Type type = new TypeToken<Map<String, Thread>>() {}.getType();
+        assertThrows(SerializationException.class, () -> root.set(type, Collections.singletonMap("a", Thread.currentThread())));
+    }
+
+    @Test
+    void testDefaultDoesNotReplaceInvalidValue() {
+        final BasicConfigurationNode root = BasicConfigurationNode.root();
+        root.node("port").raw("2556S");
+        root.node("section", "key").raw("value");
+        assertEquals(25565, root.node("port").getInt(25565));
+        assertEquals("def", root.node("section").getString("def"));
+        assertEquals(5, root.node("missing").getInt(5));
+
+        assertEquals("2556S", root.node("port").raw());
+        assertEquals("value", root.node("section", "key").raw());
+        assertEquals(5, root.node("missing").raw());
+    }
+
+    @Test
+    void testMergeKeepsEmptyValues() {
+        final BasicConfigurationNode root = BasicConfigurationNode.root();
+        root.node("list").raw(Collections.emptyList());
+        root.node("string").raw("");
+        root.node("map").raw(Collections.emptyMap());
+
+        final BasicConfigurationNode defaults = BasicConfigurationNode.root();
+        defaults.node("list").raw(Arrays.asList(1, 2));
+        defaults.node("string").raw("default");
+        defaults.node("map", "key").raw("default");
+        root.mergeFrom(defaults);
+
+        assertEquals(Collections.emptyList(), root.node("list").raw());
+        assertEquals("", root.node("string").raw());
+        assertEquals("default", root.node("map", "key").raw());
+    }
+
 }

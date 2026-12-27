@@ -130,9 +130,13 @@ class AttributedConfigurationNodeImpl extends AbstractCommentedConfigurationNode
     @Override
     public AttributedConfigurationNode mergeFrom(final ConfigurationNode other) {
         if (other instanceof AttributedConfigurationNode node) {
-            tagName(node.tagName());
+            if (virtual()) {
+                tagName(node.tagName());
+            }
             for (Map.Entry<String, String> attribute : node.attributes().entrySet()) {
-                addAttribute(attribute.getKey(), attribute.getValue());
+                if (!this.attributes.containsKey(attribute.getKey())) {
+                    addAttribute(attribute.getKey(), attribute.getValue());
+                }
             }
         }
         return super.mergeFrom(other);

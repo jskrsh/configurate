@@ -830,7 +830,7 @@ public interface ConfigurationNode {
         if (value != null) {
             return value;
         }
-        if (this.options().shouldCopyDefaults()) {
+        if (this.isNull() && this.options().shouldCopyDefaults()) {
             Scalars.STRING.serialize(String.class, def, this);
         }
         return def;
@@ -860,7 +860,7 @@ public interface ConfigurationNode {
         if (val != null) {
             return val;
         }
-        if (this.options().shouldCopyDefaults() && def != NUMBER_DEF) {
+        if (this.isNull() && this.options().shouldCopyDefaults() && def != NUMBER_DEF) {
             Scalars.FLOAT.serialize(float.class, def, this);
         }
         return def;
@@ -891,7 +891,7 @@ public interface ConfigurationNode {
         if (val != null) {
             return val;
         }
-        if (this.options().shouldCopyDefaults() && def != NUMBER_DEF) {
+        if (this.isNull() && this.options().shouldCopyDefaults() && def != NUMBER_DEF) {
             Scalars.DOUBLE.serialize(double.class, def, this);
         }
         return def;
@@ -921,7 +921,7 @@ public interface ConfigurationNode {
         if (val != null) {
             return val;
         }
-        if (this.options().shouldCopyDefaults() && def != NUMBER_DEF) {
+        if (this.isNull() && this.options().shouldCopyDefaults() && def != NUMBER_DEF) {
             Scalars.INTEGER.serialize(int.class, def, this);
         }
         return def;
@@ -951,7 +951,7 @@ public interface ConfigurationNode {
         if (val != null) {
             return val;
         }
-        if (this.options().shouldCopyDefaults() && def != NUMBER_DEF) {
+        if (this.isNull() && this.options().shouldCopyDefaults() && def != NUMBER_DEF) {
             Scalars.LONG.serialize(long.class, def, this);
         }
         return def;
@@ -981,7 +981,7 @@ public interface ConfigurationNode {
         if (val != null) {
             return val;
         }
-        if (this.options().shouldCopyDefaults()) {
+        if (this.isNull() && this.options().shouldCopyDefaults()) {
             Scalars.BOOLEAN.serialize(boolean.class, def, this);
         }
         return def;

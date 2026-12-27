@@ -16,10 +16,13 @@
  */
 package org.spongepowered.configurate;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
+
+import java.util.Map;
 
 class AttributedConfigurationNodeTest {
 
@@ -42,6 +45,21 @@ class AttributedConfigurationNodeTest {
         assertTrue(child.virtual());
         child.addAttribute("cheese", "cake");
         assertFalse(child.virtual());
+    }
+
+    @Test
+    void testMergeKeepsExistingAttributes() {
+        final AttributedConfigurationNode node = AttributedConfigurationNode.root("custom").addAttribute("a", "user");
+        node.raw("value");
+        final AttributedConfigurationNode defaults = AttributedConfigurationNode.root("default")
+            .addAttribute("a", "default")
+            .addAttribute("b", "default");
+        defaults.raw("other");
+        node.mergeFrom(defaults);
+
+        assertEquals("custom", node.tagName());
+        assertEquals("value", node.raw());
+        assertEquals(Map.of("a", "user", "b", "default"), node.attributes());
     }
 
 }
