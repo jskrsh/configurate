@@ -279,6 +279,10 @@ final class ObjectMapperFactoryImpl implements ObjectMapper.Factory, TypeSeriali
 
     @Override
     public @Nullable Object emptyValue(final Type specificType, final ConfigurationOptions options) {
+        if (ObjectMapperImpl.isLoading(specificType)) {
+            return null;
+        }
+
         try {
             // preserve options, but don't copy defaults into temporary node
             return get(specificType).load(BasicConfigurationNode.root(options.shouldCopyDefaults(false)));

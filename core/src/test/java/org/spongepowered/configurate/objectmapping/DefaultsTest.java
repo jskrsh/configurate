@@ -19,8 +19,10 @@ package org.spongepowered.configurate.objectmapping;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 import org.spongepowered.configurate.BasicConfigurationNode;
 import org.spongepowered.configurate.ConfigurationNode;
@@ -72,6 +74,25 @@ class DefaultsTest {
     private void assertPresentAndEmpty(final ConfigurationNode node) {
         assertFalse(node.virtual());
         assertTrue(node.empty());
+    }
+
+    @ConfigSerializable
+    static class Recursive {
+        String value = "default";
+        @Nullable Recursive next;
+    }
+
+    @Test
+    void testRecursiveTypeIsNotInitializedEndlessly() throws SerializationException {
+        final BasicConfigurationNode root = BasicConfigurationNode.root();
+        root.node("next", "value").set("inner");
+
+        final Recursive loaded = root.get(Recursive.class);
+        assertEquals("inner", loaded.next.value);
+        assertNull(loaded.next.next);
+        final Object saved = root.raw();
+        root.get(Recursive.class);
+        assertEquals(saved, root.raw());
     }
 
 }

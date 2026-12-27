@@ -27,10 +27,14 @@ import org.spongepowered.configurate.util.CheckedFunction;
 import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.function.Supplier;
 
 class ObjectMapperImpl<I, V> implements ObjectMapper<V> {
+
+    private static final ThreadLocal<Set<Type>> LOADING = ThreadLocal.withInitial(HashSet::new);
 
     private final Type type;
     private final List<FieldData<I, V>> fields;
@@ -55,7 +59,30 @@ class ObjectMapperImpl<I, V> implements ObjectMapper<V> {
         return this.load0(source, intermediate -> (V) this.instanceFactory.complete(intermediate));
     }
 
+    /**
+     * Get whether an object of the type is being loaded on this thread.
+     * Creating another one for a missing field in it would never end.
+     */
+    static boolean isLoading(final Type type) {
+        return LOADING.get().contains(type);
+    }
+
     final V load0(final ConfigurationNode source, final CheckedFunction<I, V, SerializationException> completer) throws SerializationException {
+        final Set<Type> loading = LOADING.get();
+        final boolean outermost = loading.add(this.type);
+        try {
+            return this.loadFields(source, completer);
+        } finally {
+            if (outermost) {
+                loading.remove(this.type);
+            }
+        }
+    }
+
+    private V loadFields(
+        final ConfigurationNode source,
+        final CheckedFunction<I, V, SerializationException> completer
+    ) throws SerializationException {
         final I intermediate = this.instanceFactory.begin();
         @Nullable List<FieldData<I, V>> unseenFields = null;
 
