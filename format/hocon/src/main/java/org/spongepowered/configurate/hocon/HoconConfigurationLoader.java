@@ -51,6 +51,7 @@ import java.io.StringWriter;
 import java.io.Writer;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
+import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -97,7 +98,7 @@ public final class HoconConfigurationLoader extends AbstractConfigurationLoader<
      * {@linkplain Builder#prettyPrinting(boolean) pretty-printing}. Blank lines
      * at the beginning of a file are ignored.</p>
      *
-     * @since 4.6.1
+     * @since 4.7.0
      */
     public static final RepresentationHint<Integer> BLANK_LINES = RepresentationHint.<Integer>builder()
             .identifier("configurate:hocon/blank-lines")
@@ -289,7 +290,7 @@ public final class HoconConfigurationLoader extends AbstractConfigurationLoader<
             hoconConfig = ConfigFactory.parseReader(new StringReader(document.toString()));
             hoconConfig = hoconConfig.resolve();
         } catch (final ConfigException ex) {
-            throw new ParsingException(node, ex.origin().lineNumber(), 0, ex.origin().description(), null, ex);
+            throw parseError(node, document.toString(), ex);
         }
 
         final String[] lines = document.toString().split("\n", -1);
@@ -297,6 +298,17 @@ public final class HoconConfigurationLoader extends AbstractConfigurationLoader<
         for (Map.Entry<String, ConfigValue> ent : hoconConfig.root().entrySet()) {
             line = readConfigValue(ent.getValue(), ent.getKey(), node.node(ent.getKey()), lines, line);
         }
+    }
+
+    private static ParsingException parseError(final ConfigurationNode node, final String document, final ConfigException ex) {
+        final @Nullable ConfigOrigin origin = ex.origin();
+        if (origin == null || origin.lineNumber() < 1 || origin.filename() != null || origin.url() != null || origin.resource() != null) {
+            return new ParsingException(node, ParsingException.UNKNOWN_POS, ParsingException.UNKNOWN_POS, null, ex.getMessage(), ex);
+        }
+        final String prefix = origin.description() + ": ";
+        final String message = ex.getMessage().startsWith(prefix) ? ex.getMessage().substring(prefix.length()) : ex.getMessage();
+        final @Nullable String line = document.lines().skip(origin.lineNumber() - 1).findFirst().orElse(null);
+        return new ParsingException(node, origin.lineNumber(), 0, line, message, ex);
     }
 
     /**
@@ -337,24 +349,24 @@ public final class HoconConfigurationLoader extends AbstractConfigurationLoader<
         switch (value.valueType()) {
             case OBJECT -> {
                 final ConfigObject object = (ConfigObject) value;
-                if (object.isEmpty()) {
+                int childLine = line;
+                for (Map.Entry<String, ConfigValue> ent : object.entrySet()) {
+                    childLine = readConfigValue(ent.getValue(), ent.getKey(), node.node(ent.getKey()), lines, childLine);
+                }
+                if (node.isNull()) {
                     node.raw(Collections.emptyMap());
-                } else {
-                    int childLine = line;
-                    for (Map.Entry<String, ConfigValue> ent : object.entrySet()) {
-                        childLine = readConfigValue(ent.getValue(), ent.getKey(), node.node(ent.getKey()), lines, childLine);
-                    }
                 }
             }
             case LIST -> {
                 final ConfigList list = (ConfigList) value;
-                if (list.isEmpty()) {
-                    node.raw(Collections.emptyList());
-                } else {
-                    int childLine = line;
-                    for (int i = 0; i < list.size(); ++i) {
-                        childLine = readConfigValue(list.get(i), null, node.node(i), lines, childLine);
+                int childLine = line;
+                for (final ConfigValue element : list) {
+                    if (element.valueType() != ConfigValueType.NULL) { // list nodes don't contain nulls
+                        childLine = readConfigValue(element, null, node.appendListNode(), lines, childLine);
                     }
+                }
+                if (node.isNull()) {
+                    node.raw(Collections.emptyList());
                 }
             }
             case NULL -> { }
@@ -425,7 +437,10 @@ public final class HoconConfigurationLoader extends AbstractConfigurationLoader<
             ret = newConfigList(children);
 
         } else {
-            ret = ConfigValueFactory.fromAnyRef(node.rawScalar(), CONFIGURATE_ORIGIN.description());
+            final @Nullable Object value = node.rawScalar();
+            // nodes from other formats can have types that don't exist in HOCON, such as dates
+            final boolean supported = value == null || value instanceof Boolean || (value instanceof Number && !(value instanceof BigInteger));
+            ret = ConfigValueFactory.fromAnyRef(supported ? value : value.toString(), CONFIGURATE_ORIGIN.description());
         }
 
         final List<ConfigNodeComment> nodes = new ArrayList<>();

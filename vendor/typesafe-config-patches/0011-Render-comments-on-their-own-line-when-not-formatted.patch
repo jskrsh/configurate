@@ -1,0 +1,34 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Janis <xxjanisxx@proton.me>
+Date: Sun, 27 Dec 2026 15:42:43 +0100
+Subject: [PATCH] Render comments on their own line when not formatted
+
+
+diff --git a/config/src/main/java/com/typesafe/config/impl/SimpleConfigList.java b/config/src/main/java/com/typesafe/config/impl/SimpleConfigList.java
+index 64f07a1e305149bd5d608c74d6f1ef90c7cb2fc8..803a359f926867688b7837d48be45bf86ceb4590 100644
+--- a/config/src/main/java/com/typesafe/config/impl/SimpleConfigList.java
++++ b/config/src/main/java/com/typesafe/config/impl/SimpleConfigList.java
+@@ -222,6 +222,9 @@ final class SimpleConfigList extends AbstractConfigValue implements ConfigList,
+                     }
+                 }
+                 if (options.getComments()) {
++                    // Configurate: a comment on the same line as the previous value would be read as belonging to it
++                    if (!options.getFormatted() && !v.origin().comments().isEmpty() && sb.length() > 0 && sb.charAt(sb.length() - 1) != '\n')
++                        sb.append('\n');
+                     for (ConfigNodeComment comment : v.origin().comments()) {
+                         indent(sb, indent + 1, options);
+                         sb.append(comment.render());
+diff --git a/config/src/main/java/com/typesafe/config/impl/SimpleConfigObject.java b/config/src/main/java/com/typesafe/config/impl/SimpleConfigObject.java
+index 4f50da520b7dceaf67eaaa9447a6123ebb35a425..913384ceb10a7ea20a732267de4d9137951fb2b6 100644
+--- a/config/src/main/java/com/typesafe/config/impl/SimpleConfigObject.java
++++ b/config/src/main/java/com/typesafe/config/impl/SimpleConfigObject.java
+@@ -587,6 +587,9 @@ final class SimpleConfigObject extends AbstractConfigObject implements Serializa
+                     }
+                 }
+                 if (options.getComments()) {
++                    // Configurate: a comment on the same line as the previous value would be read as belonging to it
++                    if (!options.getFormatted() && !v.origin().comments().isEmpty() && sb.length() > 0 && sb.charAt(sb.length() - 1) != '\n')
++                        sb.append('\n');
+                     for (ConfigNodeComment comment : v.origin().comments()) {
+                         indent(sb, innerIndent, options);
+                         sb.append(comment.render());

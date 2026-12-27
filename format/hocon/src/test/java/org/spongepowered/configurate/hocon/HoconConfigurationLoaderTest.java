@@ -19,6 +19,7 @@ package org.spongepowered.configurate.hocon;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertIterableEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import com.google.common.collect.ImmutableMap;
 import com.google.common.io.Resources;
@@ -27,10 +28,13 @@ import com.typesafe.config.ConfigValueFactory;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.spongepowered.configurate.BasicConfigurationNode;
 import org.spongepowered.configurate.CommentedConfigurationNode;
 import org.spongepowered.configurate.ConfigurateException;
+import org.spongepowered.configurate.ConfigurationNode;
 import org.spongepowered.configurate.ConfigurationOptions;
 import org.spongepowered.configurate.loader.AtomicFiles;
+import org.spongepowered.configurate.loader.ParsingException;
 import org.spongepowered.configurate.objectmapping.ConfigSerializable;
 import org.spongepowered.configurate.objectmapping.ObjectMapper;
 import org.spongepowered.configurate.objectmapping.meta.Setting;
@@ -47,6 +51,7 @@ import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
@@ -412,6 +417,45 @@ class HoconConfigurationLoaderTest {
         final @Nullable URL resource = this.getClass().getResource('/' + path);
         assertNotNull(resource, () -> "Resource " + path + " was not present when expected to be!");
         return resource;
+    }
+
+    @Test
+    void testListsWithNull() throws ConfigurateException {
+        final ConfigurationNode node = HoconConfigurationLoader.builder()
+            .buildAndLoadString("a = [1, null, 3]\nb = [null, 1]\nc = [null]\nd = { e = null }\n");
+        assertEquals(Map.of("a", List.of(1, 3), "b", List.of(1), "c", List.of(), "d", Map.of()), node.raw());
+    }
+
+    @Test
+    void testCommentsFollowedByBlankLine() throws ConfigurateException {
+        final ConfigurationNode node = HoconConfigurationLoader.builder()
+            .buildAndLoadString("a = 1\n\n# section\n\n# b\nb = 2\nc = [\n  # element\n\n  1\n]\n");
+        assertEquals("section\nb", ((CommentedConfigurationNode) node.node("b")).comment());
+        assertEquals("element", ((CommentedConfigurationNode) node.node("c", 0)).comment());
+    }
+
+    @Test
+    void testOrderOfMergedObjects() throws ConfigurateException {
+        final ConfigurationNode node = HoconConfigurationLoader.builder()
+            .buildAndLoadString("a.z = 1\na.y = 2\na { x = 3 }\na.y = 4\n");
+        assertEquals(List.of("z", "y", "x"), List.copyOf(node.node("a").childrenMap().keySet()));
+        assertEquals(4, node.node("a", "y").raw());
+    }
+
+    @Test
+    void testErrorHasMessageAndLine() {
+        final ParsingException thrown = assertThrows(ParsingException.class,
+            () -> HoconConfigurationLoader.builder().buildAndLoadString("# header\n\na = 1\nb = ${missing}\n"));
+        assertEquals(4, thrown.line());
+        assertEquals("b = ${missing}", thrown.context());
+        assertEquals("Could not resolve substitution to a value: ${missing}", thrown.rawMessage());
+    }
+
+    @Test
+    void testValuesFromOtherFormats() throws ConfigurateException {
+        final BasicConfigurationNode node = BasicConfigurationNode.root();
+        node.node("date").raw(LocalDate.of(2024, 1, 2));
+        assertEquals("date=\"2024-01-02\"", HoconConfigurationLoader.builder().buildAndSaveString(node).strip());
     }
 
 }

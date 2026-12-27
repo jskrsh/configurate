@@ -1,0 +1,189 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Janis <xxjanisxx@proton.me>
+Date: Sun, 27 Dec 2026 15:42:43 +0100
+Subject: [PATCH] Keep comments followed by a blank line
+
+
+diff --git a/config/src/main/java/com/typesafe/config/impl/ConfigParser.java b/config/src/main/java/com/typesafe/config/impl/ConfigParser.java
+index aa789748d31341bedb5bcc0128fa6aed120f587f..b436cc85317625701574a3e41de2ed0bf75bff05 100644
+--- a/config/src/main/java/com/typesafe/config/impl/ConfigParser.java
++++ b/config/src/main/java/com/typesafe/config/impl/ConfigParser.java
+@@ -232,28 +232,20 @@ final class ConfigParser {
+         private AbstractConfigObject parseObject(ConfigNodeObject n) {
+             Map<String, AbstractConfigValue> values = new LinkedHashMap<String, AbstractConfigValue>();
+             SimpleConfigOrigin objectOrigin = nodeOrigin(n);
+-            boolean lastWasNewline = false;
+ 
+             ArrayList<AbstractConfigNode> nodes = new ArrayList<AbstractConfigNode>(n.children());
+             List<ConfigNodeComment> comments = new ArrayList<>();
+             for (int i = 0; i < nodes.size(); i++) {
+                 AbstractConfigNode node = nodes.get(i);
+                 if (node instanceof ConfigNodeComment) {
+-                    lastWasNewline = false;
+                     comments.add((ConfigNodeComment) node);
+                 } else if (node instanceof ConfigNodeSingleToken && Tokens.isNewline(((ConfigNodeSingleToken) node).token())) {
++                    // Configurate: keep comments followed by a blank line, they belong to the next field
+                     lineNumber++;
+-                    if (lastWasNewline) {
+-                        // Drop all comments if there was a blank line and start a new comment block
+-                        comments.clear();
+-                    }
+-                    lastWasNewline = true;
+                 } else if (flavor != ConfigSyntax.JSON && node instanceof ConfigNodeInclude) {
+                     parseInclude(values, (ConfigNodeInclude)node);
+-                    lastWasNewline = false;
+                 } else if (node instanceof ConfigNodeField) {
+                     ConfigNodeField field = (ConfigNodeField) node;
+-                    lastWasNewline = false;
+                     Path path = field.path().value();
+                     comments.addAll(field.comments());
+ 
+@@ -373,7 +365,6 @@ final class ConfigParser {
+             SimpleConfigOrigin arrayOrigin = nodeOrigin(n);
+             List<AbstractConfigValue> values = new ArrayList<AbstractConfigValue>();
+ 
+-            boolean lastWasNewLine = false;
+             List<ConfigNodeComment> comments = new ArrayList<>();
+ 
+             AbstractConfigValue v = null;
+@@ -381,19 +372,14 @@ final class ConfigParser {
+             for (AbstractConfigNode node : n.children()) {
+                 if (node instanceof ConfigNodeComment) {
+                     comments.add((ConfigNodeComment) node);
+-                    lastWasNewLine = false;
+                 } else if (node instanceof ConfigNodeSingleToken && Tokens.isNewline(((ConfigNodeSingleToken) node).token())) {
+                     lineNumber++;
+-                    if (lastWasNewLine && v == null) {
+-                        comments.clear();
+-                    } else if (v != null) {
++                    if (v != null) {
+                         values.add(v.withOrigin(v.origin().appendComments(new ArrayList<>(comments))));
+                         comments.clear();
+                         v = null;
+                     }
+-                    lastWasNewLine = true;
+                 } else if (node instanceof AbstractConfigNodeValue) {
+-                    lastWasNewLine = false;
+                     if (v != null) {
+                         values.add(v.withOrigin(v.origin().appendComments(new ArrayList<>(comments))));
+                         comments.clear();
+diff --git a/config/src/test/scala/com/typesafe/config/impl/ConfParserTest.scala b/config/src/test/scala/com/typesafe/config/impl/ConfParserTest.scala
+index ead6cf9333fdb65a6209f04c93fe8aef26a4a819..e2e7261386fb40f82ccaeb8fac05b3b7d6dd5bd7 100644
+--- a/config/src/test/scala/com/typesafe/config/impl/ConfParserTest.scala
++++ b/config/src/test/scala/com/typesafe/config/impl/ConfParserTest.scala
+@@ -433,13 +433,13 @@ class ConfParserTest extends TestUtils {
+                 """)
+         assertComments(Seq(" Before"), conf1, "foo")
+ 
+-        // comment with a blank line after is dropped
++        // comment with a blank line after is used
+         val conf2 = parseConfig("""
+                 { # BlankAfter
+ 
+                 foo=10 }
+                 """)
+-        assertComments(Seq(), conf2, "foo")
++        assertComments(Seq(" BlankAfter"), conf2, "foo")
+ 
+         // comment in front of a field is used with no root {}
+         val conf3 = parseConfig("""
+@@ -448,13 +448,13 @@ class ConfParserTest extends TestUtils {
+                 """)
+         assertComments(Seq(" BeforeNoBraces"), conf3, "foo")
+ 
+-        // comment with a blank line after is dropped with no root {}
++        // comment with a blank line after is used with no root {}
+         val conf4 = parseConfig("""
+                 # BlankAfterNoBraces
+ 
+                 foo=10
+                 """)
+-        assertComments(Seq(), conf4, "foo")
++        assertComments(Seq(" BlankAfterNoBraces"), conf4, "foo")
+ 
+         // comment same line after field is used
+         val conf5 = parseConfig("""
+@@ -609,13 +609,13 @@ class ConfParserTest extends TestUtils {
+                 """)
+         assertComments(Seq(" BeforeCommaElementSameLine"), conf22, "foo", 0)
+ 
+-        // comment with a line containing only whitespace after is dropped
++        // comment with a line containing only whitespace after is used
+         val conf23 = parseConfig("""
+                 { # BlankAfter
+ 
+                 foo=10 }
+                               """)
+-        assertComments(Seq(), conf23, "foo")
++        assertComments(Seq(" BlankAfter"), conf23, "foo")
+     }
+ 
+     @Test
+@@ -624,7 +624,7 @@ class ConfParserTest extends TestUtils {
+         val conf5 = parseConfig("""
+              # Outside
+              bar {
+-                # Ignore me
++                # Also middle
+ 
+                 # Middle
+                 # two lines
+@@ -638,12 +638,12 @@ class ConfParserTest extends TestUtils {
+              # ignored!
+              """)
+         assertComments(Seq(" Inner", " AfterInner"), conf5, "bar.baz.foo")
+-        assertComments(Seq(" Middle", " two lines", " AfterMiddle"), conf5, "bar.baz")
++        assertComments(Seq(" Also middle", " Middle", " two lines", " AfterMiddle"), conf5, "bar.baz")
+         assertComments(Seq(" Outside", " AfterOutside"), conf5, "bar")
+ 
+         // multiple fields
+         val conf6 = parseConfig("""{
+-                # this is not with a field
++                # this is also field A
+ 
+                 # this is field A
+                 a : 10,
+@@ -651,10 +651,8 @@ class ConfParserTest extends TestUtils {
+                 b : 12 # goes with field B which has no comma
+                 # this is field C
+                 c : 14, # goes with field C after comma
+-                # not used
+-                # this is not used
+-                # nor is this
+-                # multi-line block
++                # multi-line
++                # block
+ 
+                 # this is with field D
+                 # this is with field D also
+@@ -662,10 +660,10 @@ class ConfParserTest extends TestUtils {
+ 
+                 # this is after the fields
+     }""")
+-        assertComments(Seq(" this is field A"), conf6, "a")
++        assertComments(Seq(" this is also field A", " this is field A"), conf6, "a")
+         assertComments(Seq(" this is field B", " goes with field B which has no comma"), conf6, "b")
+         assertComments(Seq(" this is field C", " goes with field C after comma"), conf6, "c")
+-        assertComments(Seq(" this is with field D", " this is with field D also"), conf6, "d")
++        assertComments(Seq(" multi-line", " block", " this is with field D", " this is with field D also"), conf6, "d")
+ 
+         // array
+         val conf7 = parseConfig("""
+@@ -687,7 +685,7 @@ class ConfParserTest extends TestUtils {
+ 
+         // properties-like syntax
+         val conf8 = parseConfig("""
+-                # ignored comment
++                # also x.y comment
+ 
+                 # x.y comment
+                 x.y = 10
+@@ -702,7 +700,7 @@ class ConfParserTest extends TestUtils {
+                 # ignored comment
+                 """)
+ 
+-        assertComments(Seq(" x.y comment"), conf8, "x.y")
++        assertComments(Seq(" also x.y comment", " x.y comment"), conf8, "x.y")
+         assertComments(Seq(" x.z comment"), conf8, "x.z")
+         assertComments(Seq(" x.a comment"), conf8, "x.a")
+         assertComments(Seq(" a.b comment"), conf8, "a.b")

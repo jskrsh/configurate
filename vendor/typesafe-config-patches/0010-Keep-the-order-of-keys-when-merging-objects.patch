@@ -1,0 +1,21 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Janis <xxjanisxx@proton.me>
+Date: Sun, 27 Dec 2026 15:32:48 +0100
+Subject: [PATCH] Keep the order of keys when merging objects
+
+
+diff --git a/config/src/main/java/com/typesafe/config/impl/SimpleConfigObject.java b/config/src/main/java/com/typesafe/config/impl/SimpleConfigObject.java
+index 9c56d1097de00fcd7498f34236414dfd17c6e022..4f50da520b7dceaf67eaaa9447a6123ebb35a425 100644
+--- a/config/src/main/java/com/typesafe/config/impl/SimpleConfigObject.java
++++ b/config/src/main/java/com/typesafe/config/impl/SimpleConfigObject.java
+@@ -350,8 +350,9 @@ final class SimpleConfigObject extends AbstractConfigObject implements Serializa
+         boolean allResolved = true;
+         Map<String, AbstractConfigValue> merged = new LinkedHashMap<String, AbstractConfigValue>();
+         Set<String> allKeys = new LinkedHashSet<>();
+-        allKeys.addAll(this.keySet());
++        // Configurate: the fallback has been defined first when merging objects in the same file
+         allKeys.addAll(fallback.keySet());
++        allKeys.addAll(this.keySet());
+         for (String key : allKeys) {
+             AbstractConfigValue first = this.value.get(key);
+             AbstractConfigValue second = fallback.value.get(key);
