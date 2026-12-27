@@ -42,10 +42,13 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.StringReader;
 import java.io.StringWriter;
+import java.math.BigInteger;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
+import java.util.Map;
 
 /**
  * Basic sanity checks for the loader.
@@ -186,6 +189,45 @@ class GsonConfigurationLoaderTest {
         assertEquals(14, ex.column());
         assertEquals(NodePath.path("hello"), ex.path());
         assertTrue(ex.rawMessage().contains("Unterminated string"));
+    }
+
+    @Test
+    void testNumbers() throws ConfigurateException {
+        final String content = "{\"a\": 1e5, \"b\": 1E-3, \"c\": 99999999999999999999, \"d\": 12345678901, \"e\": -7}";
+        final ConfigurationNode node = GsonConfigurationLoader.builder().buildAndLoadString(content);
+        assertEquals(100000, node.node("a").getInt());
+        assertEquals(0.001, node.node("b").getDouble());
+        assertEquals(new BigInteger("99999999999999999999"), node.node("c").raw());
+        assertEquals(12345678901L, node.node("d").raw());
+        assertEquals(-7, node.node("e").raw());
+
+        final String saved = GsonConfigurationLoader.builder().buildAndSaveString(node);
+        assertTrue(saved.contains("99999999999999999999"));
+        assertEquals(node, GsonConfigurationLoader.builder().buildAndLoadString(saved));
+    }
+
+    @Test
+    void testDocumentsWithoutValues() throws ConfigurateException {
+        for (final String content : List.of("", " \n", "// comment\n", "/* comment */", "null", "\uFEFF")) {
+            assertTrue(GsonConfigurationLoader.builder().buildAndLoadString(content).empty());
+        }
+        final BasicConfigurationNode empty = GsonConfigurationLoader.builder().build().createNode();
+        assertEquals("{}", GsonConfigurationLoader.builder().buildAndSaveString(empty).strip());
+        assertEquals("{}", GsonConfigurationLoader.builder().buildAndSaveString(empty.raw(Map.of())).replaceAll("\\s", ""));
+        assertEquals("[]", GsonConfigurationLoader.builder().buildAndSaveString(empty.raw(List.of())).replaceAll("\\s", ""));
+    }
+
+    @Test
+    void testContentAfterDocumentIsAnError() throws ConfigurateException {
+        assertThrows(ParsingException.class, () -> GsonConfigurationLoader.builder().buildAndLoadString("{\"a\": 1} {\"b\": 2}"));
+        assertThrows(ParsingException.class, () -> GsonConfigurationLoader.builder().buildAndLoadString("{\"a\": 1}}"));
+        assertTrue(GsonConfigurationLoader.builder().buildAndLoadString("{}{}").empty()); // written by earlier versions
+    }
+
+    @Test
+    void testCollectionsWithOnlyNulls() throws ConfigurateException {
+        final ConfigurationNode node = GsonConfigurationLoader.builder().buildAndLoadString("{\"list\": [null], \"map\": {\"a\": null}}");
+        assertEquals(Map.of("list", List.of(), "map", Map.of()), node.raw());
     }
 
 }

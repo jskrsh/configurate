@@ -26,6 +26,7 @@ import org.spongepowered.configurate.ConfigurationVisitor;
 import org.spongepowered.configurate.NodePath;
 
 import java.io.IOException;
+import java.math.BigInteger;
 
 final class GsonVisitor implements ConfigurationVisitor<JsonWriter, Void, ConfigurateException> {
 
@@ -43,15 +44,14 @@ final class GsonVisitor implements ConfigurationVisitor<JsonWriter, Void, Config
 
     @Override
     public void beginVisit(final ConfigurationNode node, final JsonWriter state) throws ConfigurateException {
-        if (node.empty()) {
+        this.start = node;
+        if (node.isNull()) { // these are not visited any further
             try {
                 state.beginObject();
                 state.endObject();
             } catch (final IOException ex) {
                 throw new ConfigurateException(node, ex);
             }
-        } else {
-            this.start = node;
         }
     }
 
@@ -95,6 +95,7 @@ final class GsonVisitor implements ConfigurationVisitor<JsonWriter, Void, Config
                 case Float f -> writer.value(f);
                 case Long l -> writer.value(l);
                 case Integer i -> writer.value(i);
+                case BigInteger i -> writer.value(i);
                 case Boolean b -> writer.value(b);
                 case null -> writer.nullValue();
                 default -> writer.value(value.toString());

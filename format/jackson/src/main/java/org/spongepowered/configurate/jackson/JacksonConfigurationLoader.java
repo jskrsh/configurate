@@ -40,6 +40,7 @@ import org.spongepowered.configurate.util.UnmodifiableCollections;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.Writer;
+import java.math.BigInteger;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -54,7 +55,7 @@ import java.util.Set;
 public final class JacksonConfigurationLoader extends AbstractConfigurationLoader<BasicConfigurationNode> {
 
     private static final Set<Class<?>> NATIVE_TYPES = UnmodifiableCollections.toSet(Map.class, List.class, Double.class, Float.class,
-            Long.class, Integer.class, Boolean.class, String.class, byte[].class);
+            BigInteger.class, Long.class, Integer.class, Boolean.class, String.class, byte[].class);
 
     /**
      * Creates a new {@link JacksonConfigurationLoader} builder.
@@ -203,8 +204,15 @@ public final class JacksonConfigurationLoader extends AbstractConfigurationLoade
     @Override
     protected void loadInternal(final BasicConfigurationNode node, final BufferedReader reader) throws ParsingException {
         try (JsonParser parser = this.factory.createParser(reader)) {
-            parser.nextToken();
+            if (parser.nextToken() == null) { // nothing but whitespace and comments
+                return;
+            }
             parseValue(parser, node);
+            // earlier versions of the Gson loader wrote {}{} for empty objects
+            if (!node.empty() && parser.nextToken() != null) {
+                throw newException(node, JacksonCompat.currentTokenLocation(parser), null,
+                    "Expected the end of the document, but found " + parser.getCurrentToken(), null);
+            }
         } catch (final StreamReadException ex) {
             throw newException(node, ex.getLocation(), ex.getRequestPayloadAsString(), ex.getMessage(), ex.getCause());
         } catch (final IOException ex) {
@@ -227,12 +235,7 @@ public final class JacksonConfigurationLoader extends AbstractConfigurationLoade
                     }
                 }
                 case VALUE_NUMBER_INT -> {
-                    final long longVal = parser.getLongValue();
-                    if ((int) longVal != longVal) {
-                        node.raw(parser.getLongValue());
-                    } else {
-                        node.raw(parser.getIntValue());
-                    }
+                    node.raw(parser.getNumberValue());
                 }
                 case VALUE_STRING -> node.raw(parser.getText());
                 case VALUE_TRUE, VALUE_FALSE -> node.raw(parser.getBooleanValue());
@@ -250,34 +253,30 @@ public final class JacksonConfigurationLoader extends AbstractConfigurationLoade
     }
 
     private static void parseArray(final JsonParser parser, final ConfigurationNode node) throws IOException {
-        boolean written = false;
         JsonToken token;
         while ((token = parser.nextToken()) != null) {
             if (token == JsonToken.END_ARRAY) { // ensure the type is preserved
-                if (!written) {
+                if (node.isNull()) {
                     node.raw(Collections.emptyList());
                 }
                 return;
             } else {
                 parseValue(parser, node.appendListNode());
-                written = true;
             }
         }
         throw newException(node, JacksonCompat.currentLocation(parser), null, "Reached end of stream with unclosed array!", null);
     }
 
     private static void parseObject(final JsonParser parser, final ConfigurationNode node) throws IOException {
-        boolean written = false;
         JsonToken token;
         while ((token = parser.nextToken()) != null) {
             if (token == JsonToken.END_OBJECT) { // ensure the type is preserved
-                if (!written) {
+                if (node.isNull()) {
                     node.raw(Collections.emptyMap());
                 }
                 return;
             } else {
                 parseValue(parser, node.node(JacksonCompat.currentName(parser)));
-                written = true;
             }
         }
         throw newException(node, JacksonCompat.currentLocation(parser), null, "Reached end of stream with unclosed object!", null);

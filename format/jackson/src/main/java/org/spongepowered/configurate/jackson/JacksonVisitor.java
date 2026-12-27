@@ -23,6 +23,7 @@ import org.spongepowered.configurate.ConfigurationNode;
 import org.spongepowered.configurate.ConfigurationVisitor;
 
 import java.io.IOException;
+import java.math.BigInteger;
 
 @SuppressWarnings("AlmostJavadoc")
 final class JacksonVisitor implements ConfigurationVisitor<JsonGenerator, Void, ConfigurateException> {
@@ -40,8 +41,12 @@ final class JacksonVisitor implements ConfigurationVisitor<JsonGenerator, Void, 
     }
 
     @Override
-    public void beginVisit(final ConfigurationNode node, final JsonGenerator state) {
+    public void beginVisit(final ConfigurationNode node, final JsonGenerator state) throws ConfigurateException {
         this.start = node;
+        if (node.isNull()) { // these are not visited any further
+            this.enterMappingNode(node, state);
+            this.exitMappingNode(node, state);
+        }
     }
 
     @SuppressWarnings("ReferenceEquality")
@@ -114,6 +119,7 @@ final class JacksonVisitor implements ConfigurationVisitor<JsonGenerator, Void, 
                 case Float f -> generator.writeNumber(f);
                 case Long l -> generator.writeNumber(l);
                 case Integer i -> generator.writeNumber(i);
+                case BigInteger i -> generator.writeNumber(i);
                 case Boolean b -> generator.writeBoolean(b);
                 case byte[] array -> generator.writeBinary(array);
                 case null -> generator.writeNull();

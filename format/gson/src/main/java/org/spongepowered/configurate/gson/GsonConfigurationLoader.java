@@ -43,10 +43,13 @@ import org.spongepowered.configurate.util.Strings;
 import org.spongepowered.configurate.util.UnmodifiableCollections;
 
 import java.io.BufferedReader;
+import java.io.EOFException;
 import java.io.IOException;
 import java.io.Writer;
+import java.math.BigInteger;
 import java.util.Collections;
 import java.util.Set;
+import java.util.regex.Pattern;
 
 /**
  * A loader for JSON-formatted configurations, using the GSON library for
@@ -57,7 +60,8 @@ import java.util.Set;
 public final class GsonConfigurationLoader extends AbstractConfigurationLoader<BasicConfigurationNode> {
 
     private static final Set<Class<?>> NATIVE_TYPES = UnmodifiableCollections.toSet(
-            Double.class, Float.class, Long.class, Integer.class, Boolean.class, String.class);
+            Double.class, Float.class, BigInteger.class, Long.class, Integer.class, Boolean.class, String.class);
+    private static final Pattern INTEGER = Pattern.compile("-?\\d+");
     private static final TypeSerializerCollection GSON_SERIALIZERS = TypeSerializerCollection.defaults().childBuilder()
             .register(JsonElement.class, JsonElementSerializer.INSTANCE)
             .build();
@@ -208,21 +212,28 @@ public final class GsonConfigurationLoader extends AbstractConfigurationLoader<B
 
     @Override
     protected void loadInternal(final BasicConfigurationNode node, final BufferedReader reader) throws ParsingException {
-        try {
-            reader.mark(1);
-            if (reader.read() == -1) {
-                return;
-            }
-            reader.reset();
-        } catch (final IOException ex) {
-            throw new ParsingException(node, 0, 0, null, "peeking file size", ex);
-        }
-
         try (JsonReader parser = new JsonReader(reader)) {
             parser.setStrictness(this.lenient ? Strictness.LENIENT : Strictness.LEGACY_STRICT);
+            if (this.isBlank(parser, node)) {
+                return;
+            }
             this.parseValue(parser, node);
+            // earlier versions wrote {}{} for empty objects
+            if (!node.empty() && !this.isBlank(parser, node)) {
+                throw this.newException(parser, node, "Expected the end of the document, but found " + parser.peek(), null);
+            }
         } catch (final IOException ex) {
             throw ParsingException.wrap(node, ex);
+        }
+    }
+
+    private boolean isBlank(final JsonReader parser, final BasicConfigurationNode node) throws IOException {
+        try {
+            return parser.peek() == JsonToken.END_DOCUMENT;
+        } catch (final EOFException ex) { // nothing but whitespace and comments
+            return true;
+        } catch (final MalformedJsonException ex) {
+            throw this.newException(parser, node, ex.getMessage(), ex);
         }
     }
 
@@ -267,33 +278,32 @@ public final class GsonConfigurationLoader extends AbstractConfigurationLoader<B
 
     private Number readNumber(final JsonReader reader) throws IOException {
         final String number = reader.nextString();
-        if (number.contains(".")) {
+        if (!INTEGER.matcher(number).matches()) {
             return Double.parseDouble(number);
         }
-        final long nextLong = Long.parseLong(number);
-        final int nextInt = (int) nextLong;
-        if (nextInt == nextLong) {
-            return nextInt;
+        final BigInteger integer = new BigInteger(number);
+        if (integer.bitLength() < Integer.SIZE) {
+            return integer.intValue();
+        } else if (integer.bitLength() < Long.SIZE) {
+            return integer.longValue();
         }
-        return nextLong;
+        return integer;
     }
 
     private void parseArray(final JsonReader parser, final BasicConfigurationNode node) throws IOException {
         parser.beginArray();
 
-        boolean written = false;
         @Nullable JsonToken token;
         while ((token = parser.peek()) != null) {
             if (token == JsonToken.END_ARRAY) {
                 parser.endArray();
                 // ensure the type is preserved
-                if (!written) {
+                if (node.isNull()) {
                     node.raw(Collections.emptyList());
                 }
                 return;
             } else {
                 this.parseValue(parser, node.appendListNode());
-                written = true;
             }
         }
         throw this.newException(parser, node, "Reached end of stream with unclosed array!", null);
@@ -302,21 +312,19 @@ public final class GsonConfigurationLoader extends AbstractConfigurationLoader<B
     private void parseObject(final JsonReader parser, final BasicConfigurationNode node) throws ParsingException, IOException {
         parser.beginObject();
 
-        boolean written = false;
         @Nullable JsonToken token;
         while ((token = parser.peek()) != null) {
             switch (token) {
                 case END_OBJECT, END_DOCUMENT -> {
                     parser.endObject();
                     // ensure the type is preserved
-                    if (!written) {
+                    if (node.isNull()) {
                         node.raw(Collections.emptyMap());
                     }
                     return;
                 }
                 case NAME -> {
                     this.parseValue(parser, node.node(parser.nextName()));
-                    written = true;
                 }
                 default -> throw new JsonParseException("Received improper object value " + token);
             }
