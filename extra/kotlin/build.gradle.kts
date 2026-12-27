@@ -37,6 +37,10 @@ tasks.named<Jar>("javadocJar") {
     from(dokkaJavadoc.flatMap { it.outputDirectory })
 }
 
+tasks.javadoc {
+    enabled = false
+}
+
 val dokkaModuleName = "configurate-${project.name}"
 val examplesSources = kotlin.sourceSets.named("examples").map { it.kotlin.sourceDirectories }
 dokka {
@@ -66,5 +70,14 @@ dependencies {
     api(projects.core)
     implementation(libs.kotlin.reflect)
     // This version has to be kept in sync with the Kotlin plugin version
-    implementation(libs.kotlin.coroutines)
+    api(libs.kotlin.coroutines)
+}
+
+val kotlinClasses = sourceSets.main.flatMap { it.kotlin.destinationDirectory }
+tasks.compileJava {
+    options.compilerArgumentProviders.add(
+        CommandLineArgumentProvider {
+            listOf("--patch-module", "${project.group}.extra.kotlin=${kotlinClasses.get().asFile}")
+        }
+    )
 }

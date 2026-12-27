@@ -38,7 +38,8 @@ import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 /**
- * Represents configuration nodes as YAML, including their comments.
+ * Represents configuration nodes as YAML, including their comments and
+ * scalar styles.
  */
 final class YamlRepresenter extends Representer {
 
@@ -64,8 +65,17 @@ final class YamlRepresenter extends Representer {
         } else if (node.isList()) {
             return this.representList(node.childrenList());
         } else {
-            return this.representData(node.rawScalar());
+            return this.representScalar(node);
         }
+    }
+
+    private Node representScalar(final ConfigurationNode node) {
+        final Node represented = this.representData(node.rawScalar());
+        final @Nullable ScalarStyle style = node.hint(YamlConfigurationLoader.SCALAR_STYLE);
+        if (style == null || !(represented instanceof ScalarNode scalar) || !Tag.STR.equals(scalar.getTag())) {
+            return represented;
+        }
+        return this.representScalar(scalar.getTag(), scalar.getValue(), ScalarStyle.asSnakeYaml(style));
     }
 
     private Node representMap(final Map<Object, ? extends ConfigurationNode> children) {
@@ -149,7 +159,8 @@ final class YamlRepresenter extends Representer {
         if (value instanceof CollectionNode<?> collection) {
             return collection.getFlowStyle() == DumperOptions.FlowStyle.BLOCK && !collection.getValue().isEmpty();
         }
-        return value instanceof ScalarNode scalar && scalar.getScalarStyle() == DumperOptions.ScalarStyle.LITERAL;
+        return value instanceof ScalarNode scalar
+            && (scalar.getScalarStyle() == DumperOptions.ScalarStyle.LITERAL || scalar.getScalarStyle() == DumperOptions.ScalarStyle.FOLDED);
     }
 
     private static List<CommentLine> commentLines(final Stream<String> lines, final CommentType type) {

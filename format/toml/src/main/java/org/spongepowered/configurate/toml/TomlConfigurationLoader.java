@@ -67,7 +67,7 @@ import java.util.stream.Collectors;
  * <a href="https://github.com/tomlj/tomlj">TomlJ</a> library for parsing
  * and generation.
  *
- * @since 4.3.0
+ * @since 4.5.0
  */
 public final class TomlConfigurationLoader extends AbstractConfigurationLoader<CommentedConfigurationNode> {
 
@@ -93,7 +93,7 @@ public final class TomlConfigurationLoader extends AbstractConfigurationLoader<C
      * <p>If the comment has multiple lines, only the last line is placed on the
      * same line as the value.</p>
      *
-     * @since 4.3.0
+     * @since 4.5.0
      */
     public static final RepresentationHint<Boolean> INLINE_COMMENT = RepresentationHint.<Boolean>builder()
             .identifier("configurate:toml/inline-comment")
@@ -106,7 +106,7 @@ public final class TomlConfigurationLoader extends AbstractConfigurationLoader<C
      * Creates a new {@link TomlConfigurationLoader} builder.
      *
      * @return a new builder
-     * @since 4.3.0
+     * @since 4.5.0
      */
     public static Builder builder() {
         return new Builder();
@@ -120,7 +120,7 @@ public final class TomlConfigurationLoader extends AbstractConfigurationLoader<C
      * {@link LocalTime}.</p>
      *
      * @return toml type serializers
-     * @since 4.3.0
+     * @since 4.5.0
      */
     public static TypeSerializerCollection tomlSerializers() {
         return TOML_SERIALIZERS;
@@ -136,7 +136,7 @@ public final class TomlConfigurationLoader extends AbstractConfigurationLoader<C
      *     <li>{@link #COMMENTS}</li>
      * </ul>
      *
-     * @since 4.3.0
+     * @since 4.5.0
      */
     public static final class Builder extends AbstractConfigurationLoader.Builder<Builder, TomlConfigurationLoader> {
 
@@ -145,7 +145,7 @@ public final class TomlConfigurationLoader extends AbstractConfigurationLoader<C
         /**
          * A schema of options available to configure the TOML loader.
          *
-         * @since 4.3.0
+         * @since 4.5.0
          */
         public static final OptionSchema SCHEMA = UNSAFE_SCHEMA.frozenView();
 
@@ -153,7 +153,7 @@ public final class TomlConfigurationLoader extends AbstractConfigurationLoader<C
          * The amount of spaces to indent the contents of each table with.
          *
          * @see #indent(int)
-         * @since 4.3.0
+         * @since 4.5.0
          */
         public static final Option<Integer> INDENT = UNSAFE_SCHEMA.intOption("toml:indent", 0);
 
@@ -161,7 +161,7 @@ public final class TomlConfigurationLoader extends AbstractConfigurationLoader<C
          * Set whether comments will be emitted.
          *
          * @see #emitComments(boolean)
-         * @since 4.3.0
+         * @since 4.5.0
          */
         public static final Option<Boolean> COMMENTS = UNSAFE_SCHEMA.booleanOption("toml:emit-comments", true);
 
@@ -181,7 +181,7 @@ public final class TomlConfigurationLoader extends AbstractConfigurationLoader<C
          *
          * @param indent the indent level
          * @return this builder (for chaining)
-         * @since 4.3.0
+         * @since 4.5.0
          */
         public Builder indent(final int indent) {
             this.optionStateBuilder().value(INDENT, indent);
@@ -192,7 +192,7 @@ public final class TomlConfigurationLoader extends AbstractConfigurationLoader<C
          * Gets the level of indentation to be used by the resultant loader.
          *
          * @return the indent level
-         * @since 4.3.0
+         * @since 4.5.0
          */
         public int indent() {
             return this.optionState().value(INDENT);
@@ -206,7 +206,7 @@ public final class TomlConfigurationLoader extends AbstractConfigurationLoader<C
          *
          * @param emitComments whether to emit comments
          * @return this builder (for chaining)
-         * @since 4.3.0
+         * @since 4.5.0
          */
         public Builder emitComments(final boolean emitComments) {
             this.optionStateBuilder().value(COMMENTS, emitComments);
@@ -217,7 +217,7 @@ public final class TomlConfigurationLoader extends AbstractConfigurationLoader<C
          * Gets whether comments should be emitted by the resultant loader.
          *
          * @return whether to emit comments
-         * @since 4.3.0
+         * @since 4.5.0
          */
         public boolean emitComments() {
             return this.optionState().value(COMMENTS);

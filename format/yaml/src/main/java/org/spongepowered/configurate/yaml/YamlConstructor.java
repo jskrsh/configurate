@@ -25,12 +25,13 @@ import org.yaml.snakeyaml.nodes.Node;
 import org.yaml.snakeyaml.nodes.NodeTuple;
 import org.yaml.snakeyaml.nodes.ScalarNode;
 import org.yaml.snakeyaml.nodes.SequenceNode;
+import org.yaml.snakeyaml.nodes.Tag;
 
 import java.util.Map;
 
 /**
- * Constructs the values of a YAML document, and applies its comments to the
- * resulting configuration nodes.
+ * Constructs the values of a YAML document, and applies its comments and
+ * scalar styles to the resulting configuration nodes.
  */
 final class YamlConstructor extends Constructor {
 
@@ -40,18 +41,20 @@ final class YamlConstructor extends Constructor {
 
     void construct(final Node document, final Map<Node, YamlCommentCollector.Comment> comments, final CommentedConfigurationNode node) {
         node.raw(this.constructDocument(document));
-        if (!comments.isEmpty()) {
-            this.applyComments(document, comments, node);
-        }
+        this.applyRepresentation(document, comments, node);
     }
 
-    private void applyComments(final Node source, final Map<Node, YamlCommentCollector.Comment> comments, final CommentedConfigurationNode node) {
+    private void applyRepresentation(
+        final Node source,
+        final Map<Node, YamlCommentCollector.Comment> comments,
+        final CommentedConfigurationNode node
+    ) {
         if (source instanceof MappingNode mapping && node.isMap()) {
             for (final NodeTuple entry : mapping.getValue()) {
                 final @Nullable Object key = this.constructObject(entry.getKeyNode());
                 if (key != null && node.hasChild(key)) {
                     applyComment(comments.get(entry.getKeyNode()), node.node(key));
-                    this.applyComments(entry.getValueNode(), comments, node.node(key));
+                    this.applyRepresentation(entry.getValueNode(), comments, node.node(key));
                 }
             }
         } else if (source instanceof SequenceNode sequence && node.isList()) {
@@ -62,8 +65,10 @@ final class YamlConstructor extends Constructor {
                 }
                 final CommentedConfigurationNode child = node.node(index++);
                 applyComment(comments.get(item), child);
-                this.applyComments(item, comments, child);
+                this.applyRepresentation(item, comments, child);
             }
+        } else if (source instanceof ScalarNode scalar && Tag.STR.equals(scalar.getTag())) {
+            node.hint(YamlConfigurationLoader.SCALAR_STYLE, ScalarStyle.fromSnakeYaml(scalar.getScalarStyle()));
         }
     }
 

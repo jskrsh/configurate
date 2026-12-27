@@ -10,7 +10,6 @@ dependencies {
         }
     }
     api(libs.build.indra.common)
-    api(libs.build.indra.crossdoc)
     api(libs.build.spotless)
     api(libs.build.errorprone)
     api(libs.build.nullaway)

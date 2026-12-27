@@ -9,7 +9,6 @@ plugins {
 
 val vendorTest = tasks.register("test") {
     val vendor = gradle.includedBuild("vendor")
-    // dependsOn(vendor.task(":snakeyaml:test")) // tests fail currently
     dependsOn(vendor.task(":typesafe-config:test"))
 }
 tasks.check {

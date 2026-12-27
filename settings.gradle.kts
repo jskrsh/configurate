@@ -20,6 +20,9 @@ dependencyResolutionManagement {
     repositoriesMode = RepositoriesMode.FAIL_ON_PROJECT_REPOS
     repositories {
         pluginManagement.repositories.forEach { add(it) }
+        maven("https://repo.jskrsh.com/releases") {
+            content { includeGroup("com.jskrsh.configurate") }
+        }
         // Allow checkstyle only to be resolved from mavenLocal if set to a snapshot
         if (providers.gradleProperty("checkstyleVersion").getOrElse("").endsWith("-SNAPSHOT")) {
             mavenLocal {

@@ -7,13 +7,21 @@ plugins {
     id("me.champeau.gradle.japicmp")
 }
 
-val previousArtifactPrefix = "org.spongepowered:configurate-$name"
+dependencies.components.withModule("javax.activation:activation") {
+    allVariants {
+        withCapabilities {
+            removeCapability("org.gradlex", "javax-activation-api")
+        }
+    }
+}
+
+val previousArtifactPrefix = "$group:configurate-$name"
 val apiDiffPrevious = configurations.dependencyScope("apiDiffPrevious") {
     defaultDependencies {
         // create based on git's previous tag
         val tags = indraGit.tagNames().get()
         if (tags.isNotEmpty()) {
-            add(project.dependencies.create("$previousArtifactPrefix:${tags.last()}"))
+            add(project.dependencies.create("$previousArtifactPrefix:${tags.last().removePrefix("v")}"))
         }
     }
 }

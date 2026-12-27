@@ -22,6 +22,7 @@ import org.jspecify.annotations.Nullable;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.reflect.Field;
+import java.lang.reflect.InaccessibleObjectException;
 
 final class JsonReaderAccess {
 
@@ -39,7 +40,7 @@ final class JsonReaderAccess {
             pos = getter(lookup, JsonReader.class, "pos", int.class);
             lineNumber = getter(lookup, JsonReader.class, "lineNumber", int.class);
             lineStart = getter(lookup, JsonReader.class, "lineStart", int.class);
-        } catch (NoSuchFieldException | IllegalAccessException ignore) {
+        } catch (NoSuchFieldException | IllegalAccessException | InaccessibleObjectException ignore) {
             // ignore, we won't have this info available
             // wouldn't it be nice if gson added actual api?
         }

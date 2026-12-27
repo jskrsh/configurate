@@ -31,6 +31,9 @@ import org.spongepowered.configurate.util.UnmodifiableCollections;
 import org.yaml.snakeyaml.DumperOptions;
 import org.yaml.snakeyaml.LoaderOptions;
 import org.yaml.snakeyaml.Yaml;
+import org.yaml.snakeyaml.error.Mark;
+import org.yaml.snakeyaml.error.MarkedYAMLException;
+import org.yaml.snakeyaml.error.YAMLException;
 import org.yaml.snakeyaml.nodes.Node;
 
 import java.io.BufferedReader;
@@ -41,7 +44,10 @@ import java.io.Writer;
 import java.math.BigInteger;
 import java.sql.Timestamp;
 import java.util.Date;
+import java.util.Objects;
 import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * A loader for YAML-formatted configurations, using the SnakeYAML library for
@@ -74,6 +80,22 @@ public final class YamlConfigurationLoader extends AbstractConfigurationLoader<C
             .identifier("configurate:yaml/inline-comment")
             .valueType(Boolean.class)
             .defaultValue(false)
+            .inheritable(false)
+            .build();
+
+    /**
+     * The style a string is written in.
+     *
+     * <p>This is set for all strings that aren't plain when loading, and only
+     * applies to string values. If a string can't be represented in the chosen
+     * style, another one will be used. Without a style, one is chosen based on
+     * the contents of the string.</p>
+     *
+     * @since 4.6.0
+     */
+    public static final RepresentationHint<ScalarStyle> SCALAR_STYLE = RepresentationHint.<ScalarStyle>builder()
+            .identifier("configurate:yaml/scalar-style")
+            .valueType(ScalarStyle.class)
             .inheritable(false)
             .build();
 
@@ -256,6 +278,7 @@ public final class YamlConfigurationLoader extends AbstractConfigurationLoader<C
         this.dumperOpts = builder.options;
         this.dumperOpts.setDefaultFlowStyle(NodeStyle.asSnakeYaml(builder.optionState().value(Builder.NODE_STYLE)));
         this.dumperOpts.setIndent(builder.optionState().value(Builder.INDENT));
+        this.dumperOpts.setSplitLines(false);
         this.dumperOpts.setProcessComments(builder.optionState().value(Builder.COMMENTS));
     }
 
@@ -269,10 +292,28 @@ public final class YamlConfigurationLoader extends AbstractConfigurationLoader<C
         }
 
         final YamlConstructor constructor = new YamlConstructor(this.loaderOpts);
-        final @Nullable Node root = this.createYaml(constructor).compose(new StringReader(document.toString()));
-        if (root != null) {
-            constructor.construct(root, YamlCommentCollector.collect(document.toString(), root), node);
+        try {
+            final @Nullable Node root = this.createYaml(constructor).compose(new StringReader(document.toString()));
+            if (root != null) {
+                constructor.construct(root, YamlCommentCollector.collect(document.toString(), root), node);
+            }
+        } catch (final MarkedYAMLException ex) {
+            throw parseError(node, document.toString(), ex);
+        } catch (final YAMLException ex) {
+            throw new ParsingException(node, ParsingException.UNKNOWN_POS, ParsingException.UNKNOWN_POS, null, ex.getMessage(), ex);
         }
+    }
+
+    private static ParsingException parseError(final ConfigurationNode node, final String document, final MarkedYAMLException ex) {
+        final String message = Stream.of(ex.getContext(), ex.getProblem())
+            .filter(Objects::nonNull)
+            .collect(Collectors.joining(", "));
+        final @Nullable Mark mark = ex.getProblemMark() == null ? ex.getContextMark() : ex.getProblemMark();
+        if (mark == null) {
+            return new ParsingException(node, ParsingException.UNKNOWN_POS, ParsingException.UNKNOWN_POS, null, message, ex);
+        }
+        final @Nullable String line = document.lines().skip(mark.getLine()).findFirst().orElse(null);
+        return new ParsingException(node, mark.getLine() + 1, mark.getColumn() + 1, line, message, ex);
     }
 
     @Override
