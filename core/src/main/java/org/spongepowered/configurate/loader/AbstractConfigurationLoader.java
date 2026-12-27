@@ -38,6 +38,7 @@ import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.io.LineNumberReader;
 import java.io.StringReader;
 import java.io.StringWriter;
 import java.io.Writer;
@@ -83,6 +84,8 @@ public abstract class AbstractConfigurationLoader<N extends ScopedConfigurationN
      * @see System#lineSeparator()
      */
     protected static final String SYSTEM_LINE_SEPARATOR = System.lineSeparator();
+
+    private static final char BYTE_ORDER_MARK = '\uFEFF';
 
     /**
      * The reader source for this loader.
@@ -149,15 +152,25 @@ public abstract class AbstractConfigurationLoader<N extends ScopedConfigurationN
         if (this.source == null) {
             throw new ParsingException(UNKNOWN_POS, UNKNOWN_POS, "", "No source present to read from!", null);
         }
-        try (BufferedReader reader = this.source.call()) {
-            if (this.headerMode == HeaderMode.PRESERVE || this.headerMode == HeaderMode.NONE) {
-                final @Nullable String comment = CommentHandlers.extractComment(reader, this.commentHandlers);
-                if (comment != null && comment.length() > 0) {
-                    options = options.header(comment);
-                }
+        try (BufferedReader source = this.source.call()) {
+            skipByteOrderMark(source);
+            final StringWriter content = new StringWriter();
+            source.transferTo(content);
+
+            final LineNumberReader reader = new LineNumberReader(new StringReader(content.toString()));
+            // any part of the document could turn out to be a comment that isn't a header
+            final int readAheadLimit = content.getBuffer().length() + 1;
+            final @Nullable String comment = CommentHandlers.extractComment(reader, this.commentHandlers, readAheadLimit);
+            if (comment != null && !comment.isEmpty() && this.headerMode != HeaderMode.PRESET) {
+                options = options.header(comment);
             }
             final N node = createNode(options);
-            loadInternal(node, reader);
+            final int headerLines = reader.getLineNumber();
+            try {
+                loadInternal(node, reader);
+            } catch (final ParsingException ex) {
+                throw ex.offsetLine(headerLines);
+            }
             return node;
         } catch (final ParsingException ex) {
             throw ex;
@@ -168,6 +181,20 @@ public abstract class AbstractConfigurationLoader<N extends ScopedConfigurationN
             throw new ParsingException(UNKNOWN_POS, UNKNOWN_POS, options.header(), null, e);
         } catch (final Exception e) {
             throw new ParsingException(UNKNOWN_POS, UNKNOWN_POS, options.header(), "Unknown error occurred while loading", e);
+        }
+    }
+
+    /**
+     * Skip the byte order mark some editors place at the beginning of a file.
+     *
+     * @param reader reader positioned at the beginning of the file
+     * @throws IOException if unable to read
+     * @since 4.7.0
+     */
+    protected static void skipByteOrderMark(final BufferedReader reader) throws IOException {
+        reader.mark(1);
+        if (reader.read() != BYTE_ORDER_MARK) {
+            reader.reset();
         }
     }
 
@@ -190,7 +217,9 @@ public abstract class AbstractConfigurationLoader<N extends ScopedConfigurationN
             throw new ConfigurateException(node, "No sink present to write to!");
         }
         this.checkCanWrite(node);
-        try (Writer writer = this.sink.call()) {
+        // only open the sink once everything has been written successfully, to not destroy an existing file
+        final StringWriter writer = new StringWriter();
+        try {
             writeHeaderInternal(writer);
             if (this.headerMode != HeaderMode.NONE) {
                 final @Nullable String header = node.options().header();
@@ -204,6 +233,9 @@ public abstract class AbstractConfigurationLoader<N extends ScopedConfigurationN
                 }
             }
             saveInternal(node, writer);
+            try (Writer output = this.sink.call()) {
+                output.write(writer.toString());
+            }
         } catch (final ConfigurateException ex) {
             throw ex;
         } catch (final Exception ex) {

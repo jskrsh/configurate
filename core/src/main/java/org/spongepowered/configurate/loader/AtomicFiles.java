@@ -24,6 +24,7 @@ import java.io.IOException;
 import java.io.Writer;
 import java.nio.charset.Charset;
 import java.nio.file.AccessDeniedException;
+import java.nio.file.FileSystemLoopException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
@@ -42,6 +43,7 @@ import java.util.concurrent.ThreadLocalRandom;
 public final class AtomicFiles {
 
     private static final int MAX_TRIES = 2;
+    private static final int MAX_LINKS = 40;
 
     private AtomicFiles() {}
 
@@ -71,13 +73,12 @@ public final class AtomicFiles {
         // absolute
         path = path.toAbsolutePath();
 
-        // unwrap any symbolic links
-        try {
-            while (Files.isSymbolicLink(path)) {
-                path = Files.readSymbolicLink(path);
+        // unwrap any symbolic links, which may be relative to the directory they are in
+        for (int links = 0; Files.isSymbolicLink(path); ++links) {
+            if (links == MAX_LINKS) {
+                throw new FileSystemLoopException(path.toString());
             }
-        } catch (final UnsupportedOperationException | IOException ex) {
-            // ignore
+            path = path.resolveSibling(Files.readSymbolicLink(path));
         }
 
         final Path writePath = temporaryPath(path.getParent(), path.getFileName().toString());
@@ -107,6 +108,8 @@ public final class AtomicFiles {
 
         private final Path targetPath;
         private final Path writePath;
+        private boolean failed;
+        private boolean closed;
 
         AtomicFileWriter(final Path writePath, final Path targetPath, final Writer wrapping) {
             super(wrapping);
@@ -115,8 +118,50 @@ public final class AtomicFiles {
         }
 
         @Override
+        public void write(final int c) throws IOException {
+            this.failed = true;
+            super.write(c);
+            this.failed = false;
+        }
+
+        @Override
+        public void write(final char[] buf, final int off, final int len) throws IOException {
+            this.failed = true;
+            super.write(buf, off, len);
+            this.failed = false;
+        }
+
+        @Override
+        public void write(final String str, final int off, final int len) throws IOException {
+            this.failed = true;
+            super.write(str, off, len);
+            this.failed = false;
+        }
+
+        @Override
+        public void flush() throws IOException {
+            this.failed = true;
+            super.flush();
+            this.failed = false;
+        }
+
+        @Override
         public void close() throws IOException {
-            super.close();
+            if (this.closed) {
+                return;
+            }
+            this.closed = true;
+            try {
+                super.close();
+                if (!this.failed) { // keep the existing file if the new one is incomplete
+                    this.replaceTarget();
+                }
+            } finally {
+                Files.deleteIfExists(this.writePath);
+            }
+        }
+
+        private void replaceTarget() throws IOException {
             try {
                 Files.move(this.writePath, this.targetPath, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
             } catch (final AccessDeniedException ex) {

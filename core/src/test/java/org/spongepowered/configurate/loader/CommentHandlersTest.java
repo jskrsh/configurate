@@ -113,4 +113,11 @@ class CommentHandlersTest {
         }
     }
 
+    @Test
+    void testMultiLineDoubleSlashHeader() throws IOException {
+        final String document = "// first\n// second\n\n{}";
+        final String header = CommentHandlers.DOUBLE_SLASH.extractHeader(new BufferedReader(new StringReader(document)));
+        assertEquals("first\nsecond", header);
+    }
+
 }

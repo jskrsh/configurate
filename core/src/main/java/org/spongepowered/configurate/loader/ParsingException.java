@@ -133,6 +133,26 @@ public class ParsingException extends ConfigurateException {
     }
 
     /**
+     * Get this exception with its line moved by the given amount, for loaders
+     * that only see a part of the file.
+     *
+     * @param lines the amount of lines above that part
+     * @return an exception with an adjusted line
+     */
+    ParsingException offsetLine(final int lines) {
+        if (lines == 0 || this.line < 0) {
+            return this;
+        }
+        final ParsingException ret = new ParsingException(this.line + lines, this.column, this.context, this.rawMessage(), this.getCause());
+        ret.initPath(this::path);
+        ret.setStackTrace(this.getStackTrace());
+        for (final Throwable suppressed : this.getSuppressed()) {
+            ret.addSuppressed(suppressed);
+        }
+        return ret;
+    }
+
+    /**
      * Line most closely associated with this error.
      *
      * @return line, or {@code -1} for unknown

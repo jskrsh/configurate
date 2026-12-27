@@ -87,7 +87,12 @@ public enum CommentHandlers implements CommentHandler {
      */
     public static @Nullable String extractComment(final BufferedReader reader,
             final Iterable<CommentHandler> allowedHeaderTypes) throws IOException {
-        reader.mark(READAHEAD_LEN);
+        return extractComment(reader, allowedHeaderTypes, READAHEAD_LEN);
+    }
+
+    static @Nullable String extractComment(final BufferedReader reader,
+            final Iterable<CommentHandler> allowedHeaderTypes, final int readAheadLimit) throws IOException {
+        reader.mark(readAheadLimit);
         for (final CommentHandler handler : allowedHeaderTypes) {
             final @Nullable String comment = handler.extractHeader(reader);
             if (comment == null) {
@@ -215,7 +220,7 @@ public enum CommentHandlers implements CommentHandler {
                     build.append(line);
                     firstLine = false;
                 } else if (line.trim().startsWith(this.commentPrefix)) {
-                    line = line.substring(line.indexOf(this.commentPrefix) + 1);
+                    line = line.substring(line.indexOf(this.commentPrefix) + this.commentPrefix.length());
                     if (line.length() > 0 && line.charAt(0) == ' ') {
                         line = line.substring(1);
                     }

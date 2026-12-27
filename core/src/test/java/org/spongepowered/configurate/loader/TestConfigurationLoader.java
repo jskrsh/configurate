@@ -50,7 +50,7 @@ public class TestConfigurationLoader extends AbstractConfigurationLoader<BasicCo
     }
 
     @Override
-    protected void loadInternal(final BasicConfigurationNode node, final BufferedReader reader) {
+    protected void loadInternal(final BasicConfigurationNode node, final BufferedReader reader) throws ParsingException {
         node.raw(reader.lines().collect(Collectors.joining("\n")));
     }
 
