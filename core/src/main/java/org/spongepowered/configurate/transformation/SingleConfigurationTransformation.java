@@ -22,7 +22,6 @@ import org.spongepowered.configurate.ConfigurationNode;
 import org.spongepowered.configurate.NodePath;
 
 import java.util.Arrays;
-import java.util.List;
 import java.util.Map;
 
 /**
@@ -77,11 +76,13 @@ final class SingleConfigurationTransformation implements ConfigurationTransforma
         for (int i = startIdx; i < path.length; ++i) {
             if (path[i] == WILDCARD_OBJECT) {
                 if (node.isList()) {
-                    final List<? extends ConfigurationNode> children = node.childrenList();
-                    for (int di = 0; di < children.size(); ++di) {
-                        path[i] = di;
+                    for (final ConfigurationNode child : node.childrenList()) {
+                        if (child.virtual()) { // removed by an earlier action
+                            continue;
+                        }
+                        path[i] = child.key(); // the index changes when earlier elements are removed
                         try {
-                            applySingleAction(start, path, i + 1, children.get(di), action);
+                            applySingleAction(start, path, i + 1, child, action);
                         } catch (final ConfigurateException ex) {
                             if (thrown == null) {
                                 thrown = ex;
@@ -129,8 +130,15 @@ final class SingleConfigurationTransformation implements ConfigurationTransforma
 
         final Object @Nullable [] transformedPath = action.visitPath(nodePath, node);
         if (transformedPath != null && !Arrays.equals(path, transformedPath)) {
-            this.strategy.move(node, start.node(transformedPath));
-            node.raw(null);
+            final int mismatch = Arrays.mismatch(path, transformedPath);
+            if (mismatch == path.length || mismatch == transformedPath.length) { // one of the nodes contains the other
+                final ConfigurationNode moved = node.copy();
+                node.raw(null);
+                this.strategy.move(moved, start.node(transformedPath));
+            } else {
+                this.strategy.move(node, start.node(transformedPath));
+                node.raw(null);
+            }
         }
     }
 

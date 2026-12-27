@@ -40,14 +40,19 @@ final class NodePathComparator implements Comparator<NodePath> {
                     return a == WILDCARD_OBJECT ? 1 : -1;
                 }
 
+            } else if (a.getClass() != b.getClass()) {
+                final int comp = a.getClass().getName().compareTo(b.getClass().getName());
+                if (comp != 0) {
+                    return comp;
+                }
             } else if (a instanceof Comparable<?> comparable) {
                 @SuppressWarnings("unchecked")
                 final int comp = ((Comparable<Object>) comparable).compareTo(b);
                 if (comp != 0) {
                     return comp;
                 }
-            } else {
-                return a.equals(b) ? 0 : Integer.compare(a.hashCode(), b.hashCode());
+            } else if (!a.equals(b)) {
+                return Integer.compare(a.hashCode(), b.hashCode());
             }
         }
 

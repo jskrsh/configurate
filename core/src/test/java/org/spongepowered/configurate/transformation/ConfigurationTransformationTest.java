@@ -31,6 +31,7 @@ import org.spongepowered.configurate.NodePath;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 
 class ConfigurationTransformationTest {
 
@@ -383,6 +384,59 @@ class ConfigurationTransformationTest {
         );
 
         this.assertConfigurateEx(root, transformation, 2);
+    }
+
+    @Test
+    @SuppressWarnings("PMD.ControlFlowInTest")
+    void testRemoveListElementsByWildcard() throws ConfigurateException {
+        final BasicConfigurationNode root = BasicConfigurationNode.root();
+        root.node("list").set(Arrays.asList(1, 2, 3, 4, 6, 7));
+        ConfigurationTransformation.builder()
+            .addAction(path("list", ConfigurationTransformation.WILDCARD_OBJECT), (path, value) -> {
+                value.raw(value.getInt() % 2 == 0 ? null : value.raw());
+                return null;
+            })
+            .build()
+            .apply(root);
+        assertEquals(Arrays.asList(1, 3, 7), root.node("list").raw());
+    }
+
+    @Test
+    void testMoveIntoOwnChildAndBack() throws ConfigurateException {
+        for (final MoveStrategy strategy : MoveStrategy.values()) {
+            final BasicConfigurationNode root = BasicConfigurationNode.root();
+            root.node("a").raw("value");
+            ConfigurationTransformation.builder()
+                .moveStrategy(strategy)
+                .addAction(path("a"), (path, value) -> new Object[] {"a", "b"})
+                .build()
+                .apply(root);
+            assertEquals(Map.of("a", Map.of("b", "value")), root.raw());
+
+            root.node("a", "b").raw(Map.of("b", "nested"));
+            ConfigurationTransformation.builder()
+                .moveStrategy(strategy)
+                .addAction(path("a", "b"), (path, value) -> new Object[] {"a"})
+                .build()
+                .apply(root);
+            assertEquals(Map.of("a", Map.of("b", "nested")), root.raw());
+        }
+    }
+
+    @Test
+    void testPathsWithDifferentKeyTypes() throws ConfigurateException {
+        final BasicConfigurationNode root = BasicConfigurationNode.root();
+        root.node("a", 1).raw("x");
+        final List<Object> visited = new ArrayList<>();
+        ConfigurationTransformation.builder()
+            .addAction(path("a", "b"), (path, value) -> null)
+            .addAction(path("a", 1), (path, value) -> {
+                visited.add(value.raw());
+                return null;
+            })
+            .build()
+            .apply(root);
+        assertEquals(List.of("x"), visited);
     }
 
 }
