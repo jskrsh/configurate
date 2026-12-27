@@ -36,16 +36,13 @@ tasks.withType<JavaCompile>().configureEach {
         disableWarningsInGeneratedCode = true
         disable("CanIgnoreReturnValueSuggester")
     }
-    options.compilerArgs.add("-Xlint:-processing")
+    options.compilerArgs.add("-Xlint:-processing,-exports")
 }
 
 tasks.withType<Javadoc>().configureEach {
     val docletOptions = options
     if (docletOptions is StandardJavadocDocletOptions) {
-        docletOptions.links(
-            "https://lightbend.github.io/config/latest/api/",
-            "https://fasterxml.github.io/jackson-core/javadoc/2.10/",
-        )
+        docletOptions.links("https://lightbend.github.io/config/latest/api/")
         docletOptions.linkSource()
     }
 }
@@ -90,7 +87,7 @@ if (file("src/main/java/module-info.java").exists()) {
 indra {
     javaVersions {
         target(21)
-        minimumToolchain(21)
+        minimumToolchain(25)
         testWith(21, 25)
     }
 }
@@ -107,6 +104,10 @@ tasks.withType<JavaCompile>().configureEach {
 sourceSets.configureEach {
     tasks.named<JavaCompile>(compileJavaTaskName) {
         exclude("generated/**")
+    }
+    tasks.named<Pmd>(getTaskName("pmd", null)) {
+        val platformClasses = javaLauncher.map { it.metadata.installationPath.file("lib/jrt-fs.jar") }
+        classpath = output + compileClasspath + files(platformClasses)
     }
 }
 tasks.withType<Checkstyle>().configureEach {

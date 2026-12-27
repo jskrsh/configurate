@@ -1,5 +1,4 @@
-import io.gitlab.arturbosch.detekt.Detekt
-import io.gitlab.arturbosch.detekt.getSupportedKotlinVersion
+import dev.detekt.gradle.Detekt
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -52,14 +51,7 @@ tasks.withType<Detekt>().configureEach {
     jvmTarget = "21"
 }
 
-configurations.named("detekt") {
-    resolutionStrategy.eachDependency {
-        if (requested.group == "org.jetbrains.kotlin") {
-            useVersion(getSupportedKotlinVersion())
-        }
-    }
-}
-
 application {
     mainClass = "org.spongepowered.configurate.tool.ToolKt"
+    applicationDefaultJvmArgs = listOf("--enable-native-access=ALL-UNNAMED")
 }

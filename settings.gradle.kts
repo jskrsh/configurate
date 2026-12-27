@@ -36,10 +36,10 @@ dependencyResolutionManagement {
 
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
-if (JavaVersion.current() < JavaVersion.VERSION_21) {
+if (JavaVersion.current() < JavaVersion.VERSION_25) {
     throw GradleException(
         """
-        Configurate requires at least Java 21 to build, but you are running ${JavaVersion.current()}.
+        Configurate requires at least Java 25 to build, but you are running ${JavaVersion.current()}.
 
         Your JAVA_HOME is currently: ${System.getenv("JAVA_HOME")}
         Is this correct?

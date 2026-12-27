@@ -35,7 +35,7 @@ subprojects {
 
     extensions.configure<JavaPluginExtension> {
         toolchain {
-            languageVersion = JavaLanguageVersion.of(21)
+            languageVersion = JavaLanguageVersion.of(25)
         }
     }
 }
@@ -221,6 +221,12 @@ project(":typesafe-config") {
                 "SECRET_A" to "A", // ConfigTest.renderShowEnvVariableValues
                 "SECRET_B" to "B", // ConfigTest.renderShowEnvVariableValues
                 "SECRET_C" to "C", // ConfigTest.renderShowEnvVariableValues
+                "MY_LIST_0" to "a", // ConfigTest.envVariableListExpansion
+                "MY_LIST_1" to "b", // ConfigTest.envVariableListExpansion
+                "MY_LIST_2" to "c", // ConfigTest.envVariableListExpansion
+                "NUM_LIST_0" to "1", // ConfigTest.envVariableListExpansion
+                "NUM_LIST_1" to "2", // ConfigTest.envVariableListExpansion
+                "NUM_LIST_2" to "3", // ConfigTest.envVariableListExpansion
             )
         )
     }

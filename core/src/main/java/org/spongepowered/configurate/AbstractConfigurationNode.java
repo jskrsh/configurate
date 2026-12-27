@@ -695,7 +695,7 @@ abstract class AbstractConfigurationNode<N extends ScopedConfigurationNode<N>, A
                 }
             }
 
-            /// now the value has been updated to an appropriate type, we can insert the value
+            // now the value has been updated to an appropriate type, we can insert the value
             final @Nullable Object childKey = child.key;
             if (childKey == null) {
                 throw new IllegalArgumentException("Cannot attach a child with null key");

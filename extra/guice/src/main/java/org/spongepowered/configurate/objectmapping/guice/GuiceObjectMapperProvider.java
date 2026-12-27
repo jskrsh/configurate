@@ -20,12 +20,11 @@ import com.google.inject.ConfigurationException;
 import com.google.inject.Injector;
 import com.google.inject.Key;
 import com.google.inject.Provider;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import org.spongepowered.configurate.objectmapping.FieldDiscoverer;
 import org.spongepowered.configurate.objectmapping.ObjectMapper;
 import org.spongepowered.configurate.serialize.SerializationException;
-
-import javax.inject.Inject;
-import javax.inject.Singleton;
 
 /**
  * A factory for {@link ObjectMapper}s that will inherit the injector from

@@ -5,10 +5,10 @@ Subject: [PATCH] Fix tests for Gradle build
 
 
 diff --git a/config/src/test/scala/com/typesafe/config/impl/ConfigTest.scala b/config/src/test/scala/com/typesafe/config/impl/ConfigTest.scala
-index 350af6f9e9256a34dcac7f22d651299a570bfaba..6e51d2c72effff2d3294077224153e3fc1b7bca0 100644
+index 169f9f8eae057feae1a4096f1fa31fdb5f4cef75..5ebe361bdd6430187f5c5ad586ca3ec26232f555 100644
 --- a/config/src/test/scala/com/typesafe/config/impl/ConfigTest.scala
 +++ b/config/src/test/scala/com/typesafe/config/impl/ConfigTest.scala
-@@ -881,25 +881,25 @@ class ConfigTest extends TestUtils {
+@@ -890,25 +890,25 @@ class ConfigTest extends TestUtils {
          val o1 = conf.getValue("ints.fortyTwo").origin()
          // the checkout directory would be in between this startsWith and endsWith
          assertTrue("description starts with resource '" + o1.description + "'", o1.description.startsWith("test01.conf @"))
@@ -41,10 +41,10 @@ index 350af6f9e9256a34dcac7f22d651299a570bfaba..6e51d2c72effff2d3294077224153e3f
          assertEquals(-1, o3.lineNumber)
      }
 diff --git a/config/src/test/scala/com/typesafe/config/impl/TestUtils.scala b/config/src/test/scala/com/typesafe/config/impl/TestUtils.scala
-index d33e215fe2c325343713604c7584d723538e21fe..353f17b67d969addc607af958e4a53978aedaa81 100644
+index bc29d58f896963b79391d9ce674185ef2b9a3559..e50468113b2461980465348ff8e4f1ad1e76f765 100644
 --- a/config/src/test/scala/com/typesafe/config/impl/TestUtils.scala
 +++ b/config/src/test/scala/com/typesafe/config/impl/TestUtils.scala
-@@ -873,7 +873,7 @@ abstract trait TestUtils {
+@@ -874,7 +874,7 @@ abstract trait TestUtils {
      }
  
      protected def withScratchDirectory[T](testcase: String)(body: File => T): Unit = {

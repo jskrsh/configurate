@@ -145,6 +145,14 @@ public final class HoconConfigurationLoader extends AbstractConfigurationLoader<
          */
         public static final Option<Boolean> JSON_COMPATIBLE = UNSAFE_SCHEMA.booleanOption("hocon:json-compatible", DEFAULT_RENDER_OPTIONS.getJson());
 
+        /**
+         * Create a new builder.
+         *
+         * @since 4.0.0
+         */
+        public Builder() {
+        }
+
         @Override
         protected OptionSchema optionSchema() {
             return SCHEMA;

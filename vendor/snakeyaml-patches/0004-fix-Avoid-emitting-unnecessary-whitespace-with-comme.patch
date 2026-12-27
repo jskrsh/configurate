@@ -5,10 +5,10 @@ Subject: [PATCH] fix: Avoid emitting unnecessary whitespace with comments
 
 
 diff --git a/src/main/java/org/yaml/snakeyaml/emitter/Emitter.java b/src/main/java/org/yaml/snakeyaml/emitter/Emitter.java
-index cbb80699d5bfb18a14ded385d9c81228d21a3f2b..5baf93ae969c0158f5b302ec2f3337f4555107d2 100644
+index 7a04deb79198e2e90360b0304eafd62435ed39e7..8477de74f1e8af4afce87a8be9df494e52f42165 100644
 --- a/src/main/java/org/yaml/snakeyaml/emitter/Emitter.java
 +++ b/src/main/java/org/yaml/snakeyaml/emitter/Emitter.java
-@@ -1345,6 +1345,10 @@ public final class Emitter implements Emitable {
+@@ -1351,6 +1351,10 @@ public final class Emitter implements Emitable {
    }
  
    void writeIndent() throws IOException {
@@ -19,7 +19,7 @@ index cbb80699d5bfb18a14ded385d9c81228d21a3f2b..5baf93ae969c0158f5b302ec2f3337f4
      int indent;
      if (this.indent != null) {
        indent = this.indent;
-@@ -1356,7 +1360,8 @@ public final class Emitter implements Emitable {
+@@ -1362,7 +1366,8 @@ public final class Emitter implements Emitable {
        writeLineBreak(null);
      }
  
@@ -29,7 +29,7 @@ index cbb80699d5bfb18a14ded385d9c81228d21a3f2b..5baf93ae969c0158f5b302ec2f3337f4
    }
  
    private void writeWhitespace(int length) throws IOException {
-@@ -1550,7 +1555,8 @@ public final class Emitter implements Emitable {
+@@ -1556,7 +1561,8 @@ public final class Emitter implements Emitable {
      writeIndicator("\"", false, false, false);
    }
  
@@ -39,7 +39,7 @@ index cbb80699d5bfb18a14ded385d9c81228d21a3f2b..5baf93ae969c0158f5b302ec2f3337f4
      boolean wroteComment = false;
      if (emitComments) {
        int indentColumns = 0;
-@@ -1559,6 +1565,8 @@ public final class Emitter implements Emitable {
+@@ -1565,6 +1571,8 @@ public final class Emitter implements Emitable {
          if (commentLine.getCommentType() != CommentType.BLANK_LINE) {
            if (firstComment) {
              firstComment = false;
@@ -48,7 +48,7 @@ index cbb80699d5bfb18a14ded385d9c81228d21a3f2b..5baf93ae969c0158f5b302ec2f3337f4
              writeIndicator("#", commentLine.getCommentType() == CommentType.IN_LINE, false, false);
              indentColumns = this.column > 0 ? this.column - 1 : 0;
            } else {
-@@ -1569,7 +1577,7 @@ public final class Emitter implements Emitable {
+@@ -1575,7 +1583,7 @@ public final class Emitter implements Emitable {
            writeLineBreak(null);
          } else {
            writeLineBreak(null);
@@ -57,7 +57,7 @@ index cbb80699d5bfb18a14ded385d9c81228d21a3f2b..5baf93ae969c0158f5b302ec2f3337f4
          }
          wroteComment = true;
        }
-@@ -1579,8 +1587,8 @@ public final class Emitter implements Emitable {
+@@ -1585,8 +1593,8 @@ public final class Emitter implements Emitable {
  
    private void writeBlockComment() throws IOException {
      if (!blockCommentsCollector.isEmpty()) {
@@ -68,7 +68,7 @@ index cbb80699d5bfb18a14ded385d9c81228d21a3f2b..5baf93ae969c0158f5b302ec2f3337f4
        if (!prettyFlow && flowLevel > 0) {
          prettyFlow = true;
          requiredPrettyFlowLevel++;
-@@ -1589,7 +1597,7 @@ public final class Emitter implements Emitable {
+@@ -1595,7 +1603,7 @@ public final class Emitter implements Emitable {
    }
  
    private boolean writeInlineComments() throws IOException {

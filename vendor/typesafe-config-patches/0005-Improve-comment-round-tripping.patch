@@ -35,10 +35,10 @@ index 152e6058a25dcf914ab9498726158a424d48b009..2af54d30353821ee2efdc048378b0b0e
      /**
       * Returns a {@code ConfigOrigin} based on this one, but with the given
 diff --git a/config/src/main/java/com/typesafe/config/impl/ConfigDelayedMerge.java b/config/src/main/java/com/typesafe/config/impl/ConfigDelayedMerge.java
-index e7a6dc99c57341e3f5be1c90b36825261d52ae63..2adfe7c294532c3aa6f8e42494a71fbbbe5f9fc0 100644
+index 68fd39974c18cfff10e75d7e114d9aeb9627ab01..a8e23d295395596c1c71910bac2949563e55ab3f 100644
 --- a/config/src/main/java/com/typesafe/config/impl/ConfigDelayedMerge.java
 +++ b/config/src/main/java/com/typesafe/config/impl/ConfigDelayedMerge.java
-@@ -307,10 +307,9 @@ final class ConfigDelayedMerge extends AbstractConfigValue implements Unmergeabl
+@@ -351,10 +351,9 @@ final class ConfigDelayedMerge extends AbstractConfigValue implements Unmergeabl
                  sb.append(v.origin().description());
                  sb.append("\n");
  
@@ -84,11 +84,11 @@ index b8371907a74e4409726ea992047cade6b2c14bca..9ede0dee45d2a8cad5253085fc609528
 +    }
  }
 diff --git a/config/src/main/java/com/typesafe/config/impl/ConfigNodeField.java b/config/src/main/java/com/typesafe/config/impl/ConfigNodeField.java
-index 10ba3742911d23746dbf4b17329f3b64934dd1ce..b1f403b90819f7aac00a21938f91ffd173e0ee66 100644
+index db9db8b830584846a72ff311fe25ae67abaf7769..bf9101cc689d7aaf441c18e7e7560a7835b60b4b 100644
 --- a/config/src/main/java/com/typesafe/config/impl/ConfigNodeField.java
 +++ b/config/src/main/java/com/typesafe/config/impl/ConfigNodeField.java
-@@ -66,11 +66,11 @@ final class ConfigNodeField extends AbstractConfigNode {
-         return null;
+@@ -80,11 +80,11 @@ final class ConfigNodeField extends AbstractConfigNode {
+         return newlineCount;
      }
  
 -    protected List<String> comments() {
@@ -103,10 +103,10 @@ index 10ba3742911d23746dbf4b17329f3b64934dd1ce..b1f403b90819f7aac00a21938f91ffd1
          }
          return comments;
 diff --git a/config/src/main/java/com/typesafe/config/impl/ConfigParser.java b/config/src/main/java/com/typesafe/config/impl/ConfigParser.java
-index 519ddafe9408845fec9ebb81d5f03e3efac8ff05..2f68b56bc7e5f46f352606e7576c2f63e23043af 100644
+index 7b74d49bc9ae5e6434927fd57d05c13ee6b75e79..aa789748d31341bedb5bcc0128fa6aed120f587f 100644
 --- a/config/src/main/java/com/typesafe/config/impl/ConfigParser.java
 +++ b/config/src/main/java/com/typesafe/config/impl/ConfigParser.java
-@@ -92,7 +92,7 @@ final class ConfigParser {
+@@ -103,7 +103,7 @@ final class ConfigParser {
                  return new Path(pathStack.descendingIterator());
          }
  
@@ -115,7 +115,7 @@ index 519ddafe9408845fec9ebb81d5f03e3efac8ff05..2f68b56bc7e5f46f352606e7576c2f63
              AbstractConfigValue v;
  
              int startingArrayCount = arrayCount;
-@@ -110,7 +110,7 @@ final class ConfigParser {
+@@ -121,7 +121,7 @@ final class ConfigParser {
              }
  
              if (comments != null && !comments.isEmpty()) {
@@ -124,7 +124,7 @@ index 519ddafe9408845fec9ebb81d5f03e3efac8ff05..2f68b56bc7e5f46f352606e7576c2f63
                  comments.clear();
              }
  
-@@ -220,12 +220,12 @@ final class ConfigParser {
+@@ -235,12 +235,12 @@ final class ConfigParser {
              boolean lastWasNewline = false;
  
              ArrayList<AbstractConfigNode> nodes = new ArrayList<AbstractConfigNode>(n.children());
@@ -139,7 +139,7 @@ index 519ddafe9408845fec9ebb81d5f03e3efac8ff05..2f68b56bc7e5f46f352606e7576c2f63
                  } else if (node instanceof ConfigNodeSingleToken && Tokens.isNewline(((ConfigNodeSingleToken) node).token())) {
                      lineNumber++;
                      if (lastWasNewline) {
-@@ -287,7 +287,7 @@ final class ConfigParser {
+@@ -306,7 +306,7 @@ final class ConfigParser {
                              if (nodes.get(i) instanceof ConfigNodeComment) {
                                  ConfigNodeComment comment = (ConfigNodeComment) nodes.get(i);
                                  newValue = newValue.withOrigin(newValue.origin().appendComments(
@@ -148,7 +148,7 @@ index 519ddafe9408845fec9ebb81d5f03e3efac8ff05..2f68b56bc7e5f46f352606e7576c2f63
                                  break;
                              } else if (nodes.get(i) instanceof ConfigNodeSingleToken) {
                                  ConfigNodeSingleToken curr = (ConfigNodeSingleToken) nodes.get(i);
-@@ -355,20 +355,20 @@ final class ConfigParser {
+@@ -374,20 +374,20 @@ final class ConfigParser {
              List<AbstractConfigValue> values = new ArrayList<AbstractConfigValue>();
  
              boolean lastWasNewLine = false;
@@ -172,7 +172,7 @@ index 519ddafe9408845fec9ebb81d5f03e3efac8ff05..2f68b56bc7e5f46f352606e7576c2f63
                          comments.clear();
                          v = null;
                      }
-@@ -376,7 +376,7 @@ final class ConfigParser {
+@@ -395,7 +395,7 @@ final class ConfigParser {
                  } else if (node instanceof AbstractConfigNodeValue) {
                      lastWasNewLine = false;
                      if (v != null) {
@@ -181,7 +181,7 @@ index 519ddafe9408845fec9ebb81d5f03e3efac8ff05..2f68b56bc7e5f46f352606e7576c2f63
                          comments.clear();
                      }
                      v = parseValue((AbstractConfigNodeValue)node, comments);
-@@ -384,7 +384,7 @@ final class ConfigParser {
+@@ -403,7 +403,7 @@ final class ConfigParser {
              }
              // There shouldn't be any comments at this point, but add them just in case
              if (v != null) {
@@ -190,7 +190,7 @@ index 519ddafe9408845fec9ebb81d5f03e3efac8ff05..2f68b56bc7e5f46f352606e7576c2f63
              }
              arrayCount -= 1;
              return new SimpleConfigList(arrayOrigin, values);
-@@ -392,11 +392,11 @@ final class ConfigParser {
+@@ -411,11 +411,11 @@ final class ConfigParser {
  
          AbstractConfigValue parse() {
              AbstractConfigValue result = null;
@@ -204,7 +204,7 @@ index 519ddafe9408845fec9ebb81d5f03e3efac8ff05..2f68b56bc7e5f46f352606e7576c2f63
                      lastWasNewLine = false;
                  } else if (node instanceof ConfigNodeSingleToken) {
                      Token t = ((ConfigNodeSingleToken) node).token();
-@@ -405,7 +405,7 @@ final class ConfigParser {
+@@ -424,7 +424,7 @@ final class ConfigParser {
                          if (lastWasNewLine && result == null) {
                              comments.clear();
                          } else if (result != null) {
@@ -246,27 +246,29 @@ index b68ef502d7f89211835ac595c03ea4cbbb0a7fd8..6fd47642333edfa91752f76270181ae6
                  v = list;
                  break;
 diff --git a/config/src/main/java/com/typesafe/config/impl/SimpleConfigList.java b/config/src/main/java/com/typesafe/config/impl/SimpleConfigList.java
-index a8d8e366c70d28efd7b6db1d50cf7ed6c39160f6..c1e1b92f2716e34baeebbe7d7a40bb6f3cb22b9d 100644
+index 6d84717ce5e66786e3d920905f7b9c50cffad59a..64f07a1e305149bd5d608c74d6f1ef90c7cb2fc8 100644
 --- a/config/src/main/java/com/typesafe/config/impl/SimpleConfigList.java
 +++ b/config/src/main/java/com/typesafe/config/impl/SimpleConfigList.java
-@@ -222,10 +222,9 @@ final class SimpleConfigList extends AbstractConfigValue implements ConfigList,
+@@ -222,12 +222,9 @@ final class SimpleConfigList extends AbstractConfigValue implements ConfigList,
                      }
                  }
                  if (options.getComments()) {
 -                    for (String comment : v.origin().comments()) {
 +                    for (ConfigNodeComment comment : v.origin().comments()) {
                          indent(sb, indent + 1, options);
--                        sb.append("# ");
+-                        sb.append('#');
+-                        if (!comment.startsWith(" "))
+-                            sb.append(' ');
 -                        sb.append(comment);
 +                        sb.append(comment.render());
                          sb.append("\n");
                      }
                  }
 diff --git a/config/src/main/java/com/typesafe/config/impl/SimpleConfigObject.java b/config/src/main/java/com/typesafe/config/impl/SimpleConfigObject.java
-index 7dfc361bf126c4583782d8ab1e14bd29c27a39c1..fff76d232cf2e9ac842d573251f8215e5d04b051 100644
+index 490155ef5dce3da43a7caf4272f300be6a4bea8f..9c56d1097de00fcd7498f34236414dfd17c6e022 100644
 --- a/config/src/main/java/com/typesafe/config/impl/SimpleConfigObject.java
 +++ b/config/src/main/java/com/typesafe/config/impl/SimpleConfigObject.java
-@@ -496,12 +496,9 @@ final class SimpleConfigObject extends AbstractConfigObject implements Serializa
+@@ -586,12 +586,9 @@ final class SimpleConfigObject extends AbstractConfigObject implements Serializa
                      }
                  }
                  if (options.getComments()) {
@@ -375,7 +377,7 @@ index 37dc4c531c4bcbd78ae9153e769798063b9a7f35..273fd004c5716ec6e3f4b73f82db8831
          // the description.
          if (originType == OriginType.RESOURCE && resourceOrNull == null) {
 diff --git a/config/src/main/java/com/typesafe/config/impl/Tokens.java b/config/src/main/java/com/typesafe/config/impl/Tokens.java
-index ef2061c6914c00715135df94acdad7f67fb0aa0f..17fc9466dd3cc40637a15512f5528a19e7352390 100644
+index cb589b800cf556ae5c367e5147250be1cb98e400..2d30190b2994db75657199c399c03a2405baf3c5 100644
 --- a/config/src/main/java/com/typesafe/config/impl/Tokens.java
 +++ b/config/src/main/java/com/typesafe/config/impl/Tokens.java
 @@ -224,7 +224,7 @@ final class Tokens {
@@ -388,7 +390,7 @@ index ef2061c6914c00715135df94acdad7f67fb0aa0f..17fc9466dd3cc40637a15512f5528a19
  
          Comment(ConfigOrigin origin, String text) {
 diff --git a/config/src/test/scala/com/typesafe/config/impl/ConfParserTest.scala b/config/src/test/scala/com/typesafe/config/impl/ConfParserTest.scala
-index 648e0c4eeca15bb9bdc237aad9da9f003b0281e0..a6f2e44183c156740b61bcd8c4ca47507bee4483 100644
+index c54ece2daa4e6ae60454f505543799f084181fa3..ead6cf9333fdb65a6209f04c93fe8aef26a4a819 100644
 --- a/config/src/test/scala/com/typesafe/config/impl/ConfParserTest.scala
 +++ b/config/src/test/scala/com/typesafe/config/impl/ConfParserTest.scala
 @@ -362,16 +362,16 @@ class ConfParserTest extends TestUtils {
@@ -410,12 +412,48 @@ index 648e0c4eeca15bb9bdc237aad9da9f003b0281e0..a6f2e44183c156740b61bcd8c4ca4750
 +        assertEquals(comments, v.origin().comments().asScala.map(n => n.commentText()).toSeq)
      }
  
-     @Test
+     @Test def fieldCommentOnAppendSurvivesResolve(): Unit = {
+@@ -397,13 +397,13 @@ class ConfParserTest extends TestUtils {
+         val resolved = ConfigFactory.parseString("# two\na += {\n # child\n x=1\n}").resolve()
+         val element = resolved.getObjectList("a").get(0)
+         assertComments(Seq(), resolved, "a", 0)
+-        assertEquals(Seq(" child"), element.get("x").origin().comments().asScala.toSeq)
++        assertEquals(Seq(" child"), element.get("x").origin().comments().asScala.map(_.commentText()).toSeq)
+         assertComments(Seq(" two"), resolved, "a")
+     }
+ 
+     @Test def trailingAppendCommentStaysOnField(): Unit = {
+         val parsed = ConfigFactory.parseString("a += 2 # c")
+-        assertEquals(Seq(" c"), parsed.root().get("a").origin().comments().asScala.toSeq)
++        assertEquals(Seq(" c"), parsed.root().get("a").origin().comments().asScala.map(_.commentText()).toSeq)
+         val resolved = parsed.resolve()
+         assertComments(Seq(), resolved, "a", 0)
+         assertEquals(Seq(2), resolved.getIntList("a").asScala.toSeq)
+diff --git a/config/src/test/scala/com/typesafe/config/impl/ConfigTest.scala b/config/src/test/scala/com/typesafe/config/impl/ConfigTest.scala
+index c1c32d511cb51d90062c1dfc1616c2413b46f946..687c7629cfe9db14a9f178140cc74bb49be4385b 100644
+--- a/config/src/test/scala/com/typesafe/config/impl/ConfigTest.scala
++++ b/config/src/test/scala/com/typesafe/config/impl/ConfigTest.scala
+@@ -1160,12 +1160,12 @@ class ConfigTest extends TestUtils {
+         val options = ConfigRenderOptions.defaults().setJson(false).setOriginComments(false)
+         // text after '#' in the input -> comment line in the rendered output
+         for ((comment, renderedComment) <- Seq(
+-            ("list comment", "# list comment"),
++            ("list comment", "#list comment"),
+             (" list comment", "# list comment"),
+             ("  list comment", "#  list comment"),
+-            ("", "# "),
++            ("", "#"),
+             (" ", "# "),
+-            ("\tlist comment", "# \tlist comment"))) {
++            ("\tlist comment", "#\tlist comment"))) {
+             val expected = "a=[\n    " + renderedComment + "\n    1,\n    2\n]\n"
+             var config = ConfigFactory.parseString("a = [\n  1, #" + comment + "\n  2\n]")
+             for (cycle <- 1 to 5) {
 diff --git a/config/src/test/scala/com/typesafe/config/impl/ConfigValueTest.scala b/config/src/test/scala/com/typesafe/config/impl/ConfigValueTest.scala
-index 66ef10ed87b9a64ccc3fd684169ad4d21e6622b9..80040e2bbe1544795cb13a6f31d3400c3d3dc2db 100644
+index f0b953ca0436bb674f4eb1fed2d4c10b23a05d8d..65be5efb1f28f60aa82f0b27d029921009914bf7 100644
 --- a/config/src/test/scala/com/typesafe/config/impl/ConfigValueTest.scala
 +++ b/config/src/test/scala/com/typesafe/config/impl/ConfigValueTest.scala
-@@ -920,7 +920,7 @@ class ConfigValueTest extends TestUtils {
+@@ -957,7 +957,7 @@ class ConfigValueTest extends TestUtils {
          val combos = bases.flatMap({
              base =>
                  Seq(
@@ -425,7 +463,7 @@ index 66ef10ed87b9a64ccc3fd684169ad4d21e6622b9..80040e2bbe1544795cb13a6f31d3400c
                      (base, base.withLineNumber(41)),
                      (base, SimpleConfigOrigin.mergeOrigins(base.withLineNumber(10), base.withLineNumber(20))))
 diff --git a/config/src/test/scala/com/typesafe/config/impl/PublicApiTest.scala b/config/src/test/scala/com/typesafe/config/impl/PublicApiTest.scala
-index 1643a4a3137b2ebc696c1c8b59166fa51158c4cd..af4a7539b13fabe02c15afd0fcb4a81470a6437e 100644
+index 6e8ee7f7d578615f3d83789488c7f066a01b6783..0b6f9e5b8afad77d19ac1203a40b93e3fa11c51c 100644
 --- a/config/src/test/scala/com/typesafe/config/impl/PublicApiTest.scala
 +++ b/config/src/test/scala/com/typesafe/config/impl/PublicApiTest.scala
 @@ -8,6 +8,7 @@ import org.junit._

@@ -5,10 +5,10 @@ Subject: [PATCH] Convert windows line endings in triple quoted strings
 
 
 diff --git a/config/src/main/java/com/typesafe/config/impl/Tokenizer.java b/config/src/main/java/com/typesafe/config/impl/Tokenizer.java
-index 0295ea5828b8a30fa261e90fcc5b907a5b499a9c..28585258893a5105cb2c8d482b9b16d1cb3e14e5 100644
+index 15d1ed34ad0bb79cea0dda869d363d24cc51d4f2..34f1034b301c27e5113322af9ec488fa1df8f091 100644
 --- a/config/src/main/java/com/typesafe/config/impl/Tokenizer.java
 +++ b/config/src/main/java/com/typesafe/config/impl/Tokenizer.java
-@@ -452,6 +452,7 @@ final class Tokenizer {
+@@ -456,6 +456,7 @@ final class Tokenizer {
              int consecutiveQuotes = 0;
              for (;;) {
                  int c = nextCharRaw();
@@ -16,7 +16,7 @@ index 0295ea5828b8a30fa261e90fcc5b907a5b499a9c..28585258893a5105cb2c8d482b9b16d1
  
                  if (c == '"') {
                      consecutiveQuotes += 1;
-@@ -477,6 +478,18 @@ final class Tokenizer {
+@@ -481,6 +482,18 @@ final class Tokenizer {
              }
          }
  

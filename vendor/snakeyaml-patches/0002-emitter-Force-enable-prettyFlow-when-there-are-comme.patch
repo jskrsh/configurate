@@ -8,10 +8,10 @@ sequences. It might be nice to capture the prettiness status of input
 data, but that seems extremely error-prone and probably not worth doing.
 
 diff --git a/src/main/java/org/yaml/snakeyaml/emitter/Emitter.java b/src/main/java/org/yaml/snakeyaml/emitter/Emitter.java
-index 09db74988192742d6fd4693bbe0e1dafcb4a408e..6842ba3dc1e29603dceebc2deced5fde61e94684 100644
+index 40d00fbbcdeb7e885cf60572e337f5c47222d70e..4fcfdb9973a3f1cf2ad77a56c573f0d54c502095 100644
 --- a/src/main/java/org/yaml/snakeyaml/emitter/Emitter.java
 +++ b/src/main/java/org/yaml/snakeyaml/emitter/Emitter.java
-@@ -161,7 +161,14 @@ public final class Emitter implements Emitable {
+@@ -162,7 +162,14 @@ public final class Emitter implements Emitable {
    // Formatting details.
    private final Boolean canonical;
    // pretty print flow by adding extra line breaks
@@ -27,7 +27,7 @@ index 09db74988192742d6fd4693bbe0e1dafcb4a408e..6842ba3dc1e29603dceebc2deced5fde
  
    private final boolean allowUnicode;
    private int bestIndent;
-@@ -234,7 +241,7 @@ public final class Emitter implements Emitable {
+@@ -235,7 +242,7 @@ public final class Emitter implements Emitable {
  
      // Formatting details.
      this.canonical = opts.isCanonical();
@@ -36,7 +36,7 @@ index 09db74988192742d6fd4693bbe0e1dafcb4a408e..6842ba3dc1e29603dceebc2deced5fde
      this.allowUnicode = opts.isAllowUnicode();
      this.bestIndent = 2;
      if ((opts.getIndent() > MIN_INDENT) && (opts.getIndent() < MAX_INDENT)) {
-@@ -518,6 +525,9 @@ public final class Emitter implements Emitable {
+@@ -519,6 +526,9 @@ public final class Emitter implements Emitable {
    private void expectFlowSequence() throws IOException {
      writeIndicator("[", true, true, false);
      flowLevel++;
@@ -46,7 +46,7 @@ index 09db74988192742d6fd4693bbe0e1dafcb4a408e..6842ba3dc1e29603dceebc2deced5fde
      increaseIndent(true, false);
      if (prettyFlow) {
        writeIndent();
-@@ -532,6 +542,11 @@ public final class Emitter implements Emitable {
+@@ -533,6 +543,11 @@ public final class Emitter implements Emitable {
          indent = indents.pop();
          flowLevel--;
          writeIndicator("]", false, false, false);
@@ -58,7 +58,7 @@ index 09db74988192742d6fd4693bbe0e1dafcb4a408e..6842ba3dc1e29603dceebc2deced5fde
          inlineCommentsCollector.collectEvents();
          writeInlineComments();
          state = states.pop();
-@@ -563,6 +578,11 @@ public final class Emitter implements Emitable {
+@@ -564,6 +579,11 @@ public final class Emitter implements Emitable {
            writeIndent();
          }
          writeIndicator("]", false, false, false);
@@ -70,7 +70,7 @@ index 09db74988192742d6fd4693bbe0e1dafcb4a408e..6842ba3dc1e29603dceebc2deced5fde
          inlineCommentsCollector.collectEvents();
          writeInlineComments();
          if (prettyFlow) {
-@@ -590,6 +610,9 @@ public final class Emitter implements Emitable {
+@@ -591,6 +611,9 @@ public final class Emitter implements Emitable {
    private void expectFlowMapping() throws IOException {
      writeIndicator("{", true, true, false);
      flowLevel++;
@@ -80,7 +80,7 @@ index 09db74988192742d6fd4693bbe0e1dafcb4a408e..6842ba3dc1e29603dceebc2deced5fde
      increaseIndent(true, false);
      if (prettyFlow) {
        writeIndent();
-@@ -606,6 +629,11 @@ public final class Emitter implements Emitable {
+@@ -607,6 +630,11 @@ public final class Emitter implements Emitable {
          indent = indents.pop();
          flowLevel--;
          writeIndicator("}", false, false, false);
@@ -92,7 +92,7 @@ index 09db74988192742d6fd4693bbe0e1dafcb4a408e..6842ba3dc1e29603dceebc2deced5fde
          inlineCommentsCollector.collectEvents();
          writeInlineComments();
          state = states.pop();
-@@ -639,6 +667,11 @@ public final class Emitter implements Emitable {
+@@ -640,6 +668,11 @@ public final class Emitter implements Emitable {
            writeIndent();
          }
          writeIndicator("}", false, false, false);
@@ -104,7 +104,7 @@ index 09db74988192742d6fd4693bbe0e1dafcb4a408e..6842ba3dc1e29603dceebc2deced5fde
          inlineCommentsCollector.collectEvents();
          writeInlineComments();
          state = states.pop();
-@@ -1556,6 +1589,10 @@ public final class Emitter implements Emitable {
+@@ -1569,6 +1602,10 @@ public final class Emitter implements Emitable {
      if (!blockCommentsCollector.isEmpty()) {
        writeIndent();
        writeCommentLines(blockCommentsCollector.consume());

@@ -16,11 +16,12 @@
  */
 package org.spongepowered.configurate.tool
 
-import com.github.ajalt.clikt.core.CliktCommand
 import com.github.ajalt.clikt.core.CliktError
+import com.github.ajalt.clikt.core.Context
+import com.github.ajalt.clikt.core.CoreCliktCommand
 import com.github.ajalt.clikt.core.context
+import com.github.ajalt.clikt.core.main
 import com.github.ajalt.clikt.core.subcommands
-import com.github.ajalt.clikt.output.CliktConsole
 import com.github.ajalt.clikt.parameters.arguments.argument
 import com.github.ajalt.clikt.parameters.options.default
 import com.github.ajalt.clikt.parameters.options.flag
@@ -29,7 +30,6 @@ import com.github.ajalt.clikt.parameters.options.versionOption
 import com.github.ajalt.clikt.parameters.types.enum
 import com.github.ajalt.clikt.parameters.types.int
 import com.github.ajalt.clikt.parameters.types.path
-import java.io.Console
 import java.nio.charset.Charset
 import java.nio.charset.StandardCharsets
 import java.nio.file.FileSystems
@@ -63,60 +63,36 @@ val SPLIT = "@|cyan ${if (HAS_UTF8) "╺" else "-"}|@"
 
 fun heading(text: String) = "@|bold,blue $text|@"
 
-class JAnsiConsole(val console: Console? = System.console()) : CliktConsole {
-    override val lineSeparator: String
-        get() = System.lineSeparator()
-
-    override fun print(text: String, error: Boolean) {
-        AnsiRenderer.render(
-            text,
-            if (error) {
-                System.err
-            } else {
-                System.out
-            },
-        )
-    }
-
-    override fun promptForLine(prompt: String, hideInput: Boolean): String? {
-        print(prompt, false)
-        return if (console != null) {
-            return if (hideInput) {
-                console.readPassword()?.contentToString()
-            } else {
-                console.readLine()
-            }
-        } else {
-            readlnOrNull()
-        }
-    }
-}
-
-class Tool :
-    CliktCommand(
-        help =
-            """
-            This tool displays the Configurate data structures read from a config file
-
-            This helps to understand the internal structure of Configurate's nodes
-            """
-                .trimIndent()
-    ) {
+class Tool : CoreCliktCommand() {
     init {
         AnsiConsole.systemInstall()
-        versionOption(this::class.java.`package`.implementationVersion)
+        versionOption(this::class.java.`package`.implementationVersion ?: "development")
         context {
             autoEnvvarPrefix = "CONFIGURATE"
-            console = JAnsiConsole()
+            echoMessage = { _, message, trailingNewline, err ->
+                val output = if (err) System.err else System.out
+                output.print(AnsiRenderer.render(message.toString()))
+                if (trailingNewline) {
+                    output.println()
+                }
+            }
         }
         subcommands(Xml(), Yaml(), Json(), Hocon(), Toml())
     }
 
+    override fun help(context: Context): String =
+        """
+        This tool displays the Configurate data structures read from a config file
+
+        This helps to understand the internal structure of Configurate's nodes
+        """
+            .trimIndent()
+
     override fun run() = Unit
 }
 
-sealed class FormatSubcommand<N : ScopedConfigurationNode<N>>(formatName: String) :
-    CliktCommand(help = "Display files that are in $formatName format") {
+sealed class FormatSubcommand<N : ScopedConfigurationNode<N>>(private val formatName: String) :
+    CoreCliktCommand() {
     val path by
         argument(help = "Location of the file to read").path(mustExist = true, canBeDir = false)
     val header by
@@ -126,6 +102,8 @@ sealed class FormatSubcommand<N : ScopedConfigurationNode<N>>(formatName: String
 
     /** Create a new loader instance based on provided arguments */
     abstract fun createLoader(): ConfigurationLoader<N>
+
+    override fun help(context: Context): String = "Display files that are in $formatName format"
 
     override fun run() {
         echo("Current dir: ${FileSystems.getDefault().getPath(".").toAbsolutePath()}")

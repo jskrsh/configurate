@@ -9,19 +9,28 @@ obviously fail. (Scala passes through the line endings for triple
 quotes)
 
 diff --git a/config/src/test/scala/com/typesafe/config/impl/ConfigTest.scala b/config/src/test/scala/com/typesafe/config/impl/ConfigTest.scala
-index 63098872a57b0eccccf5e023498df7d8e7f5a7f1..246ba622ca38e0e9ca2b8a5e4f1243124d8e96bc 100644
+index 687c7629cfe9db14a9f178140cc74bb49be4385b..0f5f69cbece6f5a4980d26edf5db27cfb0e697d4 100644
 --- a/config/src/test/scala/com/typesafe/config/impl/ConfigTest.scala
 +++ b/config/src/test/scala/com/typesafe/config/impl/ConfigTest.scala
-@@ -1222,7 +1222,7 @@ class ConfigTest extends TestUtils {
+@@ -1272,7 +1272,7 @@ class ConfigTest extends TestUtils {
                 |        "<env variable>",
                 |        # env variables
                 |        "<env variable>"
 -               |    ]""".stripMargin))
 +               |    ]""".stripMargin.replace("\r\n", "\n")))
+       assertTrue(rendered1.contains(
+         """|    "myList" : [
+            |        # env variables
+@@ -1281,7 +1281,7 @@ class ConfigTest extends TestUtils {
+            |        "<env variable>",
+            |        # env variables
+            |        "<env variable>"
+-           |    ]""".stripMargin
++           |    ]""".stripMargin.replace("\r\n", "\n")
+       ))
  
          val showRenderOpt = ConfigRenderOptions.defaults()
-         val rendered2 = config.root().render(showRenderOpt)
-@@ -1233,7 +1233,7 @@ class ConfigTest extends TestUtils {
+@@ -1293,7 +1293,7 @@ class ConfigTest extends TestUtils {
                 |        "B",
                 |        # env variables
                 |        "C"

@@ -8,12 +8,12 @@ first element of the sequence. I don't think there's anything we can
 do about that though.... needs more thought i suppose
 
 diff --git a/src/main/java/org/yaml/snakeyaml/emitter/Emitter.java b/src/main/java/org/yaml/snakeyaml/emitter/Emitter.java
-index 6842ba3dc1e29603dceebc2deced5fde61e94684..cbb80699d5bfb18a14ded385d9c81228d21a3f2b 100644
+index 4fcfdb9973a3f1cf2ad77a56c573f0d54c502095..7a04deb79198e2e90360b0304eafd62435ed39e7 100644
 --- a/src/main/java/org/yaml/snakeyaml/emitter/Emitter.java
 +++ b/src/main/java/org/yaml/snakeyaml/emitter/Emitter.java
-@@ -753,6 +753,9 @@ public final class Emitter implements Emitable {
-       } else if (event instanceof CommentEvent) {
-         blockCommentsCollector.collectEvents(event);
+@@ -759,6 +759,9 @@ public final class Emitter implements Emitable {
+           writeBlockComment();
+         }
        } else {
 +        if (!blockCommentsCollector.isEmpty()) {
 +          writeBlockComment();
@@ -21,7 +21,7 @@ index 6842ba3dc1e29603dceebc2deced5fde61e94684..cbb80699d5bfb18a14ded385d9c81228
          writeIndent();
          if (!indentWithIndicator || this.first) {
            writeWhitespace(indicatorIndent);
-@@ -761,17 +764,6 @@ public final class Emitter implements Emitable {
+@@ -767,24 +770,6 @@ public final class Emitter implements Emitable {
          if (indentWithIndicator && this.first) {
            indent += indicatorIndent;
          }
@@ -29,8 +29,15 @@ index 6842ba3dc1e29603dceebc2deced5fde61e94684..cbb80699d5bfb18a14ded385d9c81228
 -          increaseIndent(false, false);
 -          writeBlockComment();
 -          if (event instanceof ScalarEvent) {
--            analysis = analyzeScalar(((ScalarEvent) event).getValue());
--            if (!analysis.isEmpty()) {
+-            ScalarEvent scalarEvent = (ScalarEvent) event;
+-            if (analysis == null) {
+-              analysis = analyzeScalar(scalarEvent.getValue());
+-            }
+-            if (style == null) {
+-              style = chooseScalarStyle();
+-            }
+-            if (!analysis.isEmpty() || style == ScalarStyle.SINGLE_QUOTED
+-                || style == ScalarStyle.DOUBLE_QUOTED) {
 -              writeIndent();
 -            }
 -          }
@@ -40,7 +47,7 @@ index 6842ba3dc1e29603dceebc2deced5fde61e94684..cbb80699d5bfb18a14ded385d9c81228
          expectNode(false, false, false);
          inlineCommentsCollector.collectEvents();
 diff --git a/src/test/java/org/yaml/snakeyaml/comment/EmitterWithCommentEnabledTest.java b/src/test/java/org/yaml/snakeyaml/comment/EmitterWithCommentEnabledTest.java
-index 9175f78f379fe36a57db63c5017329496eadcb71..c95528b3800d7730a4d4ec0a714c3827691093c1 100644
+index 644968561ba3099010c3c92c5fe0b86486d6c6c5..b2419adf8595166399a19c77795c25a9b525b44b 100644
 --- a/src/test/java/org/yaml/snakeyaml/comment/EmitterWithCommentEnabledTest.java
 +++ b/src/test/java/org/yaml/snakeyaml/comment/EmitterWithCommentEnabledTest.java
 @@ -160,8 +160,8 @@ public class EmitterWithCommentEnabledTest {
@@ -54,7 +61,7 @@ index 9175f78f379fe36a57db63c5017329496eadcb71..c95528b3800d7730a4d4ec0a714c3827
          "# Comment\n";
  
      String result = runEmitterWithCommentsEnabled(data);
-@@ -181,8 +181,8 @@ public class EmitterWithCommentEnabledTest {
+@@ -199,8 +199,8 @@ public class EmitterWithCommentEnabledTest {
          "# Block Comment4\n" + //
          "list: # InlineComment3a\n" + //
          "      # InlineComment3b\n" + //
@@ -65,7 +72,7 @@ index 9175f78f379fe36a57db63c5017329496eadcb71..c95528b3800d7730a4d4ec0a714c3827
          "  - item2: [value2a, value2b] # InlineComment5\n" + //
          "  - item3: {key3a: [value3a1, value3a2], key3b: value3b} # InlineComment6\n" + //
          "# Block Comment6\n" + //
-@@ -211,12 +211,12 @@ public class EmitterWithCommentEnabledTest {
+@@ -229,12 +229,12 @@ public class EmitterWithCommentEnabledTest {
    @Test
    public void testAllComments2() throws Exception {
      String data = "" + //

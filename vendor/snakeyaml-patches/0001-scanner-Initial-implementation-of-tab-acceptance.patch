@@ -5,7 +5,7 @@ Subject: [PATCH] scanner: Initial implementation of tab acceptance
 
 
 diff --git a/src/main/java/org/yaml/snakeyaml/LoaderOptions.java b/src/main/java/org/yaml/snakeyaml/LoaderOptions.java
-index fda63cf784f5f308f9c2b7b23dd7e6c9b5a4b617..d36f4db48f9de077959c39f0e003bd9b690f970c 100644
+index 5441801bcdf227872b6c570fabd3f7f9152a4626..0764a6577cd50946627b2aae28c87190b86bb2e6 100644
 --- a/src/main/java/org/yaml/snakeyaml/LoaderOptions.java
 +++ b/src/main/java/org/yaml/snakeyaml/LoaderOptions.java
 @@ -34,6 +34,8 @@ public class LoaderOptions {
@@ -17,7 +17,7 @@ index fda63cf784f5f308f9c2b7b23dd7e6c9b5a4b617..d36f4db48f9de077959c39f0e003bd9b
    private boolean enumCaseSensitive = true;
  
    private int nestingDepthLimit = 50;
-@@ -182,6 +184,30 @@ public class LoaderOptions {
+@@ -183,6 +185,30 @@ public class LoaderOptions {
      return this;
    }
  
@@ -49,7 +49,7 @@ index fda63cf784f5f308f9c2b7b23dd7e6c9b5a4b617..d36f4db48f9de077959c39f0e003bd9b
     * getter
     *
 diff --git a/src/main/java/org/yaml/snakeyaml/scanner/ScannerImpl.java b/src/main/java/org/yaml/snakeyaml/scanner/ScannerImpl.java
-index f38b61f97f6e6a2f187b7e15f2ce05839cb36866..85dae0a2a9c0ab7358938a6a8ec6e5e04b99f53a 100644
+index 31184eed2e53c7245b5f5b383d738a6ba85d105f..352061b74c5e1da3d424800118055aa11a414689 100644
 --- a/src/main/java/org/yaml/snakeyaml/scanner/ScannerImpl.java
 +++ b/src/main/java/org/yaml/snakeyaml/scanner/ScannerImpl.java
 @@ -216,11 +216,14 @@ public final class ScannerImpl implements Scanner {
@@ -75,12 +75,12 @@ index f38b61f97f6e6a2f187b7e15f2ce05839cb36866..85dae0a2a9c0ab7358938a6a8ec6e5e0
 +      while (reader.peek(ff) == ' ' || (this.acceptTabs && this.reader.peek(ff) == '\t')) { // Configurate
          ff++;
        }
-       if (ff > 0) {
+       while (reader.peek(ff) == '\t' && this.flowLevel > 0) {
 diff --git a/src/test/java/org/yaml/snakeyaml/scanner/ScannerImplTest.java b/src/test/java/org/yaml/snakeyaml/scanner/ScannerImplTest.java
-index 68b73d5747a4277a988fa0d4421cfcfd897086f8..b1418eff4ea526dbcc4047d87804599e1dc2f0ba 100644
+index 6cd53edb684a0c5cdd5a891e1b1e4d9abe4760ca..f37056db1f5e7e71cae9cad0f09fbf99d2feef66 100644
 --- a/src/test/java/org/yaml/snakeyaml/scanner/ScannerImplTest.java
 +++ b/src/test/java/org/yaml/snakeyaml/scanner/ScannerImplTest.java
-@@ -63,4 +63,17 @@ public class ScannerImplTest extends TestCase {
+@@ -64,4 +64,17 @@ public class ScannerImplTest extends TestCase {
            + " in 'string', line 1, column 1:\n" + "    \t  data: 1\n" + "    ^\n", e.getMessage());
      }
    }

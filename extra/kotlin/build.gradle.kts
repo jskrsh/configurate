@@ -1,5 +1,4 @@
-import io.gitlab.arturbosch.detekt.Detekt
-import io.gitlab.arturbosch.detekt.getSupportedKotlinVersion
+import dev.detekt.gradle.Detekt
 import org.jetbrains.dokka.gradle.tasks.DokkaGeneratePublicationTask
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
@@ -58,14 +57,6 @@ tasks.withType<Detekt>().configureEach {
     jvmTarget = "21"
 }
 
-configurations.named("detekt") {
-    resolutionStrategy.eachDependency {
-        if (requested.group == "org.jetbrains.kotlin") {
-            useVersion(getSupportedKotlinVersion())
-        }
-    }
-}
-
 dependencies {
     api(projects.core)
     implementation(libs.kotlin.reflect)
@@ -74,10 +65,11 @@ dependencies {
 }
 
 val kotlinClasses = sourceSets.main.flatMap { it.kotlin.destinationDirectory }
+val kotlinModule = "$group.extra.kotlin"
 tasks.compileJava {
     options.compilerArgumentProviders.add(
         CommandLineArgumentProvider {
-            listOf("--patch-module", "${project.group}.extra.kotlin=${kotlinClasses.get().asFile}")
+            listOf("--patch-module", "$kotlinModule=${kotlinClasses.get().asFile}")
         }
     )
 }

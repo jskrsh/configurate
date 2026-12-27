@@ -17,6 +17,7 @@
 /**
  * Guice support for the object mapper.
  */
+@SuppressWarnings({"requires-automatic", "requires-transitive-automatic"})
 module com.jskrsh.configurate.extra.guice {
     requires transitive com.jskrsh.configurate;
     requires transitive com.google.guice;

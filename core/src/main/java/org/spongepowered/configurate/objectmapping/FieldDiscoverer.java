@@ -45,12 +45,6 @@ public interface FieldDiscoverer<I> {
      * accessor methods for each record component will be used to read
      * values from the record.</p>
      *
-     * @implNote To avoid requiring preview features to run on Java 14 and 15,
-     *     the record discoverer accesses methods reflectively, and can safely
-     *     be created and applied to object mappers running on any Java version.
-     *     Continued support of preview features once they have been released in
-     *     a stable Java version is not guaranteed.
-     *
      * @return new discoverer
      * @since 4.0.0
      */

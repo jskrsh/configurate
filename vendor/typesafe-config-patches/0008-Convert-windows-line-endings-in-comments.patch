@@ -5,7 +5,7 @@ Subject: [PATCH] Convert windows line endings in comments
 
 
 diff --git a/config/src/main/java/com/typesafe/config/impl/Tokenizer.java b/config/src/main/java/com/typesafe/config/impl/Tokenizer.java
-index 28585258893a5105cb2c8d482b9b16d1cb3e14e5..569ed7241a4248051083fb34cb9875fbadd99b96 100644
+index 34f1034b301c27e5113322af9ec488fa1df8f091..928dfc30ad9139938ddf694140fae129b653459d 100644
 --- a/config/src/main/java/com/typesafe/config/impl/Tokenizer.java
 +++ b/config/src/main/java/com/typesafe/config/impl/Tokenizer.java
 @@ -282,6 +282,7 @@ final class Tokenizer {
@@ -39,10 +39,10 @@ index 9cba2eb0a5a571efed77e2cacfae207a2a7adcd7..aa936f374b44f12be3628fb63c34275f
          // Can correctly parse a JSON string
          val origText =
 diff --git a/config/src/test/scala/com/typesafe/config/impl/TokenizerTest.scala b/config/src/test/scala/com/typesafe/config/impl/TokenizerTest.scala
-index 79750bc83933709de885337f889e291527c8393a..b8abc8753e8d0216195840621f178c6d8e01832a 100644
+index 47582fa54108c431a2534e475b2fba0284df47f3..e9ff338d372d91a87bafeb6856e319c3af2e7fbf 100644
 --- a/config/src/test/scala/com/typesafe/config/impl/TokenizerTest.scala
 +++ b/config/src/test/scala/com/typesafe/config/impl/TokenizerTest.scala
-@@ -285,18 +285,24 @@ class TokenizerTest extends TestUtils {
+@@ -290,18 +290,24 @@ class TokenizerTest extends TestUtils {
              "//comment\n//comment2")
          tokenizerTest(List(tokenCommentHash("comment"), tokenLine(1), tokenCommentHash("comment2")),
              "#comment\n#comment2")

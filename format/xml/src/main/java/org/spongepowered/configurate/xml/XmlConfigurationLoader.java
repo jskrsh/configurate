@@ -174,6 +174,14 @@ public final class XmlConfigurationLoader extends AbstractConfigurationLoader<At
 
         private @Nullable Schema schema;
 
+        /**
+         * Create a new builder.
+         *
+         * @since 4.0.0
+         */
+        public Builder() {
+        }
+
         @Override
         protected OptionSchema optionSchema() {
             return SCHEMA;
