@@ -190,4 +190,24 @@ class TomlConfigurationLoaderTest {
         }
     }
 
+    @Test
+    void testCommentWithControlCharacters() throws ConfigurateException {
+        final CommentedConfigurationNode node = TomlConfigurationLoader.builder().build().createNode();
+        node.node("a").raw(1L).comment("first\r\nsecond\rthird\u0007");
+        final String saved = TomlConfigurationLoader.builder().buildAndSaveString(node);
+        final ConfigurationNode loaded = TomlConfigurationLoader.builder().buildAndLoadString(saved).node("a");
+        assertEquals("first\nsecond\nthird", ((CommentedConfigurationNode) loaded).comment());
+    }
+
+    @Test
+    void testValuesFromOtherFormats() throws ConfigurateException {
+        final BasicConfigurationNode node = BasicConfigurationNode.root();
+        node.node("float").raw(0.1f);
+        node.node("character").raw('c');
+        final ConfigurationNode loaded = TomlConfigurationLoader.builder()
+            .buildAndLoadString(TomlConfigurationLoader.builder().buildAndSaveString(node));
+        assertEquals(0.1, loaded.node("float").raw());
+        assertEquals("c", loaded.node("character").raw());
+    }
+
 }

@@ -60,6 +60,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
@@ -85,6 +86,13 @@ public final class TomlConfigurationLoader extends AbstractConfigurationLoader<C
     private static final ConfigurationOptions DEFAULT_OPTIONS = ConfigurationOptions.defaults()
             .nativeTypes(NATIVE_TYPES)
             .serializers(TOML_SERIALIZERS);
+
+    private static final Pattern LINE_BREAK = Pattern.compile("\\R");
+
+    /**
+     * Matches characters that are not allowed in a comment.
+     */
+    private static final Pattern CONTROL_CHARACTER = Pattern.compile("[\\x00-\\x08\\x0B-\\x1F\\x7F]");
 
     /**
      * Whether a node's comment is placed on the same line as its value, rather
@@ -346,7 +354,17 @@ public final class TomlConfigurationLoader extends AbstractConfigurationLoader<C
         if (value == null) {
             throw new ConfigurateException(node, "TOML does not support null values in arrays");
         }
-        return value;
+        if (NATIVE_TYPES.contains(value.getClass())) {
+            return value;
+        }
+        // nodes from other formats can have types that don't exist in TOML
+        return switch (value) {
+            case Float f -> Double.parseDouble(f.toString());
+            case Short s -> s.longValue();
+            case Byte b -> b.longValue();
+            case Number number -> throw new ConfigurateException(node, "TOML does not support the number " + number);
+            default -> value.toString();
+        };
     }
 
     private void writeComment(final ConfigurationNode node, final MutableTomlEntry entry) {
@@ -354,10 +372,11 @@ public final class TomlConfigurationLoader extends AbstractConfigurationLoader<C
             return;
         }
 
-        final @Nullable String comment = commentedNode.comment();
-        if (comment == null) {
+        final @Nullable String rawComment = commentedNode.comment();
+        if (rawComment == null) {
             return;
         }
+        final String comment = CONTROL_CHARACTER.matcher(LINE_BREAK.matcher(rawComment).replaceAll(CONFIGURATE_LINE_SEPARATOR)).replaceAll("");
 
         if (Boolean.TRUE.equals(node.hint(INLINE_COMMENT))) {
             final int lastLine = comment.lastIndexOf(CONFIGURATE_LINE_SEPARATOR);
