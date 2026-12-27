@@ -373,6 +373,23 @@ public final class ConfigurateOps implements DynamicOps<ConfigurationNode> {
     }
 
     /**
+     * Get the value of the provided node if it is a boolean or a number, where
+     * any number other than zero is {@code true}.
+     *
+     * <p>If {@link #compressMaps()} is true, values may be coerced from
+     * another type.
+     *
+     * @param input data source
+     * @return extracted boolean
+     */
+    @Override
+    public DataResult<Boolean> getBooleanValue(final ConfigurationNode input) {
+        return this.getNumberValue(input)
+            .map(number -> number.doubleValue() != 0)
+            .mapError(error -> "Not a boolean: " + input);
+    }
+
+    /**
      * Get the value of the provided node if it is a scalar, converted to
      * a {@link String}.
      *

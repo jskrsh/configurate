@@ -17,6 +17,7 @@
 package org.spongepowered.configurate.extra.dfu.v7;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -86,6 +87,19 @@ final class ConfigurateOpsTests {
                     .orElseThrow(() -> new IllegalStateException("Neither success nor failure were present")).message());
         }
         return success;
+    }
+
+    @Test
+    @DisplayName("Booleans from numbers")
+    void booleanFromNumber() {
+        final DynamicOps<ConfigurationNode> ops = ConfigurateOps.instance();
+        for (final Object value : List.of(true, 1, -1, 256, 0.5d)) {
+            assertTrue(assertResult(ops.getBooleanValue(BasicConfigurationNode.root().raw(value))), () -> value + " was not true");
+        }
+        for (final Object value : List.of(false, 0, 0d)) {
+            assertFalse(assertResult(ops.getBooleanValue(BasicConfigurationNode.root().raw(value))), () -> value + " was not false");
+        }
+        assertTrue(ops.getBooleanValue(BasicConfigurationNode.root().raw("text")).error().isPresent());
     }
 
     @Test
