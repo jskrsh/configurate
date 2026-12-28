@@ -29,7 +29,7 @@ import org.spongepowered.configurate.serialize.SerializationException
  * @see ConfigurationNode.hasChild
  */
 operator fun ConfigurationNode.contains(path: Array<Any>): Boolean {
-    return hasChild(path)
+    return hasChild(*path)
 }
 
 /**
