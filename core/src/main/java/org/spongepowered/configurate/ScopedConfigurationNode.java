@@ -26,9 +26,11 @@ import org.spongepowered.configurate.util.Types;
 
 import java.lang.reflect.AnnotatedType;
 import java.lang.reflect.Type;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collector;
+import java.util.stream.Stream;
 
 /**
  * Intermediate node type to reduce need for casting.
@@ -91,6 +93,24 @@ public interface ScopedConfigurationNode<N extends ScopedConfigurationNode<N>> e
      */
     @Override
     N mergeFrom(ConfigurationNode other);
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    default N mergeFrom(final ConfigurationNode other, final ListMergeStrategy lists) {
+        ConfigurationNode.super.mergeFrom(other, lists);
+        return this.self();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    default Stream<N> walk() {
+        final Collection<N> children = this.isMap() ? this.childrenMap().values() : this.childrenList();
+        return Stream.concat(Stream.of(this.self()), children.stream().flatMap(child -> child.walk()));
+    }
 
     /**
      * {@inheritDoc}

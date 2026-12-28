@@ -618,4 +618,56 @@ class AbstractConfigurationNodeTest {
         assertEquals("default", root.node("map", "key").raw());
     }
 
+    @Test
+    void testMergeListsByIndex() throws SerializationException {
+        final BasicConfigurationNode root = BasicConfigurationNode.root();
+        root.set(Map.of(
+            "servers", List.of(Map.of("port", 1)),
+            "names", List.of("a"),
+            "empty", List.of()
+        ));
+        final BasicConfigurationNode defaults = BasicConfigurationNode.root();
+        defaults.set(Map.of(
+            "servers", List.of(Map.of("port", 25565, "host", "localhost"), Map.of("port", 2)),
+            "names", List.of("b", "c"),
+            "empty", List.of(Map.of("port", 3)),
+            "missing", List.of(Map.of("port", 4))
+        ));
+
+        final BasicConfigurationNode kept = root.copy().mergeFrom(defaults, ListMergeStrategy.KEEP);
+        assertEquals(root.copy().mergeFrom(defaults), kept);
+        assertEquals(List.of(Map.of("port", 1)), kept.node("servers").raw());
+
+        root.mergeFrom(defaults, ListMergeStrategy.BY_INDEX);
+        assertEquals(Map.of(
+            "servers", List.of(Map.of("port", 1, "host", "localhost"), Map.of("port", 2)),
+            "names", List.of("a"),
+            "empty", List.of(),
+            "missing", List.of(Map.of("port", 4))
+        ), root.raw());
+    }
+
+    @Test
+    void testWalk() {
+        final BasicConfigurationNode root = BasicConfigurationNode.root();
+        root.node("a").raw("x");
+        root.node("b", "c").raw(Arrays.asList("y", 1));
+
+        assertEquals(
+            List.of(
+                NodePath.path(),
+                NodePath.path("a"),
+                NodePath.path("b"),
+                NodePath.path("b", "c"),
+                NodePath.path("b", "c", 0),
+                NodePath.path("b", "c", 1)
+            ),
+            root.walk().map(ConfigurationNode::path).toList()
+        );
+
+        root.walk().filter(node -> node.rawScalar() instanceof String).forEach(node -> node.raw(node.getString() + "!"));
+        assertEquals("x!", root.node("a").raw());
+        assertEquals(Arrays.asList("y!", 1), root.node("b", "c").raw());
+    }
+
 }

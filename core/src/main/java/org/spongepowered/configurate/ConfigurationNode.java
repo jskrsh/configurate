@@ -35,6 +35,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
 import java.util.stream.Collector;
+import java.util.stream.Stream;
 
 /**
  * A node in the configuration tree.
@@ -1212,6 +1213,44 @@ public interface ConfigurationNode {
      * @since 4.0.0
      */
     ConfigurationNode mergeFrom(ConfigurationNode other);
+
+    /**
+     * Set all the values from the given node that are not present in this node
+     * to their values in the provided node.
+     *
+     * <p>Map keys will be merged. Lists will be handled as described by the
+     * strategy, and existing scalar values will be kept.</p>
+     *
+     * @param other the node to merge values from
+     * @param lists how to handle lists that are present in both nodes
+     * @return this node
+     * @since 4.8.0
+     */
+    default ConfigurationNode mergeFrom(final ConfigurationNode other, final ListMergeStrategy lists) {
+        requireNonNull(lists, "lists");
+        this.mergeFrom(other);
+        if (lists == ListMergeStrategy.BY_INDEX) {
+            ListMergeStrategy.mergeEntries(this, other);
+        }
+        return this;
+    }
+
+    /**
+     * Get this node and all nodes below it, with every parent before its
+     * children.
+     *
+     * <p>The values of nodes can be changed while going through them. If a node
+     * is replaced or removed, the nodes that were below it may still be part of
+     * the stream.</p>
+     *
+     * @return a stream of nodes
+     * @since 4.8.0
+     */
+    default Stream<? extends ConfigurationNode> walk() {
+        final Collection<? extends ConfigurationNode> children = this.isMap() ? this.childrenMap().values() : this.childrenList();
+        final Stream<ConfigurationNode> below = children.stream().flatMap(ConfigurationNode::walk);
+        return Stream.concat(Stream.of(this), below);
+    }
 
     /**
      * Removes a direct child of this node.
