@@ -20,7 +20,7 @@ import java.nio.file.Path
 import kotlin.io.path.extension
 
 enum class Format(val extensions: Set<String>, val defaultIndent: Int) {
-    YAML(setOf("yml", "yaml"), 4),
+    YAML(setOf("yml", "yaml"), 2),
     JSON(setOf("json"), 2),
     HOCON(setOf("conf", "hocon"), 4),
     TOML(setOf("toml"), 0),

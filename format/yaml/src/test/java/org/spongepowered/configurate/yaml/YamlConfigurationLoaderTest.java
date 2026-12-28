@@ -286,8 +286,8 @@ class YamlConfigurationLoaderTest {
     void testCollectionStyleIsKept() throws ConfigurateException {
         final String content = """
             block:
-                a: 1
-                b: 2
+              a: 1
+              b: 2
             flow: {a: 1, b: 2}
             list:
             - 1

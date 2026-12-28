@@ -5,24 +5,24 @@ number: "8080"
 long: "a string that is a lot longer than the eighty characters at which lines would be wrapped by default"
 escaped: "first\nsecond"
 literal: | # as written
-    first
-      indented
+  first
+    indented
 
-    last
+  last
 stripped: |-
-    first
-    second
+  first
+  second
 folded: > # wrapped
-    one paragraph
+  one paragraph
 
-    another paragraph
+  another paragraph
 list:
 - "a"
 - 'b'
 - c
 - |
-    first
-    second
+  first
+  second
 flow:
 - "true"
 - 'null'

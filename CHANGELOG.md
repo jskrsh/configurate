@@ -26,6 +26,7 @@
 - Merging no longer replaces empty lists and strings, attributes, and representation hints (breaking)
 - YAML: `yes`, `no`, `on`, `off`, dates, `12:30` and `010` are now strings, `getBoolean` still works (breaking)
 - YAML: Block and flow style of maps and lists are now kept when saving
+- YAML: Files are now indented with 2 spaces instead of 4 by default (breaking)
 - YAML: Raised the limits for nested values and aliases
 - HOCON: Comments followed by a blank line are now kept, as well as the order of merged objects
 - HOCON: Syntax errors now have a message

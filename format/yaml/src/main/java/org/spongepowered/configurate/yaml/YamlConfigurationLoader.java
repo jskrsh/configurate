@@ -168,7 +168,7 @@ public final class YamlConfigurationLoader extends AbstractConfigurationLoader<C
          * @see #indent(int)
          * @since 4.2.0
          */
-        public static final Option<Integer> INDENT = UNSAFE_SCHEMA.intOption("yaml:indent", 4);
+        public static final Option<Integer> INDENT = UNSAFE_SCHEMA.intOption("yaml:indent", 2);
 
         /**
          * Set whether comments will be emitted.

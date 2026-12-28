@@ -216,19 +216,19 @@ class TypeSerializersTest {
         final ScalarSerializer<TestEnum> custom = new ScalarSerializer<TestEnum>(TestEnum.class) {
             @Override
             public TestEnum deserialize(final Type type, final Object obj) {
-                return TestEnum.values()[Integer.parseInt(obj.toString())];
+                return TestEnum.valueOf(obj.toString().substring(1));
             }
 
             @Override
             protected Object serialize(final TestEnum item, final Predicate<Class<?>> typeSupported) {
-                return item.ordinal();
+                return "#" + item.name();
             }
         };
         final BasicConfigurationNode node = BasicConfigurationNode.root(ConfigurationOptions.defaults()
             .serializers(builder -> builder.register(custom)));
         node.set(TestEnum.SECOND);
 
-        assertEquals(1, node.raw());
+        assertEquals("#SECOND", node.raw());
         assertEquals(TestEnum.SECOND, node.get(TestEnum.class));
     }
 
