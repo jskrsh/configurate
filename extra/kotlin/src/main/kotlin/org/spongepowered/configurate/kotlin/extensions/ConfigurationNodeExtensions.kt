@@ -109,6 +109,18 @@ inline fun <reified V : Any> ConfigurationNode.get(noinline default: () -> V): V
 }
 
 /**
+ * Get a value from the receiver using the type parameter, or throw an exception that contains the
+ * path if there is none.
+ *
+ * @see ConfigurationNode.require
+ * @since 4.8.0
+ */
+@Throws(SerializationException::class)
+inline fun <reified V : Any> ConfigurationNode.require(): V {
+    return require(typeTokenOf<V>())
+}
+
+/**
  * Set a value from the receiver using the type parameter to resolve a serializer.
  *
  * @see ConfigurationNode.set
@@ -134,6 +146,51 @@ fun <T : Any> ConfigurationNode.getList(type: KClass<T>): List<T>? {
  */
 fun <T : Any> ConfigurationNode.getList(type: KClass<T>, default: List<T>): List<T> {
     return getList(type.java, default)
+}
+
+/**
+ * Get a list from the receiver using the type parameter for its elements, or an empty list if there
+ * is none.
+ *
+ * @see ConfigurationNode.getList
+ * @since 4.8.0
+ */
+@Throws(SerializationException::class)
+inline fun <reified V : Any> ConfigurationNode.getList(): List<V> {
+    return getList(typeTokenOf<V>()).orEmpty()
+}
+
+/**
+ * Set a list on the receiver using the type parameter for its elements.
+ *
+ * @see ConfigurationNode.setList
+ * @since 4.8.0
+ */
+@Throws(SerializationException::class)
+inline fun <reified V : Any> ConfigurationNode.setList(values: List<V>?): ConfigurationNode {
+    return setList(typeTokenOf<V>(), values)
+}
+
+/**
+ * Get the child at [path] and configure it with [init].
+ *
+ * @since 4.8.0
+ */
+fun <N : ScopedConfigurationNode<N>> N.child(vararg path: Any, init: N.() -> Unit): N {
+    val child = node(*path)
+    child.init()
+    return child
+}
+
+/**
+ * Add [value] to the end of the list in the receiver.
+ *
+ * @see ConfigurationNode.appendListNode
+ * @since 4.8.0
+ */
+@Throws(SerializationException::class)
+operator fun ConfigurationNode.plusAssign(value: Any) {
+    appendListNode().set(value)
 }
 
 /**

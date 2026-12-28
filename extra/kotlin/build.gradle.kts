@@ -8,6 +8,8 @@ dependencies {
     api(projects.core)
     api(libs.kotlin.coroutines)
     implementation(libs.kotlin.reflect)
+
+    testImplementation(projects.format.yaml)
 }
 
 kotlin {

@@ -20,12 +20,12 @@ import java.net.URI
 import java.net.URL
 import java.util.UUID
 import org.junit.jupiter.api.Test
-import org.spongepowered.configurate.AttributedConfigurationNode
-import org.spongepowered.configurate.ScopedConfigurationNode
+import org.spongepowered.configurate.kotlin.extensions.child
+import org.spongepowered.configurate.kotlin.extensions.plusAssign
 
 class BuildersTest {
     @Test
-    fun testBuildAttributed() {
+    fun `builds attributed nodes`() {
         attributed(
             "ServerPack",
             "version" to "1.15.2",
@@ -34,7 +34,8 @@ class BuildersTest {
             this.node("a").set("Hello")
             this.node("Game, over").set(5)
             child("Haa") { set("nope") }
-            child("list", "parameter" to "test") {
+            child("list") {
+                attributes(mapOf("parameter" to "test"))
                 comment("I'm a list!")
                 this += "hello"
                 this += "world"
@@ -43,65 +44,22 @@ class BuildersTest {
     }
 
     @Test
-    fun testBuildCommented() {
+    fun `builds commented nodes`() {
         commented {
-            child("a", value = "b") { comment("The most important thing") }
+            child("a") {
+                set("b")
+                comment("The most important thing")
+            }
             this.node("cow").set("potato")
             set(UUID.randomUUID())
         }
     }
 
     @Test
-    fun testBuildBasic() {
+    fun `builds basic nodes`() {
         node {
             this.node("test").set("hello")
             this.node("value").set(URL::class.java, URI.create("https://spongepowered.org").toURL())
         }
     }
-}
-
-// -- Incubating API -- these aren't ready to go into public API
-
-// Internal
-private val NO_VALUE: Any = Any()
-
-// Creating children
-
-fun <N : ScopedConfigurationNode<N>> N.child(
-    vararg path: Any,
-    value: Any? = NO_VALUE,
-    init: N.() -> Unit = {},
-) {
-    val node = this.node(*path)
-    if (value != NO_VALUE) {
-        node.set(value)
-    }
-    node.init()
-}
-
-/**
- * For attributed nodes only, allow creating a direct child with its attributes.
- *
- * This function returns the child
- */
-fun AttributedConfigurationNode.child(
-    key: String,
-    value: Any? = NO_VALUE,
-    vararg attributes: Pair<String, String>,
-    init: AttributedConfigurationNode.() -> Unit,
-): AttributedConfigurationNode {
-    val node = this.node(key)
-    tagName(key)
-    if (value != NO_VALUE) {
-        node.set(value)
-    }
-    if (!attributes.isEmpty()) {
-        node.attributes(mapOf(*attributes))
-    }
-    node.init()
-    return node
-}
-
-operator fun <N : ScopedConfigurationNode<N>> N.plusAssign(value: Any?) {
-    appendListNode().set(value)
 }
