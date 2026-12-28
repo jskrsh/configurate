@@ -18,10 +18,12 @@ package org.spongepowered.configurate.transformation;
 
 import io.leangen.geantyref.TypeToken;
 import org.jspecify.annotations.Nullable;
+import org.spongepowered.configurate.BasicConfigurationNode;
 import org.spongepowered.configurate.ConfigurateException;
 import org.spongepowered.configurate.ConfigurationNode;
 import org.spongepowered.configurate.NodePath;
 
+import java.util.Objects;
 import java.util.function.Supplier;
 
 /**
@@ -63,6 +65,40 @@ public interface TransformAction {
             }
             arr[arr.length - 1] = newKey;
             return arr;
+        };
+    }
+
+    /**
+     * Move a node to another path.
+     *
+     * <p>If there already is a node at the new path, the
+     * {@link MoveStrategy} of the transformation is used.</p>
+     *
+     * @param newPath the new path, starting at the root of the transformation
+     * @return new action
+     * @since 4.8.0
+     */
+    static TransformAction move(final NodePath newPath) {
+        final NodePath target = newPath.copy();
+        return (path, value) -> target.array();
+    }
+
+    /**
+     * Replace the value of a node if it is still the old default value, so that
+     * values changed by the user are kept.
+     *
+     * @param oldDefault the previous default value
+     * @param newDefault the new default value
+     * @return new action
+     * @since 4.8.0
+     */
+    static TransformAction replaceDefault(final Object oldDefault, final Object newDefault) {
+        return (path, value) -> {
+            final ConfigurationNode expected = BasicConfigurationNode.root(value.options()).set(oldDefault);
+            if (Objects.equals(expected.raw(), value.raw())) {
+                value.set(newDefault);
+            }
+            return null;
         };
     }
 

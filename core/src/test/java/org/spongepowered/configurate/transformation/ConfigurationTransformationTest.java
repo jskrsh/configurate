@@ -439,4 +439,39 @@ class ConfigurationTransformationTest {
         assertEquals(List.of("x"), visited);
     }
 
+    @Test
+    void testMoveToPath() throws ConfigurateException {
+        final BasicConfigurationNode root = BasicConfigurationNode.root();
+        root.node("old", "port").raw(1);
+
+        ConfigurationTransformation.builder()
+            .addAction(path("old", "port"), TransformAction.move(path("server", "port")))
+            .build()
+            .apply(root);
+
+        assertEquals(1, root.node("server", "port").raw());
+        assertTrue(root.node("old", "port").virtual());
+    }
+
+    @Test
+    void testReplaceDefault() throws ConfigurateException {
+        final BasicConfigurationNode root = BasicConfigurationNode.root();
+        root.node("unchanged").raw("old");
+        root.node("changed").raw("custom");
+        root.node("list").raw(List.of("a"));
+
+        ConfigurationTransformation.builder()
+            .addAction(path("unchanged"), TransformAction.replaceDefault("old", "new"))
+            .addAction(path("changed"), TransformAction.replaceDefault("old", "new"))
+            .addAction(path("list"), TransformAction.replaceDefault(List.of("a"), List.of("a", "b")))
+            .addAction(path("missing"), TransformAction.replaceDefault("old", "new"))
+            .build()
+            .apply(root);
+
+        assertEquals("new", root.node("unchanged").raw());
+        assertEquals("custom", root.node("changed").raw());
+        assertEquals(List.of("a", "b"), root.node("list").raw());
+        assertTrue(root.node("missing").virtual());
+    }
+
 }
