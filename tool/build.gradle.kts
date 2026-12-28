@@ -12,6 +12,7 @@ dependencies {
     implementation(projects.format.gson)
     implementation(projects.format.hocon)
     implementation(projects.format.toml)
+    implementation(projects.format.properties)
 
     // Libraries
     implementation(libs.clikt)

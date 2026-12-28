@@ -18,6 +18,7 @@ dependencies {
         api(projects.format.gson)
         api(projects.format.hocon)
         api(projects.format.jackson)
+        api(projects.format.properties)
         api(projects.format.toml)
         api(projects.format.xml)
         api(projects.format.yaml)

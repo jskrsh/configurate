@@ -24,7 +24,8 @@ enum class Format(val extensions: Set<String>, val defaultIndent: Int) {
     JSON(setOf("json"), 2),
     HOCON(setOf("conf", "hocon"), 4),
     TOML(setOf("toml"), 0),
-    XML(setOf("xml"), 2);
+    XML(setOf("xml"), 2),
+    PROPERTIES(setOf("properties"), 0);
 
     companion object {
         fun detect(file: Path): Format? = entries.find {

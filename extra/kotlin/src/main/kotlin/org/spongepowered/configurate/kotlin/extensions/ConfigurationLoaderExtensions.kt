@@ -32,7 +32,10 @@ fun <T : AbstractConfigurationLoader.Builder<T, *>> T.dataClasses(): T {
 }
 
 /**
- * Load a value using the type parameter, or null if there is nothing to load.
+ * Load a value using the type parameter.
+ *
+ * If there is nothing to load, this is an object with its default values, or null if the type does
+ * not have an empty value.
  *
  * @see ConfigurationLoader.load
  * @since 4.8.0

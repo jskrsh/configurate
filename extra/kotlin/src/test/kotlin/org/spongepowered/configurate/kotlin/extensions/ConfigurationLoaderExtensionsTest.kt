@@ -20,7 +20,6 @@ import java.nio.file.Path
 import kotlin.io.path.readText
 import kotlin.io.path.writeText
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import org.spongepowered.configurate.objectmapping.ConfigSerializable
@@ -41,7 +40,7 @@ class ConfigurationLoaderExtensionsTest {
     @Test
     fun `loads and saves data classes`(@TempDir directory: Path) {
         val loader = loader(directory.resolve("config.yml"))
-        assertNull(loader.loadAs<Server>())
+        assertEquals(Server(), loader.loadAs<Server>())
 
         loader.save(Server("example.com"))
         assertEquals(Server("example.com", 20), loader.loadAs<Server>())

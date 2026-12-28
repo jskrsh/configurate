@@ -20,6 +20,7 @@ import org.spongepowered.configurate.gson.GsonConfigurationLoader
 import org.spongepowered.configurate.hocon.HoconConfigurationLoader
 import org.spongepowered.configurate.loader.AbstractConfigurationLoader
 import org.spongepowered.configurate.loader.HeaderMode
+import org.spongepowered.configurate.properties.PropertiesConfigurationLoader
 import org.spongepowered.configurate.toml.TomlConfigurationLoader
 import org.spongepowered.configurate.xml.XmlConfigurationLoader
 import org.spongepowered.configurate.yaml.NodeStyle
@@ -42,5 +43,6 @@ object LoaderFactory {
             Format.HOCON -> HoconConfigurationLoader.builder().headerMode(headerMode).indent(indent)
             Format.TOML -> TomlConfigurationLoader.builder().headerMode(headerMode).indent(indent)
             Format.XML -> XmlConfigurationLoader.builder().headerMode(headerMode).indent(indent)
+            Format.PROPERTIES -> PropertiesConfigurationLoader.builder().headerMode(headerMode)
         }
 }
