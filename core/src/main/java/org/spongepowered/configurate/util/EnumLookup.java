@@ -20,22 +20,17 @@ import static java.util.Objects.requireNonNull;
 
 import org.jspecify.annotations.Nullable;
 
-import java.util.Collections;
-import java.util.HashMap;
 import java.util.Locale;
-import java.util.Map;
-import java.util.WeakHashMap;
 
 /**
- * Utility class to cache more flexible enum lookup.
+ * Utility class for more flexible enum lookup.
  *
  * <p>While normally case and punctuation have to match exactly, this method
  * performs lookup that:</p>
  *
  * <ul>
  *     <li>is case-insensitive</li>
- *     <li>ignores underscores</li>
- *     <li>caches mappings</li>
+ *     <li>ignores underscores, dashes, and surrounding whitespace</li>
  * </ul>
  *
  * <p>If the enum has two fields that are equal except for case and underscores,
@@ -50,11 +45,8 @@ public final class EnumLookup {
 
     }
 
-    private static final Map<Class<? extends Enum<?>>, Map<String, Enum<?>>> ENUM_FIELD_CACHE = new WeakHashMap<>();
-
     private static String processKey(final String key) {
-        // stick a flower at the front so processed keys are different from literal keys
-        return "🌸" + key.toLowerCase(Locale.ROOT).replace("_", "");
+        return key.trim().toLowerCase(Locale.ROOT).replace("_", "").replace("-", "");
     }
 
     /**
@@ -66,23 +58,22 @@ public final class EnumLookup {
      * @return optionally the enum
      * @since 4.0.0
      */
-    @SuppressWarnings("unchecked")
     public static <T extends Enum<T>> @Nullable T lookupEnum(final Class<T> clazz, final String key) {
-        final Map<String, Enum<?>> vals = ENUM_FIELD_CACHE.computeIfAbsent(requireNonNull(clazz), c2 -> {
-            final Map<String, Enum<?>> ret = new HashMap<>();
-            for (Enum<?> field : c2.getEnumConstants()) {
-                ret.put(field.name(), field);
-                ret.putIfAbsent(processKey(field.name()), field);
+        requireNonNull(key, "key");
+        final T[] constants = requireNonNull(clazz, "clazz").getEnumConstants();
+        for (final T constant : constants) {
+            if (constant.name().equals(key)) {
+                return constant;
             }
-            return Collections.unmodifiableMap(ret);
-        });
-
-
-        final Enum<?> possibleRet = vals.get(requireNonNull(key, "key"));
-        if (possibleRet != null) {
-            return (T) possibleRet;
         }
-        return (T) vals.get(processKey(key));
+
+        final String processed = processKey(key);
+        for (final T constant : constants) {
+            if (processKey(constant.name()).equals(processed)) {
+                return constant;
+            }
+        }
+        return null;
     }
 
 }

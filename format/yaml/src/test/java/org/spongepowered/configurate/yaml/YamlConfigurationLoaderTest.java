@@ -346,4 +346,21 @@ class YamlConfigurationLoaderTest {
         assertEquals("date: '2024-01-02'\n", YamlConfigurationLoader.builder().buildAndSaveString(node));
     }
 
+    @Test
+    void testEnumsAreSavedByName() throws ConfigurateException {
+        final CommentedConfigurationNode created = YamlConfigurationLoader.builder().build().createNode();
+        for (final ConfigurationNode node : List.of(created, CommentedConfigurationNode.root())) {
+            node.node("value").set(ScalarStyle.LITERAL);
+            node.node("list").set(List.of(ScalarStyle.LITERAL));
+            node.node("map").set(Map.of(ScalarStyle.LITERAL, 1));
+            assertEquals("""
+                value: LITERAL
+                list:
+                - LITERAL
+                map:
+                  LITERAL: 1
+                """, YamlConfigurationLoader.builder().nodeStyle(NodeStyle.BLOCK).buildAndSaveString(node));
+        }
+    }
+
 }

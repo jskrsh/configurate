@@ -68,7 +68,8 @@ public final class Scalars {
     /**
      * Serializer for values in {@code enum} classes.
      *
-     * <p>Value lookup is case-insensitive and ignores underscores.</p>
+     * <p>Constants are saved by their {@link Enum#name() name}. Value lookup is
+     * case-insensitive and ignores underscores and dashes.</p>
      *
      * @since 4.0.0
      */

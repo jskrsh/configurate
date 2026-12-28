@@ -34,7 +34,7 @@ import java.util.function.Predicate;
  * <p>When serializing to a node, null values will be passed through directly.
  * If the type serialized by this serializer is one of the native types of the
  * backing node, it will be written directly to the node without
- * any transformation.
+ * any transformation. Enum constants are never native types.
  *
  * <p>Any serialized value must be deserializable by the same serializer.
  *
@@ -176,7 +176,7 @@ public abstract class ScalarSerializer<T> implements TypeSerializer.Annotated<T>
             return;
         }
 
-        if (node.options().acceptsType(obj.getClass())) {
+        if (!(obj instanceof Enum<?>) && node.options().acceptsType(obj.getClass())) {
             node.raw(obj);
             return;
         }

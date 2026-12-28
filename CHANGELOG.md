@@ -1,6 +1,6 @@
 # Changelog
 
-## 4.6.1
+## 4.7.0
 
 - Blank lines in HOCON files are now kept when saving
 - `ConfigurationNode#require` now throws a `SerializationException` instead of a `NoSuchElementException` if there is no value (breaking)
@@ -18,6 +18,9 @@
 - Fixed relative symbolic links when saving
 - Fixed `0.0` and `0L` being read as `true`
 - Fixed the line in parsing errors being wrong if the file has a header
+- Fixed enums being saved with their class name or `toString`, as well as enums in lists and as map keys
+- Enum values can now be written with dashes, and errors list the possible values
+- Nodes now always store enums by name, so `raw` returns a string (breaking)
 - Errors when serializing the values of a map are no longer ignored (breaking)
 - Default values no longer replace existing values with the wrong type, such as with `getInt(5)` (breaking)
 - Merging no longer replaces empty lists and strings, attributes, and representation hints (breaking)

@@ -69,8 +69,9 @@ final class MapConfigValue<N extends ScopedConfigurationNode<N>, A extends Abstr
                 if (ent.getValue() == null) {
                     continue;
                 }
-                final A child = this.holder.createNode(ent.getKey());
-                newValue.put(ent.getKey(), child);
+                final Object key = ConfigValue.unwrapEnum(ent.getKey());
+                final A child = this.holder.createNode(key);
+                newValue.put(key, child);
                 child.attached = true;
                 child.raw(ent.getValue());
             }
@@ -86,25 +87,27 @@ final class MapConfigValue<N extends ScopedConfigurationNode<N>, A extends Abstr
 
     @Override
     public @Nullable A putChild(final Object key, final @Nullable A value) {
+        final Object actualKey = ConfigValue.unwrapEnum(key);
         if (value == null) {
-            return this.values.remove(key);
+            return this.values.remove(actualKey);
         } else {
-            return this.values.put(key, value);
+            return this.values.put(actualKey, value);
         }
     }
 
     @Override
     public @Nullable A putChildIfAbsent(final Object key, final @Nullable A value) {
+        final Object actualKey = ConfigValue.unwrapEnum(key);
         if (value == null) {
-            return this.values.remove(key);
+            return this.values.remove(actualKey);
         } else {
-            return this.values.putIfAbsent(key, value);
+            return this.values.putIfAbsent(actualKey, value);
         }
     }
 
     @Override
     public @Nullable A child(final @Nullable Object key) {
-        return this.values.get(key);
+        return key == null ? null : this.values.get(ConfigValue.unwrapEnum(key));
     }
 
     @Override

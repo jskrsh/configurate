@@ -23,9 +23,13 @@ import org.jspecify.annotations.Nullable;
 import org.spongepowered.configurate.util.EnumLookup;
 
 import java.lang.reflect.Type;
+import java.util.Arrays;
 import java.util.function.Predicate;
+import java.util.stream.Collectors;
 
 final class EnumValueSerializer extends ScalarSerializer<Enum<?>> {
+
+    private static final int MAX_LISTED_CONSTANTS = 30;
 
     EnumValueSerializer() {
         super(new TypeToken<Enum<?>>() {});
@@ -33,13 +37,28 @@ final class EnumValueSerializer extends ScalarSerializer<Enum<?>> {
 
     @Override
     public Enum<?> deserialize(final Type type, final Object obj) throws SerializationException {
+        final Class<?> enumClass = erase(type);
+        if (!enumClass.isEnum()) {
+            throw new SerializationException(type, "Type is not an enum class");
+        }
+
         final String enumConstant = obj.toString();
         @SuppressWarnings("unchecked")
-        final @Nullable Enum<?> ret = EnumLookup.lookupEnum(erase(type).asSubclass(Enum.class), enumConstant);
+        final @Nullable Enum<?> ret = EnumLookup.lookupEnum(enumClass.asSubclass(Enum.class), enumConstant);
         if (ret == null) {
-            throw new SerializationException(type, "Invalid enum constant provided, expected a value of enum, got " + enumConstant);
+            throw new SerializationException(type, "Invalid enum constant '" + enumConstant + "', expected " + describeConstants(enumClass));
         }
         return ret;
+    }
+
+    private static String describeConstants(final Class<?> enumClass) {
+        final Object[] constants = enumClass.getEnumConstants();
+        if (constants.length > MAX_LISTED_CONSTANTS) {
+            return "a value of " + enumClass.getSimpleName();
+        }
+        return Arrays.stream(constants)
+            .map(constant -> ((Enum<?>) constant).name())
+            .collect(Collectors.joining(", ", "one of: ", ""));
     }
 
     @Override

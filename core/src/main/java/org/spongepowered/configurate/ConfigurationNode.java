@@ -1167,7 +1167,8 @@ public interface ConfigurationNode {
      *
      * <p>The provided value must be of a type accepted by
      * {@link ConfigurationOptions#acceptsType(Class)}. No other serialization
-     * will be performed.</p>
+     * will be performed, except for enum constants, which are always stored by
+     * their {@link Enum#name() name}.</p>
      *
      * @param value the value to set on this node
      * @return this node

@@ -41,10 +41,11 @@ final class ScalarConfigValue<N extends ScopedConfigurationNode<N>, A extends Ab
 
     @Override
     public void set(final @Nullable Object value) {
-        if (value != null && !this.holder.options().acceptsType(value.getClass())) {
-            throw new IllegalArgumentException("Configuration does not accept objects of type " + value.getClass());
+        final @Nullable Object newValue = value == null ? null : ConfigValue.unwrapEnum(value);
+        if (newValue != null && !this.holder.options().acceptsType(newValue.getClass())) {
+            throw new IllegalArgumentException("Configuration does not accept objects of type " + newValue.getClass());
         }
-        this.value = value;
+        this.value = newValue;
     }
 
     @Override

@@ -26,6 +26,17 @@ import org.jspecify.annotations.Nullable;
 interface ConfigValue<N extends ScopedConfigurationNode<N>, A extends AbstractConfigurationNode<N, A>> {
 
     /**
+     * Replace an enum constant with its name. Nodes only hold names, because
+     * loaders can't write the constants themselves.
+     *
+     * @param value a value or key
+     * @return the name of an enum constant, or the unchanged value
+     */
+    static Object unwrapEnum(final Object value) {
+        return value instanceof Enum<?> constant ? constant.name() : value;
+    }
+
+    /**
      * Gets the value encapsulated by this instance.
      *
      * @return the value

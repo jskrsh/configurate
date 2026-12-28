@@ -41,6 +41,7 @@ import org.spongepowered.configurate.objectmapping.meta.Setting;
 import org.spongepowered.configurate.util.UnmodifiableCollections;
 
 import java.io.File;
+import java.lang.reflect.Type;
 import java.net.MalformedURLException;
 import java.net.URI;
 import java.net.URL;
@@ -59,6 +60,7 @@ import java.util.OptionalInt;
 import java.util.OptionalLong;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Predicate;
 import java.util.regex.Pattern;
 
 @SuppressWarnings({
@@ -145,6 +147,89 @@ class TypeSerializersTest {
         Assertions.assertThrows(SerializationException.class, () -> {
             enumSerializer.deserialize(enumType.getType(), node.node("invalid_val"));
         });
+    }
+
+    private enum NamedEnum {
+        SLOW_MODE,
+        FAST_MODE {
+            @Override
+            public String toString() {
+                return "very fast";
+            }
+        };
+
+        @Override
+        public String toString() {
+            return "pretty slow";
+        }
+    }
+
+    @Test
+    void testEnumsAreStoredByName() throws SerializationException {
+        final BasicConfigurationNode node = BasicConfigurationNode.root();
+        node.node("value").set(NamedEnum.SLOW_MODE);
+        node.node("body").set(NamedEnum.FAST_MODE);
+        node.node("raw").raw(NamedEnum.SLOW_MODE);
+        node.node("list").set(List.of(NamedEnum.SLOW_MODE, NamedEnum.FAST_MODE));
+        node.node("map").set(Map.of(NamedEnum.SLOW_MODE, NamedEnum.FAST_MODE));
+        node.node("typed").set(new TypeToken<Map<NamedEnum, NamedEnum>>() {}, Map.of(NamedEnum.SLOW_MODE, NamedEnum.FAST_MODE));
+
+        assertEquals(Map.of(
+            "value", "SLOW_MODE",
+            "body", "FAST_MODE",
+            "raw", "SLOW_MODE",
+            "list", List.of("SLOW_MODE", "FAST_MODE"),
+            "map", Map.of("SLOW_MODE", "FAST_MODE"),
+            "typed", Map.of("SLOW_MODE", "FAST_MODE")
+        ), node.raw());
+        assertEquals(NamedEnum.SLOW_MODE, node.node("value").get(NamedEnum.class));
+        assertEquals(NamedEnum.FAST_MODE, node.node("body").get(NamedEnum.class));
+        assertEquals(List.of(NamedEnum.SLOW_MODE, NamedEnum.FAST_MODE), node.node("list").getList(NamedEnum.class));
+    }
+
+    @Test
+    void testEnumsAsKeys() throws SerializationException {
+        final BasicConfigurationNode node = BasicConfigurationNode.root();
+        node.node("SLOW_MODE").set(1);
+        node.node(NamedEnum.FAST_MODE).set(2);
+
+        assertEquals(1, node.node(NamedEnum.SLOW_MODE).getInt());
+        assertEquals(2, node.node("FAST_MODE").getInt());
+        assertEquals("FAST_MODE", node.node(NamedEnum.FAST_MODE).key());
+        assertTrue(node.hasChild(NamedEnum.SLOW_MODE));
+        assertTrue(node.removeChild(NamedEnum.SLOW_MODE));
+        assertEquals(Map.of("FAST_MODE", 2), node.raw());
+    }
+
+    @Test
+    void testEnumErrorsAndDashes() throws SerializationException {
+        final BasicConfigurationNode node = BasicConfigurationNode.root().set("slow-mode");
+        assertEquals(NamedEnum.SLOW_MODE, node.get(NamedEnum.class));
+
+        node.set("medium");
+        final SerializationException thrown = Assertions.assertThrows(SerializationException.class, () -> node.get(NamedEnum.class));
+        assertThat(thrown.rawMessage()).contains("'medium'", "SLOW_MODE, FAST_MODE");
+    }
+
+    @Test
+    void testCustomEnumSerializerIsUsed() throws SerializationException {
+        final ScalarSerializer<TestEnum> custom = new ScalarSerializer<TestEnum>(TestEnum.class) {
+            @Override
+            public TestEnum deserialize(final Type type, final Object obj) {
+                return TestEnum.values()[Integer.parseInt(obj.toString())];
+            }
+
+            @Override
+            protected Object serialize(final TestEnum item, final Predicate<Class<?>> typeSupported) {
+                return item.ordinal();
+            }
+        };
+        final BasicConfigurationNode node = BasicConfigurationNode.root(ConfigurationOptions.defaults()
+            .serializers(builder -> builder.register(custom)));
+        node.set(TestEnum.SECOND);
+
+        assertEquals(1, node.raw());
+        assertEquals(TestEnum.SECOND, node.get(TestEnum.class));
     }
 
     @Test

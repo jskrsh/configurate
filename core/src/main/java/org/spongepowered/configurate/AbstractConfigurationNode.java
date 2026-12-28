@@ -84,7 +84,7 @@ abstract class AbstractConfigurationNode<N extends ScopedConfigurationNode<N>, A
             throw new IllegalArgumentException("A node's key and parent must share the same nullability status");
         }
 
-        this.key = key;
+        this.key = key == null ? null : ConfigValue.unwrapEnum(key);
         this.options = options;
         this.parent = parent;
         this.value = NullConfigValue.instance();
