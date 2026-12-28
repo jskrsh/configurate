@@ -17,8 +17,8 @@
 /**
  * Configuration loader for the format of {@link java.util.Properties}.
  *
- * <p>Comments are preserved when they are placed above a value. Comments at the
- * end of a file are discarded.</p>
+ * <p>Comments are preserved, and belong to the value below them. Comments after
+ * the last value are kept at the end of the file.</p>
  */
 @NullMarked
 package org.spongepowered.configurate.properties;

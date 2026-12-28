@@ -29,7 +29,7 @@ import java.util.Set;
  * <p>This format should not be used directly, but instead accessed
  * through methods on {@link ConfigurationFormat}.</p>
  *
- * @since 4.8.0
+ * @since 4.7.1
  */
 public final class PropertiesConfigurationFormat extends AbstractConfigurationFormat<
     CommentedConfigurationNode,
@@ -42,7 +42,7 @@ public final class PropertiesConfigurationFormat extends AbstractConfigurationFo
     /**
      * For use by service loader only.
      *
-     * @since 4.8.0
+     * @since 4.7.1
      */
     public PropertiesConfigurationFormat() {
         super("properties", PropertiesConfigurationLoader::builder, SUPPORTED_EXTENSIONS);

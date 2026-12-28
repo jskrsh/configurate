@@ -318,8 +318,12 @@ public final class YamlConfigurationLoader extends AbstractConfigurationLoader<C
             final @Nullable Node root = this.createYaml(constructor).compose(new StringReader(document.toString()));
             if (root != null) {
                 YamlDocumentChecker.check(root);
-                constructor.construct(root, YamlCommentCollector.collect(document.toString(), root), node);
             }
+            final YamlCommentCollector comments = YamlCommentCollector.collect(document.toString(), root);
+            if (root != null) {
+                constructor.construct(root, comments.comments(), node);
+            }
+            node.hint(FOOTER, comments.footer());
         } catch (final MarkedYAMLException ex) {
             throw parseError(node, document.toString(), ex);
         } catch (final YAMLException ex) {
@@ -337,6 +341,11 @@ public final class YamlConfigurationLoader extends AbstractConfigurationLoader<C
         }
         final @Nullable String line = document.lines().skip(mark.getLine()).findFirst().orElse(null);
         return new ParsingException(node, mark.getLine() + 1, mark.getColumn() + 1, line, message, ex);
+    }
+
+    @Override
+    protected boolean emitsFooter() {
+        return this.dumperOpts.isProcessComments();
     }
 
     @Override

@@ -23,7 +23,7 @@ import org.spongepowered.configurate.kotlin.objectMapperFactory
  * Support data classes annotated with `@ConfigSerializable`.
  *
  * @see objectMapperFactory
- * @since 4.8.0
+ * @since 4.7.1
  */
 fun ConfigurationOptions.dataClasses(): ConfigurationOptions {
     return serializers { it.registerAnnotatedObjects(objectMapperFactory()) }

@@ -157,4 +157,10 @@ class PropertiesConfigurationLoaderTest {
         assertEquals("port=25565\npvp=true\n", save(node));
     }
 
+    @Test
+    void testCommentsAtEnd() throws ConfigurateException {
+        for (final String content : List.of("a=1\n\n# The end\n#\n#   of the file\n", "\n# only a comment\n")) {
+            assertEquals(content, save(load(content)));
+        }
+    }
 }

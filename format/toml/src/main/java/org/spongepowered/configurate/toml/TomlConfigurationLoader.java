@@ -49,6 +49,7 @@ import org.tomlj.TomlWriteOptions;
 
 import java.io.BufferedReader;
 import java.io.IOException;
+import java.io.StringWriter;
 import java.io.Writer;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -256,18 +257,20 @@ public final class TomlConfigurationLoader extends AbstractConfigurationLoader<C
 
     @Override
     protected void loadInternal(final CommentedConfigurationNode node, final BufferedReader reader) throws ParsingException {
-        final TomlParseResult result;
+        final StringWriter document = new StringWriter();
         try {
-            result = Toml.parse(reader, TomlParseOptions.sourceless());
+            reader.transferTo(document);
         } catch (final IOException ex) {
             throw ParsingException.wrap(node, ex);
         }
 
+        final TomlParseResult result = Toml.parse(document.toString(), TomlParseOptions.sourceless());
         if (result.hasErrors()) {
             final TomlParseError error = result.errors().get(0);
             throw new ParsingException(node, error.position().line(), error.position().column(), null, error.getMessage(), error);
         }
         readTable(result, node);
+        node.hint(FOOTER, readFooter(document.toString(), "#"));
     }
 
     private static void readTable(final TomlTable table, final CommentedConfigurationNode node) {
@@ -299,6 +302,11 @@ public final class TomlConfigurationLoader extends AbstractConfigurationLoader<C
             }
             default -> node.raw(value);
         }
+    }
+
+    @Override
+    protected boolean emitsFooter() {
+        return this.emitComments;
     }
 
     @Override

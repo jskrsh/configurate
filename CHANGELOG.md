@@ -1,5 +1,16 @@
 # Changelog
 
+## 4.7.1
+
+- Added support for `.properties` files
+- Comments at the end of a file are now kept when saving
+- Added `ConfigurationNode#walk` to go through a node and everything below it
+- Added `TransformAction#move` and `TransformAction#replaceDefault` for migrations
+- Fixed mixed line endings on Windows in files with a header
+- Kotlin: Added `loadAs`, `save` and `dataClasses` to load and save data classes directly
+- Kotlin: Added `require`, `getList`, `setList`, `child` and `+=` for nodes
+- Kotlin: Fixed `in` not finding nested paths
+
 ## 4.7.0
 
 - Blank lines in HOCON files are now kept when saving

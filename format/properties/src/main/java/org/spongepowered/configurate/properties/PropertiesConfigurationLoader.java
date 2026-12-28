@@ -49,7 +49,7 @@ import java.util.regex.Pattern;
  * node, even if it contains dots. See {@link Builder#keySeparator(String)} to
  * load keys as nested nodes.</p>
  *
- * @since 4.8.0
+ * @since 4.7.1
  */
 public final class PropertiesConfigurationLoader extends AbstractConfigurationLoader<CommentedConfigurationNode> {
 
@@ -62,7 +62,7 @@ public final class PropertiesConfigurationLoader extends AbstractConfigurationLo
     /**
      * Whether there is a blank line above a node and its comment.
      *
-     * @since 4.8.0
+     * @since 4.7.1
      */
     public static final RepresentationHint<Boolean> BLANK_LINE = RepresentationHint.<Boolean>builder()
             .identifier("configurate:properties/blank-line")
@@ -75,7 +75,7 @@ public final class PropertiesConfigurationLoader extends AbstractConfigurationLo
      * Creates a new {@link PropertiesConfigurationLoader} builder.
      *
      * @return a new builder
-     * @since 4.8.0
+     * @since 4.7.1
      */
     public static Builder builder() {
         return new Builder();
@@ -92,7 +92,7 @@ public final class PropertiesConfigurationLoader extends AbstractConfigurationLo
      *     <li>{@link #COMMENTS}</li>
      * </ul>
      *
-     * @since 4.8.0
+     * @since 4.7.1
      */
     public static final class Builder extends AbstractConfigurationLoader.Builder<Builder, PropertiesConfigurationLoader> {
 
@@ -101,7 +101,7 @@ public final class PropertiesConfigurationLoader extends AbstractConfigurationLo
         /**
          * A schema of options available to configure the properties loader.
          *
-         * @since 4.8.0
+         * @since 4.7.1
          */
         public static final OptionSchema SCHEMA = UNSAFE_SCHEMA.frozenView();
 
@@ -109,7 +109,7 @@ public final class PropertiesConfigurationLoader extends AbstractConfigurationLo
          * The text that separates the parts of a key.
          *
          * @see #keySeparator(String)
-         * @since 4.8.0
+         * @since 4.7.1
          */
         public static final Option<String> KEY_SEPARATOR = UNSAFE_SCHEMA.stringOption("properties:key_separator", null);
 
@@ -117,7 +117,7 @@ public final class PropertiesConfigurationLoader extends AbstractConfigurationLo
          * Whether characters outside of ASCII will be escaped.
          *
          * @see #escapeUnicode(boolean)
-         * @since 4.8.0
+         * @since 4.7.1
          */
         public static final Option<Boolean> ESCAPE_UNICODE = UNSAFE_SCHEMA.booleanOption("properties:escape_unicode", false);
 
@@ -125,7 +125,7 @@ public final class PropertiesConfigurationLoader extends AbstractConfigurationLo
          * Set whether comments will be emitted.
          *
          * @see #emitComments(boolean)
-         * @since 4.8.0
+         * @since 4.7.1
          */
         public static final Option<Boolean> COMMENTS = UNSAFE_SCHEMA.booleanOption("properties:emit_comments", true);
 
@@ -147,7 +147,7 @@ public final class PropertiesConfigurationLoader extends AbstractConfigurationLo
          *
          * @param separator the separator, or null to not split keys
          * @return this builder (for chaining)
-         * @since 4.8.0
+         * @since 4.7.1
          */
         public Builder keySeparator(final @Nullable String separator) {
             if (separator != null && separator.isEmpty()) {
@@ -161,7 +161,7 @@ public final class PropertiesConfigurationLoader extends AbstractConfigurationLo
          * Gets the text that separates the parts of a key.
          *
          * @return the separator, or null if keys are not split
-         * @since 4.8.0
+         * @since 4.7.1
          */
         public @Nullable String keySeparator() {
             return this.optionState().value(KEY_SEPARATOR);
@@ -175,7 +175,7 @@ public final class PropertiesConfigurationLoader extends AbstractConfigurationLo
          *
          * @param escapeUnicode whether to escape characters
          * @return this builder (for chaining)
-         * @since 4.8.0
+         * @since 4.7.1
          */
         public Builder escapeUnicode(final boolean escapeUnicode) {
             this.optionStateBuilder().value(ESCAPE_UNICODE, escapeUnicode);
@@ -186,7 +186,7 @@ public final class PropertiesConfigurationLoader extends AbstractConfigurationLo
          * Gets whether characters outside of ASCII should be escaped.
          *
          * @return whether to escape characters
-         * @since 4.8.0
+         * @since 4.7.1
          */
         public boolean escapeUnicode() {
             return this.optionState().value(ESCAPE_UNICODE);
@@ -200,7 +200,7 @@ public final class PropertiesConfigurationLoader extends AbstractConfigurationLo
          *
          * @param emitComments whether to emit comments
          * @return this builder (for chaining)
-         * @since 4.8.0
+         * @since 4.7.1
          */
         public Builder emitComments(final boolean emitComments) {
             this.optionStateBuilder().value(COMMENTS, emitComments);
@@ -211,7 +211,7 @@ public final class PropertiesConfigurationLoader extends AbstractConfigurationLo
          * Gets whether comments should be emitted by the resultant loader.
          *
          * @return whether to emit comments
-         * @since 4.8.0
+         * @since 4.7.1
          */
         public boolean emitComments() {
             return this.optionState().value(COMMENTS);
@@ -270,6 +270,9 @@ public final class PropertiesConfigurationLoader extends AbstractConfigurationLo
             this.readEntry(node, entry.toString(), start + 1, String.join(CONFIGURATE_LINE_SEPARATOR, comment), blankLine);
             comment.clear();
             blankLine = false;
+        }
+        if (!comment.isEmpty()) {
+            node.hint(FOOTER, String.join(CONFIGURATE_LINE_SEPARATOR, comment));
         }
     }
 
@@ -330,6 +333,11 @@ public final class PropertiesConfigurationLoader extends AbstractConfigurationLo
             --end;
         }
         return (line.length() - end) % 2 == 1;
+    }
+
+    @Override
+    protected boolean emitsFooter() {
+        return this.emitComments;
     }
 
     @Override

@@ -28,6 +28,7 @@ import com.github.ajalt.mordant.rendering.TextColors
 import org.spongepowered.configurate.AttributedConfigurationNode
 import org.spongepowered.configurate.ConfigurateException
 import org.spongepowered.configurate.ConfigurationNode
+import org.spongepowered.configurate.loader.AbstractConfigurationLoader
 import org.spongepowered.configurate.tool.format.Format
 import org.spongepowered.configurate.tool.format.LoaderFactory
 import org.spongepowered.configurate.tool.option.OutputOptions
@@ -78,7 +79,9 @@ class ConvertCommand : FileCommand("convert") {
     }
 
     private fun countComments(root: ConfigurationNode): Int =
-        NodeUtils.walk(root).count { NodeUtils.comment(it) != null }
+        NodeUtils.walk(root).sumOf {
+            listOfNotNull(NodeUtils.comment(it), it.ownHint(AbstractConfigurationLoader.FOOTER)).size
+        }
 
     private fun countAttributes(root: ConfigurationNode): Int =
         NodeUtils.walk(root).filterIsInstance<AttributedConfigurationNode>().sumOf {

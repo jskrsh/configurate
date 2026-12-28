@@ -113,7 +113,7 @@ inline fun <reified V : Any> ConfigurationNode.get(noinline default: () -> V): V
  * path if there is none.
  *
  * @see ConfigurationNode.require
- * @since 4.8.0
+ * @since 4.7.1
  */
 @Throws(SerializationException::class)
 inline fun <reified V : Any> ConfigurationNode.require(): V {
@@ -153,7 +153,7 @@ fun <T : Any> ConfigurationNode.getList(type: KClass<T>, default: List<T>): List
  * is none.
  *
  * @see ConfigurationNode.getList
- * @since 4.8.0
+ * @since 4.7.1
  */
 @Throws(SerializationException::class)
 inline fun <reified V : Any> ConfigurationNode.getList(): List<V> {
@@ -164,7 +164,7 @@ inline fun <reified V : Any> ConfigurationNode.getList(): List<V> {
  * Set a list on the receiver using the type parameter for its elements.
  *
  * @see ConfigurationNode.setList
- * @since 4.8.0
+ * @since 4.7.1
  */
 @Throws(SerializationException::class)
 inline fun <reified V : Any> ConfigurationNode.setList(values: List<V>?): ConfigurationNode {
@@ -174,7 +174,7 @@ inline fun <reified V : Any> ConfigurationNode.setList(values: List<V>?): Config
 /**
  * Get the child at [path] and configure it with [init].
  *
- * @since 4.8.0
+ * @since 4.7.1
  */
 fun <N : ScopedConfigurationNode<N>> N.child(vararg path: Any, init: N.() -> Unit): N {
     val child = node(*path)
@@ -186,7 +186,7 @@ fun <N : ScopedConfigurationNode<N>> N.child(vararg path: Any, init: N.() -> Uni
  * Add [value] to the end of the list in the receiver.
  *
  * @see ConfigurationNode.appendListNode
- * @since 4.8.0
+ * @since 4.7.1
  */
 @Throws(SerializationException::class)
 operator fun ConfigurationNode.plusAssign(value: Any) {

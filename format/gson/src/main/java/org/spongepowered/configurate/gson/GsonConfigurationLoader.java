@@ -339,7 +339,7 @@ public final class GsonConfigurationLoader extends AbstractConfigurationLoader<B
                 generator.setIndent(this.indent);
                 generator.setStrictness(this.lenient ? Strictness.LENIENT : Strictness.LEGACY_STRICT);
                 node.visit(GsonVisitor.INSTANCE.get(), generator);
-                writer.write(SYSTEM_LINE_SEPARATOR); // Jackson doesn't add a newline at the end of files by default
+                writer.write('\n'); // the same separator as used by Gson
             }
         } catch (final IOException ex) {
             throw ConfigurateException.wrap(node, ex);

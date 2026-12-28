@@ -84,13 +84,40 @@ final class YamlCommentCollector {
      * Collect all comments in a document.
      *
      * @param document the source of the document
-     * @param root the root node of the document
+     * @param root the root node of the document, or null if it is empty
+     * @return the collected comments
+     */
+    static YamlCommentCollector collect(final String document, final @Nullable Node root) {
+        final YamlCommentCollector collector = new YamlCommentCollector(document);
+        if (root != null) {
+            collector.visitChildren(root, Integer.MAX_VALUE);
+        }
+        return collector;
+    }
+
+    /**
+     * Get the comments that belong to a value.
+     *
      * @return comments by the key node of a map entry, or by the list item
      */
-    static Map<Node, Comment> collect(final String document, final Node root) {
-        final YamlCommentCollector collector = new YamlCommentCollector(document);
-        collector.visitChildren(root, Integer.MAX_VALUE);
-        return collector.comments;
+    Map<Node, Comment> comments() {
+        return this.comments;
+    }
+
+    /**
+     * Get the comments after the last value.
+     *
+     * @return the lines of the comments, or null if there are none
+     */
+    @Nullable String footer() {
+        return this.pending.isEmpty() ? null : text(this.pending.stream());
+    }
+
+    private static String text(final Stream<CommentToken> comments) {
+        return comments
+            .map(CommentToken::getValue)
+            .map(line -> line.startsWith(" ") ? line.substring(1) : line)
+            .collect(Collectors.joining(AbstractConfigurationLoader.CONFIGURATE_LINE_SEPARATOR));
     }
 
     private void visitChildren(final Node parent, final int limit) {
@@ -162,11 +189,7 @@ final class YamlCommentCollector {
         }
 
         if (!above.isEmpty() || !inline.isEmpty()) {
-            final String text = Stream.concat(above.stream(), inline.stream())
-                .map(CommentToken::getValue)
-                .map(line -> line.startsWith(" ") ? line.substring(1) : line)
-                .collect(Collectors.joining(AbstractConfigurationLoader.CONFIGURATE_LINE_SEPARATOR));
-            this.comments.put(first, new Comment(text, !inline.isEmpty()));
+            this.comments.put(first, new Comment(text(Stream.concat(above.stream(), inline.stream())), !inline.isEmpty()));
         }
     }
 

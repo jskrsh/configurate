@@ -210,4 +210,15 @@ class TomlConfigurationLoaderTest {
         assertEquals("c", loaded.node("character").raw());
     }
 
+    @Test
+    void testCommentsAtEnd() throws ConfigurateException {
+        final ConfigurationNode node = TomlConfigurationLoader.builder()
+            .buildAndLoadString("a = 1\n\n[b]\nc = \"\"\"\n# text\n\"\"\"\n\n# The end\n\n#   of the file\n");
+        assertEquals("The end\n  of the file", node.hint(TomlConfigurationLoader.FOOTER));
+        assertEquals("# text\n", node.node("b", "c").raw());
+
+        final List<String> saved = TomlConfigurationLoader.builder().buildAndSaveString(node).lines().toList();
+        assertEquals(List.of("", "# The end", "#   of the file"), saved.subList(saved.size() - 3, saved.size()));
+        assertEquals(-1, TomlConfigurationLoader.builder().emitComments(false).buildAndSaveString(node).indexOf("The end"));
+    }
 }

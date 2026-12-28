@@ -28,6 +28,7 @@ import org.jspecify.annotations.Nullable;
 import org.spongepowered.configurate.ConfigurateException;
 import org.spongepowered.configurate.ConfigurationNode;
 import org.spongepowered.configurate.ConfigurationOptions;
+import org.spongepowered.configurate.RepresentationHint;
 import org.spongepowered.configurate.ScopedConfigurationNode;
 import org.spongepowered.configurate.reference.ConfigurationReference;
 import org.spongepowered.configurate.util.UnmodifiableCollections;
@@ -53,6 +54,7 @@ import java.util.concurrent.Callable;
 import java.util.function.Consumer;
 import java.util.function.UnaryOperator;
 import java.util.regex.Pattern;
+import java.util.stream.Stream;
 
 /**
  * Base class for many stream-based configuration loaders. This class provides
@@ -79,6 +81,19 @@ public abstract class AbstractConfigurationLoader<N extends ScopedConfigurationN
     public static final Pattern CONFIGURATE_LINE_PATTERN = Pattern.compile(CONFIGURATE_LINE_SEPARATOR);
 
     /**
+     * The comment at the end of a document, after the last value.
+     *
+     * <p>This is set on the root node. Formats without comments ignore it.</p>
+     *
+     * @since 4.7.1
+     */
+    public static final RepresentationHint<String> FOOTER = RepresentationHint.<String>builder()
+            .identifier("configurate:footer")
+            .valueType(String.class)
+            .inheritable(false)
+            .build();
+
+    /**
      * The line separator used by the system.
      *
      * @see System#lineSeparator()
@@ -86,6 +101,10 @@ public abstract class AbstractConfigurationLoader<N extends ScopedConfigurationN
     protected static final String SYSTEM_LINE_SEPARATOR = System.lineSeparator();
 
     private static final char BYTE_ORDER_MARK = '\uFEFF';
+
+    private static final Pattern LINE_BREAK = Pattern.compile("\\R");
+
+    private static final Pattern CONTROL_CHARACTER = Pattern.compile("[\\p{Cntrl}&&[^\t]]");
 
     /**
      * The reader source for this loader.
@@ -220,19 +239,23 @@ public abstract class AbstractConfigurationLoader<N extends ScopedConfigurationN
         // only open the sink once everything has been written successfully, to not destroy an existing file
         final StringWriter writer = new StringWriter();
         try {
+            final StringWriter content = new StringWriter();
+            saveInternal(node, content);
+            final String separator = lineSeparator(content.toString());
+
             writeHeaderInternal(writer);
             if (this.headerMode != HeaderMode.NONE) {
                 final @Nullable String header = node.options().header();
                 if (header != null && !header.isEmpty()) {
-                    final Iterator<String> lines = defaultCommentHandler().toComment(CONFIGURATE_LINE_PATTERN.splitAsStream(header)).iterator();
-                    while (lines.hasNext()) {
-                        writer.write(lines.next());
-                        writer.write(SYSTEM_LINE_SEPARATOR);
-                    }
-                    writer.write(SYSTEM_LINE_SEPARATOR);
+                    writeComment(CONFIGURATE_LINE_PATTERN.splitAsStream(header), separator, writer);
+                    writer.write(separator);
                 }
             }
-            saveInternal(node, writer);
+            writer.write(content.toString());
+            final @Nullable String footer = emitsFooter() ? node.ownHint(FOOTER) : null;
+            if (footer != null) {
+                writeFooter(footer, separator, writer);
+            }
             try (Writer output = this.sink.call()) {
                 output.write(writer.toString());
             }
@@ -241,6 +264,82 @@ public abstract class AbstractConfigurationLoader<N extends ScopedConfigurationN
         } catch (final Exception ex) {
             throw new ConfigurateException(node, ex);
         }
+    }
+
+    private static String lineSeparator(final String content) {
+        return content.contains("\n") && !content.contains("\r\n") ? "\n" : SYSTEM_LINE_SEPARATOR;
+    }
+
+    private void writeComment(final Stream<String> comment, final String separator, final Writer writer) throws IOException {
+        final Iterator<String> lines = defaultCommentHandler().toComment(comment).iterator();
+        while (lines.hasNext()) {
+            writer.write(lines.next().stripTrailing());
+            writer.write(separator);
+        }
+    }
+
+    private void writeFooter(final String footer, final String separator, final StringWriter writer) throws IOException {
+        final String written = writer.toString();
+        if (!written.isEmpty() && !written.endsWith("\n")) {
+            writer.write(separator);
+        }
+        // more than one blank line could change a multi-line string at the end of the document
+        if (!written.endsWith("\n\n") && !written.endsWith("\r\n\r\n")) {
+            writer.write(separator);
+        }
+        final Stream<String> lines = LINE_BREAK.splitAsStream(footer)
+            .map(line -> " " + CONTROL_CHARACTER.matcher(line).replaceAll(""));
+        writeComment(lines, separator, writer);
+    }
+
+    /**
+     * Get the comment at the end of a document that was parsed successfully.
+     *
+     * <p>This must not be used for formats where the last value of a document
+     * can contain lines that look like a comment.</p>
+     *
+     * @param document the document to read from
+     * @param prefixes the prefixes that begin a comment
+     * @return the comment, or null if there is none
+     * @since 4.7.1
+     */
+    protected static @Nullable String readFooter(final String document, final String... prefixes) {
+        final List<String> lines = document.lines().map(String::strip).toList();
+        int start = lines.size();
+        while (start > 0 && (lines.get(start - 1).isEmpty() || isComment(lines.get(start - 1), prefixes))) {
+            --start;
+        }
+
+        final List<String> comment = lines.subList(start, lines.size()).stream()
+            .filter(line -> !line.isEmpty())
+            .map(line -> stripPrefix(line, prefixes))
+            .toList();
+        return comment.isEmpty() ? null : String.join(CONFIGURATE_LINE_SEPARATOR, comment);
+    }
+
+    private static boolean isComment(final String line, final String... prefixes) {
+        return Stream.of(prefixes).anyMatch(line::startsWith);
+    }
+
+    private static String stripPrefix(final String line, final String... prefixes) {
+        final String text = Stream.of(prefixes)
+            .filter(line::startsWith)
+            .findFirst()
+            .map(prefix -> line.substring(prefix.length()))
+            .orElse(line);
+        return text.startsWith(" ") ? text.substring(1) : text;
+    }
+
+    /**
+     * Get whether the {@link #FOOTER} of a node will be written at the end of
+     * the document, using the {@link #defaultCommentHandler()}.
+     *
+     * @return whether to write the footer
+     * @since 4.7.1
+     */
+    @ForOverride
+    protected boolean emitsFooter() {
+        return false;
     }
 
     /**

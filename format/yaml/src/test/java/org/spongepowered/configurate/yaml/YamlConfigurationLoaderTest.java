@@ -363,4 +363,18 @@ class YamlConfigurationLoaderTest {
         }
     }
 
+    @Test
+    void testCommentsAtEnd() throws ConfigurateException {
+        for (final String content : List.of(
+            "# Header\n\na: 1 # inline\nb:\n- 1\n\n# The end\n#\n#   of the file\n",
+            "a: |+\n  text\n\n# The end\n"
+        )) {
+            final ConfigurationNode node = YamlConfigurationLoader.builder().buildAndLoadString(content);
+            assertEquals(content, YamlConfigurationLoader.builder().nodeStyle(NodeStyle.BLOCK).buildAndSaveString(node));
+        }
+
+        final ConfigurationNode nested = YamlConfigurationLoader.builder().buildAndLoadString("a:\n  b: |\n    # text\n  # The end\n");
+        assertEquals("# text\n", nested.node("a", "b").raw());
+        assertEquals("The end", nested.hint(YamlConfigurationLoader.FOOTER));
+    }
 }

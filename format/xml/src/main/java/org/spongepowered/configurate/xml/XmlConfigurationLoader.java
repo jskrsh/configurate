@@ -554,8 +554,8 @@ public final class XmlConfigurationLoader extends AbstractConfigurationLoader<At
 
         // read out the child nodes
         final List<Node> children = new ArrayList<>();
+        final StringBuilder comment = new StringBuilder();
         if (from.hasChildNodes()) {
-            final StringBuilder comment = new StringBuilder();
             final NodeList childNodes = from.getChildNodes();
             for (int i = 0; i < childNodes.getLength(); i++) {
                 final Node child = childNodes.item(i);
@@ -593,6 +593,11 @@ public final class XmlConfigurationLoader extends AbstractConfigurationLoader<At
             to.raw(Collections.emptyMap());
         } else {
             to.raw(Collections.emptyList());
+        }
+
+        // whatever is left follows the last child
+        if (comment.length() > 0) {
+            to.hint(FOOTER, comment.toString());
         }
 
         // read out the elements
@@ -650,10 +655,14 @@ public final class XmlConfigurationLoader extends AbstractConfigurationLoader<At
         if (node instanceof CommentedConfigurationNodeIntermediary<?> commentedConfigurationNodeIntermediary) {
             final @Nullable String comment = commentedConfigurationNodeIntermediary.comment();
             if (comment != null) {
-                return doc.createComment(" " + comment.trim() + " ");
+                return createCommentNode(doc, comment);
             }
         }
         return null;
+    }
+
+    private static Node createCommentNode(final Document doc, final String comment) {
+        return doc.createComment(" " + comment.trim() + " ");
     }
 
     private Element writeNode(final Document document, final ConfigurationNode node, final @Nullable String forcedTag) {
@@ -688,6 +697,11 @@ public final class XmlConfigurationLoader extends AbstractConfigurationLoader<At
             }
         } else {
             element.appendChild(document.createTextNode(Objects.toString(node.rawScalar())));
+        }
+
+        final @Nullable String footer = node.ownHint(FOOTER);
+        if (footer != null && (node.isMap() || node.isList())) { // additional whitespace would change a scalar
+            element.appendChild(createCommentNode(document, footer));
         }
 
         return element;

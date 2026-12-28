@@ -208,4 +208,14 @@ class XmlConfigurationLoaderTest {
         assertThrows(ParsingException.class, () -> XmlConfigurationLoader.builder().buildAndLoadString("<r>"));
     }
 
+    @Test
+    void testCommentsAtEnd() throws ConfigurateException {
+        final ConfigurationNode node = XmlConfigurationLoader.builder()
+            .buildAndLoadString("<r><a><b>1</b><!-- nested --></a><!-- The end --></r>");
+        final ConfigurationNode loaded = XmlConfigurationLoader.builder()
+            .buildAndLoadString(XmlConfigurationLoader.builder().buildAndSaveString(node));
+        assertEquals("The end", loaded.hint(XmlConfigurationLoader.FOOTER));
+        assertEquals("nested", loaded.node("a").hint(XmlConfigurationLoader.FOOTER));
+        assertEquals(node.raw(), loaded.raw());
+    }
 }

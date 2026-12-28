@@ -23,7 +23,7 @@ import java.util.Map;
  * How lists that are present in both nodes are handled when merging.
  *
  * @see ConfigurationNode#mergeFrom(ConfigurationNode, ListMergeStrategy)
- * @since 4.8.0
+ * @since 4.7.1
  */
 public enum ListMergeStrategy {
 

@@ -25,7 +25,7 @@ import org.spongepowered.configurate.loader.ConfigurationLoader
 /**
  * Support data classes annotated with `@ConfigSerializable` in nodes of the created loader.
  *
- * @since 4.8.0
+ * @since 4.7.1
  */
 fun <T : AbstractConfigurationLoader.Builder<T, *>> T.dataClasses(): T {
     return defaultOptions { options -> options.dataClasses() }
@@ -38,7 +38,7 @@ fun <T : AbstractConfigurationLoader.Builder<T, *>> T.dataClasses(): T {
  * not have an empty value.
  *
  * @see ConfigurationLoader.load
- * @since 4.8.0
+ * @since 4.7.1
  */
 @Throws(ConfigurateException::class)
 inline fun <reified T : Any> ConfigurationLoader<*>.loadAs(): T? {
@@ -49,7 +49,7 @@ inline fun <reified T : Any> ConfigurationLoader<*>.loadAs(): T? {
  * Save a [value]. Existing content is loaded first, so comments and unknown keys are kept.
  *
  * @see ConfigurationLoader.save
- * @since 4.8.0
+ * @since 4.7.1
  */
 @Throws(ConfigurateException::class)
 inline fun <reified T : Any> ConfigurationLoader<*>.save(value: T) {

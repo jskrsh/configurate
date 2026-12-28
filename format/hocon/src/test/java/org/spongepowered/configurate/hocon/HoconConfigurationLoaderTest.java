@@ -458,4 +458,11 @@ class HoconConfigurationLoaderTest {
         assertEquals("date=\"2024-01-02\"", HoconConfigurationLoader.builder().buildAndSaveString(node).strip());
     }
 
+    @Test
+    void testCommentsAtEnd() throws ConfigurateException {
+        final ConfigurationNode node = HoconConfigurationLoader.builder()
+            .buildAndLoadString("# Header\n\na = 1 # inline\n\n# The end\n//   of the file\n");
+        assertEquals("The end\n  of the file", node.hint(HoconConfigurationLoader.FOOTER));
+        assertEquals("# Header\n\n# inline\na=1\n\n# The end\n#   of the file\n", HoconConfigurationLoader.builder().buildAndSaveString(node));
+    }
 }

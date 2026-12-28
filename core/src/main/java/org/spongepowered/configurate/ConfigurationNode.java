@@ -1224,7 +1224,7 @@ public interface ConfigurationNode {
      * @param other the node to merge values from
      * @param lists how to handle lists that are present in both nodes
      * @return this node
-     * @since 4.8.0
+     * @since 4.7.1
      */
     default ConfigurationNode mergeFrom(final ConfigurationNode other, final ListMergeStrategy lists) {
         requireNonNull(lists, "lists");
@@ -1244,7 +1244,7 @@ public interface ConfigurationNode {
      * the stream.</p>
      *
      * @return a stream of nodes
-     * @since 4.8.0
+     * @since 4.7.1
      */
     default Stream<? extends ConfigurationNode> walk() {
         final Collection<? extends ConfigurationNode> children = this.isMap() ? this.childrenMap().values() : this.childrenList();

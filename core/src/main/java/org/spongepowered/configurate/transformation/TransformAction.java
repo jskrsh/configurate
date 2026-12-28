@@ -76,7 +76,7 @@ public interface TransformAction {
      *
      * @param newPath the new path, starting at the root of the transformation
      * @return new action
-     * @since 4.8.0
+     * @since 4.7.1
      */
     static TransformAction move(final NodePath newPath) {
         final NodePath target = newPath.copy();
@@ -90,7 +90,7 @@ public interface TransformAction {
      * @param oldDefault the previous default value
      * @param newDefault the new default value
      * @return new action
-     * @since 4.8.0
+     * @since 4.7.1
      */
     static TransformAction replaceDefault(final Object oldDefault, final Object newDefault) {
         return (path, value) -> {

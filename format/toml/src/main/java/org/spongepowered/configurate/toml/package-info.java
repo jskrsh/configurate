@@ -17,8 +17,8 @@
 /**
  * Configuration loader for the <a href="https://toml.io">TOML</a> format.
  *
- * <p>Comments are preserved when they are attached to a value. Free-standing
- * comments, other than the header, are discarded.</p>
+ * <p>Comments are preserved, and belong to the value below them. Comments after
+ * the last value are kept at the end of the file.</p>
  */
 @NullMarked
 package org.spongepowered.configurate.toml;

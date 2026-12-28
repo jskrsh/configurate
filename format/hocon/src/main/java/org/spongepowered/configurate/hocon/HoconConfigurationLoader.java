@@ -298,6 +298,7 @@ public final class HoconConfigurationLoader extends AbstractConfigurationLoader<
         for (Map.Entry<String, ConfigValue> ent : hoconConfig.root().entrySet()) {
             line = readConfigValue(ent.getValue(), ent.getKey(), node.node(ent.getKey()), lines, line);
         }
+        node.hint(FOOTER, readFooter(document.toString(), "#", "//"));
     }
 
     private static ParsingException parseError(final ConfigurationNode node, final String document, final ConfigException ex) {
@@ -404,6 +405,11 @@ public final class HoconConfigurationLoader extends AbstractConfigurationLoader<
     private static boolean isComment(final String line) {
         final String text = line.strip();
         return text.startsWith("#") || text.startsWith("//");
+    }
+
+    @Override
+    protected boolean emitsFooter() {
+        return this.render.getComments();
     }
 
     @Override
