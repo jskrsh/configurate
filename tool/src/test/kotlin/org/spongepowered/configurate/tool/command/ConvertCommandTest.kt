@@ -50,6 +50,18 @@ class ConvertCommandTest {
     }
 
     @Test
+    fun `splits keys of properties files`(@TempDir directory: Path) {
+        val file = directory.resolve("server.properties")
+        val output = directory.resolve("server.yml")
+        file.writeText("query.port=25565\n")
+
+        ConvertCommand()
+            .test(listOf("--to", "yaml", "--key-separator", ".", "-o", "$output", "$file"))
+
+        assertEquals("query:\n  port: '25565'", output.readText().trim())
+    }
+
+    @Test
     fun `keeps binary values`(@TempDir directory: Path) {
         val file = directory.resolve("config.yml")
         file.writeText("data: !!binary AQID\n")

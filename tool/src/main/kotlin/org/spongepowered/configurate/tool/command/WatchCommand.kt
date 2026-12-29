@@ -25,6 +25,7 @@ import java.nio.file.FileSystems
 import java.nio.file.Path
 import java.nio.file.StandardWatchEventKinds
 import java.nio.file.WatchKey
+import java.nio.file.WatchService
 import org.spongepowered.configurate.ConfigurationNode
 import org.spongepowered.configurate.tool.ToolConstants
 import org.spongepowered.configurate.tool.util.CompareUtils
@@ -47,10 +48,13 @@ class WatchCommand : FileCommand("watch") {
                 StandardWatchEventKinds.ENTRY_MODIFY,
             )
             echo("Watching $file, press Ctrl+C to stop")
-            generateSequence { service.take() }
-                .filter { isChanged(it, target.fileName) }
-                .fold(initial) { previous, _ -> reload(previous) }
+            watch(service, target.fileName, initial)
         }
+    }
+
+    private tailrec fun watch(service: WatchService, name: Path, previous: ConfigurationNode) {
+        val current = if (isChanged(service.take(), name)) reload(previous) else previous
+        watch(service, name, current)
     }
 
     private fun isChanged(key: WatchKey, name: Path): Boolean {

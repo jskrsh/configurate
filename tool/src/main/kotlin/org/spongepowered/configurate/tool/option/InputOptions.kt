@@ -17,6 +17,7 @@
 package org.spongepowered.configurate.tool.option
 
 import com.github.ajalt.clikt.parameters.groups.OptionGroup
+import com.github.ajalt.clikt.parameters.options.check
 import com.github.ajalt.clikt.parameters.options.default
 import com.github.ajalt.clikt.parameters.options.option
 import com.github.ajalt.clikt.parameters.types.enum
@@ -32,4 +33,8 @@ class InputOptions : OptionGroup(name = "Input options") {
         option("--header-mode", help = "How to handle the header of the input")
             .enum<HeaderMode> { it.name.lowercase() }
             .default(HeaderMode.PRESERVE)
+
+    val keySeparator by
+        option("--key-separator", help = "Text that splits keys in properties files, such as .")
+            .check("must not be empty") { it.isNotEmpty() }
 }

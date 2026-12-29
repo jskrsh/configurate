@@ -64,7 +64,8 @@ class ConvertCommand : FileCommand("convert") {
     private fun findLosses(source: ConfigurationNode, text: String): List<String> {
         val converted =
             try {
-                LoaderFactory.builder(target, input.headerMode).buildAndLoadString(text)
+                LoaderFactory.builder(target, input.headerMode, input.keySeparator)
+                    .buildAndLoadString(text)
             } catch (e: ConfigurateException) {
                 return listOf(TextColors.red("The result can not be loaded again: ${e.message}"))
             }

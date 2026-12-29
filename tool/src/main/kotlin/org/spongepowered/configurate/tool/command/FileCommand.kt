@@ -60,7 +60,8 @@ abstract class FileCommand(name: String) : CliktCommand(name) {
     protected fun parse(file: Path, text: String): ConfigurationNode {
         val format = formatOf(file)
         return try {
-            LoaderFactory.builder(format, input.headerMode).buildAndLoadString(text)
+            LoaderFactory.builder(format, input.headerMode, input.keySeparator)
+                .buildAndLoadString(text)
         } catch (e: ConfigurateException) {
             val error = findErrorWithoutHeader(format, text) ?: e
             throw CliktError(PrintUtils.error(file, text, error), error)
@@ -74,7 +75,13 @@ abstract class FileCommand(name: String) : CliktCommand(name) {
     ): String {
         val indent = output.indent ?: format.defaultIndent
         return try {
-            LoaderFactory.builder(format, input.headerMode, indent, output.style)
+            LoaderFactory.builder(
+                    format,
+                    input.headerMode,
+                    input.keySeparator,
+                    indent,
+                    output.style,
+                )
                 .buildAndSaveString(node)
         } catch (e: ConfigurateException) {
             throw CliktError("Could not save as ${format.name}: ${e.message}", e)
@@ -90,7 +97,8 @@ abstract class FileCommand(name: String) : CliktCommand(name) {
 
     private fun findErrorWithoutHeader(format: Format, text: String): ConfigurateException? =
         try {
-            LoaderFactory.builder(format, HeaderMode.PRESET).buildAndLoadString(text)
+            LoaderFactory.builder(format, HeaderMode.PRESET, input.keySeparator)
+                .buildAndLoadString(text)
             null
         } catch (e: ConfigurateException) {
             e

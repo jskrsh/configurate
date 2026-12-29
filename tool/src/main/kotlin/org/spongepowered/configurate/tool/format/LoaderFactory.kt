@@ -30,6 +30,7 @@ object LoaderFactory {
     fun builder(
         format: Format,
         headerMode: HeaderMode,
+        keySeparator: String? = null,
         indent: Int = format.defaultIndent,
         style: NodeStyle? = null,
     ): AbstractConfigurationLoader.Builder<*, *> =
@@ -43,6 +44,9 @@ object LoaderFactory {
             Format.HOCON -> HoconConfigurationLoader.builder().headerMode(headerMode).indent(indent)
             Format.TOML -> TomlConfigurationLoader.builder().headerMode(headerMode).indent(indent)
             Format.XML -> XmlConfigurationLoader.builder().headerMode(headerMode).indent(indent)
-            Format.PROPERTIES -> PropertiesConfigurationLoader.builder().headerMode(headerMode)
+            Format.PROPERTIES ->
+                PropertiesConfigurationLoader.builder()
+                    .headerMode(headerMode)
+                    .keySeparator(keySeparator)
         }
 }
