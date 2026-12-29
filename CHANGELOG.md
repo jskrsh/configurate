@@ -1,5 +1,16 @@
 # Changelog
 
+## 4.7.2
+
+- Added `replaceValues` to loaders, to change single values without rewriting the rest of a file (not for HOCON, XML and Jackson)
+- Added `ConfigurateException#errors` to get all errors of a file at once, including those in lists and maps
+- Fixed options of a loader builder being ignored if they are changed after the first `build`
+- Fixed binary values being written as `[B@...` when converting to other formats, they are now saved as Base64
+- Fixed comments before a closing brace in HOCON files getting lost
+- Fixed comments after the root element in XML files getting lost
+- YAML: Blank lines are now kept when saving
+- CLI: Added `--key-separator` to split the keys of `.properties` files
+
 ## 4.7.1
 
 - Added support for `.properties` files
