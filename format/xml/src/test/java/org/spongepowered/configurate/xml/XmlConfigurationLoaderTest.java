@@ -219,4 +219,17 @@ class XmlConfigurationLoaderTest {
         assertEquals(node.raw(), loaded.raw());
     }
 
+    @Test
+    void testCommentsAfterRoot() throws ConfigurateException {
+        final ConfigurationNode node = XmlConfigurationLoader.builder()
+            .buildAndLoadString("<!-- Header --><r><a>1</a><!-- inside --></r><!-- after --><!-- last -->");
+        assertEquals("Header", node.options().header());
+        assertEquals("inside\nafter\nlast", node.hint(XmlConfigurationLoader.FOOTER));
+
+        final ConfigurationNode loaded = XmlConfigurationLoader.builder()
+            .buildAndLoadString(XmlConfigurationLoader.builder().buildAndSaveString(node));
+        assertEquals("inside\nafter\nlast", loaded.hint(XmlConfigurationLoader.FOOTER));
+        assertEquals(node.raw(), loaded.raw());
+    }
+
 }

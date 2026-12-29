@@ -455,18 +455,23 @@ public final class XmlConfigurationLoader extends AbstractConfigurationLoader<At
                 throw new ParsingException(-1, -1, null, null, e);
             }
 
+            @Nullable AttributedConfigurationNode root = null;
             final NodeList children = document.getChildNodes();
             for (int i = 0; i < children.getLength(); ++i) {
                 final Node child = children.item(i);
-                if (child.getNodeType() == Node.COMMENT_NODE) {
-                    if (this.headerMode != HeaderMode.PRESET) {
-                        options = options.header(this.unwrapHeader(child.getTextContent().trim()));
-                    }
-                } else if (child.getNodeType() == Node.ELEMENT_NODE) {
-                    final AttributedConfigurationNode node = this.createNode(options);
-                    this.readElement(child, node);
-                    return node;
+                if (child.getNodeType() == Node.ELEMENT_NODE) {
+                    root = this.createNode(options);
+                    this.readElement(child, root);
+                } else if (child.getNodeType() == Node.COMMENT_NODE && root != null) {
+                    final String comment = child.getTextContent().trim();
+                    final @Nullable String footer = root.ownHint(FOOTER);
+                    root.hint(FOOTER, footer == null ? comment : footer + CONFIGURATE_LINE_SEPARATOR + comment);
+                } else if (child.getNodeType() == Node.COMMENT_NODE && this.headerMode != HeaderMode.PRESET) {
+                    options = options.header(this.unwrapHeader(child.getTextContent().trim()));
                 }
+            }
+            if (root != null) {
+                return root;
             }
             // empty document, fall through
         } catch (final FileNotFoundException | NoSuchFileException e) {
