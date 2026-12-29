@@ -436,8 +436,8 @@ public abstract class AbstractConfigurationLoader<N extends ScopedConfigurationN
          * @since 4.2.0
          */
         protected OptionState.Builder optionStateBuilder() {
+            this.optionState = null;
             if (this.optionBuilder == null) {
-                this.optionState = null;
                 this.optionBuilder = this.optionSchema().stateBuilder()
                         .values(ValueSource.systemProperty(CONFIGURATE_PREFIX))
                         .values(ValueSource.environmentVariable(CONFIGURATE_PREFIX));
