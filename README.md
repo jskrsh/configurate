@@ -25,7 +25,7 @@ repositories {
 }
 
 dependencies {
-    implementation("com.jskrsh.configurate:configurate-yaml:4.7.2")
+    implementation("com.jskrsh.configurate:configurate-yaml:4.7.3")
 }
 ```
 
@@ -43,7 +43,7 @@ dependencies {
     <dependency>
         <groupId>com.jskrsh.configurate</groupId>
         <artifactId>configurate-yaml</artifactId>
-        <version>4.7.2</version>
+        <version>4.7.3</version>
     </dependency>
 </dependencies>
 ```

@@ -82,6 +82,17 @@ abstract class AbstractCommentedConfigurationNode<N extends CommentedConfigurati
     }
 
     @Override
+    public N overwriteFrom(final ConfigurationNode other) {
+        if (!this.virtual() && other instanceof CommentedConfigurationNodeIntermediary<?> commented) {
+            final @Nullable String otherComment = commented.comment();
+            if (otherComment != null) {
+                commentIfAbsent(otherComment);
+            }
+        }
+        return super.overwriteFrom(other);
+    }
+
+    @Override
     public boolean equals(final Object o) {
         if (this == o) {
             return true;

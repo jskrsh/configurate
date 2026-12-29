@@ -1236,6 +1236,60 @@ public interface ConfigurationNode {
     }
 
     /**
+     * Set all the values from the given node in this node, and keep the values
+     * that are only present in this node.
+     *
+     * <p>Map keys will be merged. If both nodes are lists that only contain
+     * maps, the entries with the same index will be merged, and additional
+     * entries are added at the end. Any other list, as well as scalar values,
+     * will be replaced.</p>
+     *
+     * <p>Empty strings, lists and maps do not replace an existing value.
+     * Existing comments and representation hints will be kept.</p>
+     *
+     * @param other the node to take values from
+     * @return this node
+     * @see #mergeFrom(ConfigurationNode) to keep existing values instead
+     * @since 4.7.3
+     */
+    default ConfigurationNode overwriteFrom(final ConfigurationNode other) {
+        if (other == this || other.virtual()) {
+            return this;
+        }
+        if (this.virtual()) {
+            return this.from(other);
+        }
+        if (other.isNull() || (other.empty() && !this.isNull())) {
+            return this;
+        }
+
+        if (other.isMap()) {
+            if (!this.isMap()) {
+                this.raw(Map.of());
+            }
+            for (final Map.Entry<Object, ? extends ConfigurationNode> entry : other.childrenMap().entrySet()) {
+                this.node(entry.getKey()).overwriteFrom(entry.getValue());
+            }
+        } else if (other.isList()) {
+            if (!ListMergeStrategy.isListOfMaps(this) || !ListMergeStrategy.isListOfMaps(other)) {
+                this.raw(List.of());
+            }
+            final int existing = this.childrenList().size();
+            final List<? extends ConfigurationNode> entries = other.childrenList();
+            for (int i = 0; i < entries.size(); ++i) {
+                if (i < existing) {
+                    this.node(i).overwriteFrom(entries.get(i));
+                } else {
+                    this.appendListNode().from(entries.get(i));
+                }
+            }
+        } else {
+            this.raw(other.raw());
+        }
+        return this;
+    }
+
+    /**
      * Get this node and all nodes below it, with every parent before its
      * children.
      *

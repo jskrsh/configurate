@@ -80,4 +80,18 @@ class CommentedConfigurationNodeImplTest {
         assertEquals("always", target.node("no-parent", "child").comment());
     }
 
+    @Test
+    void testOverwriteKeepsExistingComments() {
+        final CommentedConfigurationNode source = CommentedConfigurationNode.root();
+        final CommentedConfigurationNode target = CommentedConfigurationNode.root();
+        source.node("existing").raw("new").comment("other");
+        source.node("missing").raw("new").comment("added");
+        target.node("existing").raw("old").comment("kept");
+
+        target.overwriteFrom(source);
+        assertEquals("new", target.node("existing").raw());
+        assertEquals("kept", target.node("existing").comment());
+        assertEquals("added", target.node("missing").comment());
+    }
+
 }

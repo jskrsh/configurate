@@ -65,7 +65,7 @@ public enum ListMergeStrategy {
         }
     }
 
-    private static boolean isListOfMaps(final ConfigurationNode node) {
+    static boolean isListOfMaps(final ConfigurationNode node) {
         final List<? extends ConfigurationNode> children = node.childrenList();
         return !children.isEmpty() && children.stream().allMatch(ConfigurationNode::isMap);
     }

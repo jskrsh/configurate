@@ -250,20 +250,24 @@ class YamlConfigurationLoaderTest {
     @Test
     void testAmbiguousValuesAreStrings() throws ConfigurateException {
         final String content = """
-            on: yes
             time: 12:30
             mode: '010'
             date: 2024-01-01
-            country: no
             quoted: 'off'
             """;
         final ConfigurationNode node = YamlConfigurationLoader.builder().buildAndLoadString(content);
-        assertTrue(node.node("on").getBoolean());
         assertEquals("12:30", node.node("time").raw());
         assertEquals(10, YamlConfigurationLoader.builder().buildAndLoadString("mode: 010").node("mode").getInt());
         assertEquals("2024-01-01", node.node("date").raw());
-        assertEquals("no", node.node("country").getString());
         assertEquals(content, reload(content));
+    }
+
+    @Test
+    void testBooleanWords() throws ConfigurateException {
+        final ConfigurationNode node = YamlConfigurationLoader.builder()
+            .buildAndLoadString("on: [yes, No, on, OFF, true, 'yes', null, y]");
+
+        assertEquals(Map.of("on", List.of(true, false, true, false, true, "yes", "y")), node.raw());
     }
 
     @Test

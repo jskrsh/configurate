@@ -1,5 +1,12 @@
 # Changelog
 
+## 4.7.3
+
+- Added `ConfigurationNode#overwriteFrom` to merge another node into a node, with the values of the other node taking priority
+- Properties: Files that aren't valid UTF-8 are now read as ISO-8859-1 instead of failing, and saved as UTF-8
+- YAML: `yes`, `no`, `on` and `off` are booleans again when used as values without quotes, keys stay strings (breaking)
+- Kotlin: Added `transform` to change nodes in a `ConfigurationTransformation` without moving them
+
 ## 4.7.2
 
 - Added `replaceValues` to loaders, to change single values without rewriting the rest of a file (not for HOCON, XML and Jackson)

@@ -35,6 +35,11 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.StringReader;
 import java.io.Writer;
+import java.nio.ByteBuffer;
+import java.nio.charset.CharacterCodingException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.HashSet;
@@ -52,6 +57,9 @@ import java.util.regex.Pattern;
  * <p>All values are strings. By default every key is a direct child of the root
  * node, even if it contains dots. See {@link Builder#keySeparator(String)} to
  * load keys as nested nodes.</p>
+ *
+ * <p>Files that aren't valid UTF-8 are read as ISO-8859-1, like
+ * {@link java.util.PropertyResourceBundle} does. They are saved as UTF-8.</p>
  *
  * @since 4.7.1
  */
@@ -142,6 +150,21 @@ public final class PropertiesConfigurationLoader extends AbstractConfigurationLo
         @Override
         protected OptionSchema optionSchema() {
             return SCHEMA;
+        }
+
+        @Override
+        public Builder path(final Path path) {
+            super.path(path);
+            final Path absPath = path.toAbsolutePath();
+            return this.source(() -> new BufferedReader(new StringReader(decode(Files.readAllBytes(absPath)))));
+        }
+
+        private static String decode(final byte[] content) {
+            try {
+                return StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(content)).toString();
+            } catch (final CharacterCodingException ex) {
+                return new String(content, StandardCharsets.ISO_8859_1);
+            }
         }
 
         /**

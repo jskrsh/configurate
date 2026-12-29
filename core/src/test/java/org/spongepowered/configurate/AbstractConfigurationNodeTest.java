@@ -648,6 +648,49 @@ class AbstractConfigurationNodeTest {
     }
 
     @Test
+    void testOverwrite() throws SerializationException {
+        final BasicConfigurationNode root = BasicConfigurationNode.root();
+        root.set(Map.of(
+            "port", 1,
+            "kept", "a",
+            "section", Map.of("a", 1, "b", 2),
+            "servers", List.of(Map.of("port", 1, "host", "localhost"), Map.of("port", 2)),
+            "names", List.of("a", "b"),
+            "type", "scalar"
+        ));
+        final BasicConfigurationNode other = BasicConfigurationNode.root();
+        other.set(Map.of(
+            "port", 2,
+            "section", Map.of("b", 3),
+            "servers", List.of(Map.of("port", 3)),
+            "names", List.of("c"),
+            "type", Map.of("now", "a map"),
+            "missing", List.of()
+        ));
+
+        root.overwriteFrom(other);
+        assertEquals(Map.of(
+            "port", 2,
+            "kept", "a",
+            "section", Map.of("a", 1, "b", 3),
+            "servers", List.of(Map.of("port", 3, "host", "localhost"), Map.of("port", 2)),
+            "names", List.of("c"),
+            "type", Map.of("now", "a map"),
+            "missing", List.of()
+        ), root.raw());
+    }
+
+    @Test
+    void testOverwriteIgnoresEmptyValues() throws SerializationException {
+        final BasicConfigurationNode root = BasicConfigurationNode.root();
+        root.set(Map.of("string", "a", "list", List.of(1), "map", Map.of("a", 1)));
+        final BasicConfigurationNode other = BasicConfigurationNode.root();
+        other.set(Map.of("string", "", "list", List.of(), "map", Map.of()));
+
+        assertEquals(root.copy(), root.overwriteFrom(other));
+    }
+
+    @Test
     void testWalk() {
         final BasicConfigurationNode root = BasicConfigurationNode.root();
         root.node("a").raw("x");

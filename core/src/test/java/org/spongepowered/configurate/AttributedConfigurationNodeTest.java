@@ -62,4 +62,16 @@ class AttributedConfigurationNodeTest {
         assertEquals(Map.of("a", "user", "b", "default"), node.attributes());
     }
 
+    @Test
+    void testOverwriteReplacesAttributes() {
+        final AttributedConfigurationNode node = AttributedConfigurationNode.root("custom")
+            .addAttribute("a", "old")
+            .addAttribute("b", "kept");
+        final AttributedConfigurationNode other = AttributedConfigurationNode.root("other").addAttribute("a", "new");
+        node.overwriteFrom(other);
+
+        assertEquals("custom", node.tagName());
+        assertEquals(Map.of("a", "new", "b", "kept"), node.attributes());
+    }
+
 }

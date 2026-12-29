@@ -41,7 +41,6 @@ import org.yaml.snakeyaml.nodes.Node;
 
 import java.io.BufferedReader;
 import java.io.IOException;
-import java.io.StringReader;
 import java.io.StringWriter;
 import java.io.Writer;
 import java.math.BigInteger;
@@ -110,7 +109,7 @@ public final class YamlConfigurationLoader extends AbstractConfigurationLoader<C
      *
      * <p>This is set for all strings that aren't plain when loading, and for
      * plain strings that other parsers might read as a different type, such as
-     * {@code yes}. It only applies to string values. If a string can't be
+     * {@code 12:30}. It only applies to string values. If a string can't be
      * represented in the chosen style, another one will be used. Without a
      * style, one is chosen based on the contents of the string.</p>
      *
@@ -335,7 +334,7 @@ public final class YamlConfigurationLoader extends AbstractConfigurationLoader<C
 
         final YamlConstructor constructor = new YamlConstructor(this.loaderOpts);
         try {
-            final @Nullable Node root = this.createYaml(constructor).compose(new StringReader(document.toString()));
+            final @Nullable Node root = this.compose(document.toString());
             if (root != null) {
                 YamlDocumentChecker.check(root);
             }
@@ -380,12 +379,16 @@ public final class YamlConfigurationLoader extends AbstractConfigurationLoader<C
 
         final YamlConstructor constructor = new YamlConstructor(this.loaderOpts);
         try {
-            final Node root = this.createYaml(constructor).compose(new StringReader(document));
+            final Node root = this.compose(document);
             constructor.mergeKeys(root);
             return YamlValueReplacer.replace(document, path -> constructor.findScalar(root, path), literals);
         } catch (final YAMLException ex) {
             throw new ConfigurateException(ex);
         }
+    }
+
+    private @Nullable Node compose(final String document) {
+        return new YamlComposer(document, new YamlResolver(), this.loaderOpts).getSingleNode();
     }
 
     private Yaml createYaml(final YamlConstructor constructor) {

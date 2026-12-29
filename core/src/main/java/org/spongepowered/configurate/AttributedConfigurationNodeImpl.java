@@ -143,6 +143,14 @@ class AttributedConfigurationNodeImpl extends AbstractCommentedConfigurationNode
     }
 
     @Override
+    public AttributedConfigurationNode overwriteFrom(final ConfigurationNode other) {
+        if (!this.virtual() && other instanceof AttributedConfigurationNode node) {
+            node.attributes().forEach(this::addAttribute);
+        }
+        return super.overwriteFrom(other);
+    }
+
+    @Override
     protected AttributedConfigurationNodeImpl copy(final @Nullable AttributedConfigurationNodeImpl parent) {
         final AttributedConfigurationNodeImpl copy = new AttributedConfigurationNodeImpl(this.tagName, parent, this);
         copy.attributes.putAll(this.attributes);

@@ -21,6 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.spongepowered.configurate.CommentedConfigurationNode;
 import org.spongepowered.configurate.ConfigurateException;
 import org.spongepowered.configurate.ConfigurationNode;
@@ -29,6 +30,9 @@ import org.spongepowered.configurate.loader.ParsingException;
 
 import java.io.IOException;
 import java.io.StringReader;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
@@ -182,6 +186,20 @@ class PropertiesConfigurationLoaderTest {
             .replaceValues("a.b=1\n", Map.of(NodePath.path("a", "b"), "2")));
         assertThrows(ConfigurateException.class, () -> loader.replaceValues(content, Map.of(NodePath.path("port"), "x")));
         assertThrows(ConfigurateException.class, () -> loader.replaceValues("a=1\na=2\n", Map.of(NodePath.path("a"), "x")));
+    }
+
+    @Test
+    void testFilesThatAreNotUtf8(final @TempDir Path tempDir) throws IOException {
+        final Path file = tempDir.resolve("test.properties");
+        Files.writeString(file, "motd=\u00a7aHello\n", StandardCharsets.ISO_8859_1);
+        final PropertiesConfigurationLoader loader = PropertiesConfigurationLoader.builder().path(file).build();
+
+        final CommentedConfigurationNode node = loader.load();
+        assertEquals("\u00a7aHello", node.node("motd").raw());
+
+        loader.save(node);
+        assertEquals("\u00a7aHello", loader.load().node("motd").raw());
+        assertEquals("motd=\u00a7aHello", Files.readString(file).strip());
     }
 
 }

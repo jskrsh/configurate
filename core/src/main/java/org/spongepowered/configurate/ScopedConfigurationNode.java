@@ -107,6 +107,15 @@ public interface ScopedConfigurationNode<N extends ScopedConfigurationNode<N>> e
      * {@inheritDoc}
      */
     @Override
+    default N overwriteFrom(final ConfigurationNode other) {
+        ConfigurationNode.super.overwriteFrom(other);
+        return this.self();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
     default Stream<N> walk() {
         final Collection<N> children = this.isMap() ? this.childrenMap().values() : this.childrenList();
         return Stream.concat(Stream.of(this.self()), children.stream().flatMap(child -> child.walk()));

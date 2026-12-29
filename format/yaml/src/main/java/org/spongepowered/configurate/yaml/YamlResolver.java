@@ -26,13 +26,12 @@ import java.util.regex.Pattern;
  * Determines the type of plain scalars.
  *
  * <p>YAML 1.1 has some surprising types, which have been removed in YAML 1.2:
- * {@code on} and {@code no} are booleans, {@code 12:30} is the number 750, and
- * {@code 010} is the number 8. These values, as well as dates, are read as
- * strings instead, so they are kept as they have been written.</p>
+ * {@code 12:30} is the number 750, and {@code 010} is the number 8. These
+ * values, as well as dates, are read as strings instead, so they are kept as
+ * they have been written.</p>
  */
 final class YamlResolver extends Resolver {
 
-    private static final Pattern BOOLEAN = Pattern.compile("true|True|TRUE|false|False|FALSE");
     private static final Pattern INTEGER = Pattern.compile("[-+]?(?:0|[1-9][0-9_]*|0b_*[01][01_]*|0x_*[0-9a-fA-F][0-9a-fA-F_]*)");
     private static final Pattern DECIMAL = Pattern.compile(
         "[-+]?(?:(?:[0-9][0-9_]*\\.[0-9_]*|\\.[0-9][0-9_]*)(?:[eE][-+]?[0-9]+)?|[0-9][0-9_]*[eE][-+]?[0-9]+|\\.(?:inf|Inf|INF))"
@@ -54,7 +53,7 @@ final class YamlResolver extends Resolver {
 
     @Override
     protected void addImplicitResolvers() {
-        this.addImplicitResolver(Tag.BOOL, BOOLEAN, "tTfF", MAX_KEYWORD_LENGTH);
+        this.addImplicitResolver(Tag.BOOL, BOOL, "yYnNtTfFoO", MAX_KEYWORD_LENGTH);
         this.addImplicitResolver(Tag.INT, INTEGER, "-+0123456789");
         this.addImplicitResolver(Tag.FLOAT, DECIMAL, "-+0123456789.");
         this.addImplicitResolver(Tag.MERGE, MERGE, "<", MAX_KEYWORD_LENGTH);
