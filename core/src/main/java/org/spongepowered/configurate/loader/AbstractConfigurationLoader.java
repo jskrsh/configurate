@@ -28,6 +28,7 @@ import org.jspecify.annotations.Nullable;
 import org.spongepowered.configurate.ConfigurateException;
 import org.spongepowered.configurate.ConfigurationNode;
 import org.spongepowered.configurate.ConfigurationOptions;
+import org.spongepowered.configurate.NodePath;
 import org.spongepowered.configurate.RepresentationHint;
 import org.spongepowered.configurate.ScopedConfigurationNode;
 import org.spongepowered.configurate.reference.ConfigurationReference;
@@ -43,6 +44,7 @@ import java.io.LineNumberReader;
 import java.io.StringReader;
 import java.io.StringWriter;
 import java.io.Writer;
+import java.math.BigDecimal;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -50,10 +52,14 @@ import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.Callable;
 import java.util.function.Consumer;
 import java.util.function.UnaryOperator;
 import java.util.regex.Pattern;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 /**
@@ -101,6 +107,10 @@ public abstract class AbstractConfigurationLoader<N extends ScopedConfigurationN
     protected static final String SYSTEM_LINE_SEPARATOR = System.lineSeparator();
 
     private static final char BYTE_ORDER_MARK = '\uFEFF';
+
+    private static final char LINE_SEPARATOR = '\u2028';
+
+    private static final char PARAGRAPH_SEPARATOR = '\u2029';
 
     private static final Pattern LINE_BREAK = Pattern.compile("\\R");
 
@@ -167,7 +177,7 @@ public abstract class AbstractConfigurationLoader<N extends ScopedConfigurationN
     }
 
     @Override
-    public N load(ConfigurationOptions options) throws ParsingException {
+    public N load(final ConfigurationOptions options) throws ParsingException {
         if (this.source == null) {
             throw new ParsingException(UNKNOWN_POS, UNKNOWN_POS, "", "No source present to read from!", null);
         }
@@ -175,22 +185,7 @@ public abstract class AbstractConfigurationLoader<N extends ScopedConfigurationN
             skipByteOrderMark(source);
             final StringWriter content = new StringWriter();
             source.transferTo(content);
-
-            final LineNumberReader reader = new LineNumberReader(new StringReader(content.toString()));
-            // any part of the document could turn out to be a comment that isn't a header
-            final int readAheadLimit = content.getBuffer().length() + 1;
-            final @Nullable String comment = CommentHandlers.extractComment(reader, this.commentHandlers, readAheadLimit);
-            if (comment != null && !comment.isEmpty() && this.headerMode != HeaderMode.PRESET) {
-                options = options.header(comment);
-            }
-            final N node = createNode(options);
-            final int headerLines = reader.getLineNumber();
-            try {
-                loadInternal(node, reader);
-            } catch (final ParsingException ex) {
-                throw ex.offsetLine(headerLines);
-            }
-            return node;
+            return this.read(content.toString(), options);
         } catch (final ParsingException ex) {
             throw ex;
         } catch (final FileNotFoundException | NoSuchFileException e) {
@@ -201,6 +196,21 @@ public abstract class AbstractConfigurationLoader<N extends ScopedConfigurationN
         } catch (final Exception e) {
             throw new ParsingException(UNKNOWN_POS, UNKNOWN_POS, options.header(), "Unknown error occurred while loading", e);
         }
+    }
+
+    private N read(final String document, final ConfigurationOptions options) throws IOException {
+        final LineNumberReader reader = new LineNumberReader(new StringReader(document));
+        // any part of the document could turn out to be a comment that isn't a header
+        final @Nullable String comment = CommentHandlers.extractComment(reader, this.commentHandlers, document.length() + 1);
+        final boolean hasHeader = comment != null && !comment.isEmpty() && this.headerMode != HeaderMode.PRESET;
+        final N node = createNode(hasHeader ? options.header(comment) : options);
+        final int headerLines = reader.getLineNumber();
+        try {
+            loadInternal(node, reader);
+        } catch (final ParsingException ex) {
+            throw ex.offsetLine(headerLines);
+        }
+        return node;
     }
 
     /**
@@ -290,6 +300,139 @@ public abstract class AbstractConfigurationLoader<N extends ScopedConfigurationN
         final Stream<String> lines = LINE_BREAK.splitAsStream(footer)
             .map(line -> " " + CONTROL_CHARACTER.matcher(line).replaceAll(""));
         writeComment(lines, separator, writer);
+    }
+
+    /**
+     * Replace single values in the text of a document.
+     *
+     * <p>Everything else is left as it is, except that JSON is formatted
+     * anew.</p>
+     *
+     * @param document the text of the document
+     * @param values the new strings, numbers and booleans by path
+     * @return the changed document
+     * @throws ConfigurateException if a value can't be replaced
+     * @since 4.7.2
+     */
+    public String replaceValues(final String document, final Map<NodePath, ?> values) throws ConfigurateException {
+        if (values.isEmpty()) {
+            return document;
+        }
+
+        final boolean marked = !document.isEmpty() && document.charAt(0) == BYTE_ORDER_MARK;
+        final String content = marked ? document.substring(1) : document;
+        try {
+            final N expected = this.read(content, this.defaultOptions);
+            for (final Map.Entry<NodePath, ?> entry : values.entrySet()) {
+                final N node = expected.node(entry.getKey());
+                if (node.rawScalar() == null) {
+                    throw new ConfigurateException(node, "There is no value to replace");
+                }
+                if (!isReplacement(entry.getValue())) {
+                    throw new ConfigurateException(node, "Only strings, finite numbers and booleans can replace a value");
+                }
+                node.raw(entry.getValue());
+            }
+
+            final String replaced = this.replaceInternal(content, values);
+            if (!hasSameValues(expected, this.read(replaced, this.defaultOptions))) {
+                throw new ConfigurateException("The values can't be replaced without changing other values of the document");
+            }
+            return marked ? BYTE_ORDER_MARK + replaced : replaced;
+        } catch (final ConfigurateException ex) {
+            throw ex;
+        } catch (final IOException ex) {
+            throw new ConfigurateException(ex);
+        }
+    }
+
+    private static boolean isReplacement(final @Nullable Object value) {
+        if (value instanceof Double || value instanceof Float) {
+            return Double.isFinite(((Number) value).doubleValue());
+        }
+        return value instanceof String || value instanceof Boolean || value instanceof Number;
+    }
+
+    private static boolean hasSameValues(final ConfigurationNode expected, final ConfigurationNode actual) {
+        if (expected.isMap() && actual.isMap()) {
+            final Map<Object, ? extends ConfigurationNode> children = expected.childrenMap();
+            final Map<Object, ? extends ConfigurationNode> others = actual.childrenMap();
+            return children.keySet().equals(others.keySet())
+                && children.entrySet().stream().allMatch(child -> hasSameValues(child.getValue(), others.get(child.getKey())));
+        } else if (expected.isList() && actual.isList()) {
+            final List<? extends ConfigurationNode> children = expected.childrenList();
+            final List<? extends ConfigurationNode> others = actual.childrenList();
+            return children.size() == others.size()
+                && IntStream.range(0, children.size()).allMatch(index -> hasSameValues(children.get(index), others.get(index)));
+        }
+        return expected.isMap() == actual.isMap()
+            && expected.isList() == actual.isList()
+            && isSameScalar(expected.rawScalar(), actual.rawScalar());
+    }
+
+    private static boolean isSameScalar(final @Nullable Object expected, final @Nullable Object actual) {
+        if (Objects.deepEquals(expected, actual)) {
+            return true;
+        }
+        return expected instanceof Number && actual instanceof Number
+            && isReplacement(expected) && isReplacement(actual)
+            && new BigDecimal(expected.toString()).compareTo(new BigDecimal(actual.toString())) == 0;
+    }
+
+    /**
+     * Perform a replacement of values that exist in the document.
+     *
+     * @param document the text of the document
+     * @param values the new values by path
+     * @return the changed document
+     * @throws ConfigurateException if the values can't be replaced
+     * @since 4.7.2
+     */
+    @ForOverride
+    protected String replaceInternal(final String document, final Map<NodePath, ?> values) throws ConfigurateException {
+        throw new ConfigurateException("Replacing values in the text of a document is not supported for this format");
+    }
+
+    /**
+     * Get a value as written in YAML and TOML.
+     *
+     * @param value a string, finite number or boolean
+     * @return the text of the value
+     * @since 4.7.2
+     */
+    protected static String literal(final Object value) {
+        final String text = value.toString();
+        if (value instanceof Boolean) {
+            return text;
+        } else if (value instanceof Number) {
+            if (text.indexOf('E') == -1) {
+                return text;
+            }
+            final String plain = new BigDecimal(text).toPlainString();
+            return plain.indexOf('.') == -1 ? plain + ".0" : plain;
+        }
+
+        final StringBuilder quoted = new StringBuilder(text.length() + 2).append('"');
+        for (int i = 0; i < text.length(); ++i) {
+            final char character = text.charAt(i);
+            switch (character) {
+                case '"' -> quoted.append("\\\"");
+                case '\\' -> quoted.append("\\\\");
+                case '\b' -> quoted.append("\\b");
+                case '\t' -> quoted.append("\\t");
+                case '\n' -> quoted.append("\\n");
+                case '\f' -> quoted.append("\\f");
+                case '\r' -> quoted.append("\\r");
+                default -> {
+                    if (Character.isISOControl(character) || character == LINE_SEPARATOR || character == PARAGRAPH_SEPARATOR) {
+                        quoted.append(String.format(Locale.ROOT, "\\u%04x", (int) character));
+                    } else {
+                        quoted.append(character);
+                    }
+                }
+            }
+        }
+        return quoted.append('"').toString();
     }
 
     /**

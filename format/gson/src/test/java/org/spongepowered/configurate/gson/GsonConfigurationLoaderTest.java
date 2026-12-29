@@ -230,4 +230,35 @@ class GsonConfigurationLoaderTest {
         assertEquals(Map.of("list", List.of(), "map", Map.of()), node.raw());
     }
 
+    @Test
+    void testReplaceValues() throws ConfigurateException {
+        final GsonConfigurationLoader loader = GsonConfigurationLoader.builder().build();
+        final String content = """
+            {
+              "host": "a",
+              "none": null,
+              "text": "<b>&</b>",
+              "list": [
+                null,
+                1,
+                2.50
+              ]
+            }
+            """;
+
+        assertEquals("""
+            {
+              "host": "b\\"",
+              "none": null,
+              "text": "<b>&</b>",
+              "list": [
+                null,
+                true,
+                2.50
+              ]
+            }
+            """, loader.replaceValues(content, Map.of(NodePath.path("host"), "b\"", NodePath.path("list", 0), true)));
+        assertThrows(ConfigurateException.class, () -> loader.replaceValues(content, Map.of(NodePath.path("none"), "x")));
+    }
+
 }

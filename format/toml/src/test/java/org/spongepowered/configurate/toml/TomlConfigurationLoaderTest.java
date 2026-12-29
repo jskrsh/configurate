@@ -46,6 +46,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.OffsetDateTime;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Basic sanity checks for the loader.
@@ -220,6 +221,52 @@ class TomlConfigurationLoaderTest {
         final List<String> saved = TomlConfigurationLoader.builder().buildAndSaveString(node).lines().toList();
         assertEquals(List.of("", "# The end", "#   of the file"), saved.subList(saved.size() - 3, saved.size()));
         assertEquals(-1, TomlConfigurationLoader.builder().emitComments(false).buildAndSaveString(node).indexOf("The end"));
+    }
+
+    @Test
+    void testReplaceValues() throws ConfigurateException {
+        final TomlConfigurationLoader loader = TomlConfigurationLoader.builder().build();
+        final String content = """
+            # Header
+
+            title  =  'a' # inline
+            hex = 0xFF
+            point = { x = 1, y = 2 }
+
+              [server]
+              "quoted.key" = "v"
+
+
+            [[users]]
+            name = "a"
+            [[users]]
+            name = "b" # second
+            roles = ["x", "y"]
+            """;
+        assertEquals("""
+            # Header
+
+            title  =  "c\\"\\n" # inline
+            hex = 0xFF
+            point = { x = 10000000000.0, y = 2 }
+
+              [server]
+              "quoted.key" = 5
+
+
+            [[users]]
+            name = "a"
+            [[users]]
+            name = "d" # second
+            roles = ["x", true]
+            """, loader.replaceValues(content, Map.of(
+                NodePath.path("title"), "c\"\n",
+                NodePath.path("point", "x"), 1.0E10,
+                NodePath.path("server", "quoted.key"), 5,
+                NodePath.path("users", 1, "name"), "d",
+                NodePath.path("users", 1, "roles", 1), true
+            )));
+        assertThrows(ConfigurateException.class, () -> loader.replaceValues(content, Map.of(NodePath.path("missing"), "x")));
     }
 
 }

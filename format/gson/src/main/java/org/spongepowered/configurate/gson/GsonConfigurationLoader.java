@@ -16,11 +16,14 @@
  */
 package org.spongepowered.configurate.gson;
 
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
+import com.google.gson.JsonParser;
 import com.google.gson.JsonPrimitive;
 import com.google.gson.Strictness;
 import com.google.gson.stream.JsonReader;
@@ -34,6 +37,7 @@ import org.spongepowered.configurate.BasicConfigurationNode;
 import org.spongepowered.configurate.ConfigurateException;
 import org.spongepowered.configurate.ConfigurationNode;
 import org.spongepowered.configurate.ConfigurationOptions;
+import org.spongepowered.configurate.NodePath;
 import org.spongepowered.configurate.loader.AbstractConfigurationLoader;
 import org.spongepowered.configurate.loader.CommentHandler;
 import org.spongepowered.configurate.loader.CommentHandlers;
@@ -45,9 +49,11 @@ import org.spongepowered.configurate.util.UnmodifiableCollections;
 import java.io.BufferedReader;
 import java.io.EOFException;
 import java.io.IOException;
+import java.io.StringWriter;
 import java.io.Writer;
 import java.math.BigInteger;
 import java.util.Collections;
+import java.util.Map;
 import java.util.Set;
 import java.util.regex.Pattern;
 
@@ -61,6 +67,7 @@ public final class GsonConfigurationLoader extends AbstractConfigurationLoader<B
 
     private static final Set<Class<?>> NATIVE_TYPES = UnmodifiableCollections.toSet(
             Double.class, Float.class, BigInteger.class, Long.class, Integer.class, Boolean.class, String.class);
+    private static final Gson GSON = new GsonBuilder().disableHtmlEscaping().serializeNulls().create();
     private static final Pattern INTEGER = Pattern.compile("-?\\d+");
     private static final TypeSerializerCollection GSON_SERIALIZERS = TypeSerializerCollection.defaults().childBuilder()
             .register(JsonElement.class, JsonElementSerializer.INSTANCE)
@@ -344,6 +351,46 @@ public final class GsonConfigurationLoader extends AbstractConfigurationLoader<B
         } catch (final IOException ex) {
             throw ConfigurateException.wrap(node, ex);
         }
+    }
+
+    @Override
+    protected String replaceInternal(final String document, final Map<NodePath, ?> values) throws ConfigurateException {
+        final StringWriter writer = new StringWriter();
+        try {
+            final JsonWriter generator = new JsonWriter(writer);
+            generator.setIndent(this.indent);
+            GSON.toJson(replaceElement(JsonParser.parseString(document), NodePath.path(), values), generator);
+        } catch (final JsonParseException ex) {
+            throw new ConfigurateException(ex);
+        }
+        return writer.append('\n').toString();
+    }
+
+    private static JsonElement replaceElement(final JsonElement element, final NodePath path, final Map<NodePath, ?> values) {
+        if (element instanceof JsonObject object) {
+            for (final Map.Entry<String, JsonElement> entry : object.entrySet()) {
+                entry.setValue(replaceElement(entry.getValue(), path.withAppendedChild(entry.getKey()), values));
+            }
+        } else if (element instanceof JsonArray array) {
+            int index = 0;
+            for (int i = 0; i < array.size(); ++i) {
+                if (!array.get(i).isJsonNull()) {
+                    array.set(i, replaceElement(array.get(i), path.withAppendedChild(index), values));
+                    ++index;
+                }
+            }
+        } else if (values.containsKey(path)) {
+            return primitive(values.get(path));
+        }
+        return element;
+    }
+
+    private static JsonPrimitive primitive(final Object value) {
+        return switch (value) {
+            case Boolean bool -> new JsonPrimitive(bool);
+            case Number number -> new JsonPrimitive(number);
+            default -> new JsonPrimitive(value.toString());
+        };
     }
 
     @Override

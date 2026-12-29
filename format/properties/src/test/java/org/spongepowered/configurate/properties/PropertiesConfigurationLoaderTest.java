@@ -24,6 +24,7 @@ import org.junit.jupiter.api.Test;
 import org.spongepowered.configurate.CommentedConfigurationNode;
 import org.spongepowered.configurate.ConfigurateException;
 import org.spongepowered.configurate.ConfigurationNode;
+import org.spongepowered.configurate.NodePath;
 import org.spongepowered.configurate.loader.ParsingException;
 
 import java.io.IOException;
@@ -162,6 +163,25 @@ class PropertiesConfigurationLoaderTest {
         for (final String content : List.of("a=1\n\n# The end\n#\n#   of the file\n", "\n# only a comment\n")) {
             assertEquals(content, save(load(content)));
         }
+    }
+
+    @Test
+    void testReplaceValues() throws ConfigurateException {
+        final PropertiesConfigurationLoader loader = PropertiesConfigurationLoader.builder().build();
+        final String content = "# port=1\r\n\r\n  query.port = 1\r\nmotd: a \\\r\n  b\r\nkey\\ with\\:colon value\nempty\nlast=\\\\";
+
+        assertEquals(
+            "# port=1\r\n\r\n  query.port = 25565\r\nmotd: \\ c\\n\r\nkey\\ with\\:colon true\nempty=x\nlast=\\\\",
+            loader.replaceValues(content, Map.of(
+                NodePath.path("query.port"), 25565,
+                NodePath.path("motd"), " c\n",
+                NodePath.path("key with:colon"), true,
+                NodePath.path("empty"), "x"
+            )));
+        assertEquals("a.b=2\n", PropertiesConfigurationLoader.builder().keySeparator(".").build()
+            .replaceValues("a.b=1\n", Map.of(NodePath.path("a", "b"), "2")));
+        assertThrows(ConfigurateException.class, () -> loader.replaceValues(content, Map.of(NodePath.path("port"), "x")));
+        assertThrows(ConfigurateException.class, () -> loader.replaceValues("a=1\na=2\n", Map.of(NodePath.path("a"), "x")));
     }
 
 }

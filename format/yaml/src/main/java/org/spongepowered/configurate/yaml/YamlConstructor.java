@@ -18,6 +18,7 @@ package org.spongepowered.configurate.yaml;
 
 import org.jspecify.annotations.Nullable;
 import org.spongepowered.configurate.CommentedConfigurationNode;
+import org.spongepowered.configurate.NodePath;
 import org.yaml.snakeyaml.LoaderOptions;
 import org.yaml.snakeyaml.constructor.Constructor;
 import org.yaml.snakeyaml.nodes.CollectionNode;
@@ -45,6 +46,40 @@ final class YamlConstructor extends Constructor {
         this.applyRepresentation(document, comments, node);
     }
 
+    void mergeKeys(final Node document) {
+        this.constructDocument(document);
+    }
+
+    @Nullable ScalarNode findScalar(final Node document, final NodePath path) {
+        @Nullable Node node = document;
+        for (final Object key : path) {
+            node = this.findChild(node, key);
+        }
+        return node instanceof ScalarNode scalar ? scalar : null;
+    }
+
+    private @Nullable Node findChild(final @Nullable Node parent, final Object key) {
+        @Nullable Node child = null;
+        if (parent instanceof MappingNode mapping) {
+            for (final NodeTuple entry : mapping.getValue()) {
+                if (key.equals(this.constructObject(entry.getKeyNode()))) {
+                    child = entry.getValueNode();
+                }
+            }
+        } else if (parent instanceof SequenceNode sequence && key instanceof Integer index) {
+            child = sequence.getValue().stream()
+                .filter(item -> !this.isNull(item))
+                .skip(index)
+                .findFirst()
+                .orElse(null);
+        }
+        return child;
+    }
+
+    private boolean isNull(final Node item) {
+        return item instanceof ScalarNode && this.constructObject(item) == null;
+    }
+
     private void applyRepresentation(
         final Node source,
         final Map<Node, YamlCommentCollector.Comment> comments,
@@ -65,7 +100,7 @@ final class YamlConstructor extends Constructor {
         } else if (source instanceof SequenceNode sequence && node.isList()) {
             int index = 0;
             for (final Node item : sequence.getValue()) {
-                if (item instanceof ScalarNode && this.constructObject(item) == null) { // list nodes don't contain nulls
+                if (this.isNull(item)) {
                     continue;
                 }
                 final CommentedConfigurationNode child = node.node(index++);

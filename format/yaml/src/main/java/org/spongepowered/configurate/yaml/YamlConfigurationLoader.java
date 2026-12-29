@@ -21,8 +21,10 @@ import net.kyori.option.Option;
 import net.kyori.option.OptionSchema;
 import org.jspecify.annotations.Nullable;
 import org.spongepowered.configurate.CommentedConfigurationNode;
+import org.spongepowered.configurate.ConfigurateException;
 import org.spongepowered.configurate.ConfigurationNode;
 import org.spongepowered.configurate.ConfigurationOptions;
+import org.spongepowered.configurate.NodePath;
 import org.spongepowered.configurate.RepresentationHint;
 import org.spongepowered.configurate.loader.AbstractConfigurationLoader;
 import org.spongepowered.configurate.loader.CommentHandler;
@@ -45,7 +47,9 @@ import java.io.Writer;
 import java.math.BigInteger;
 import java.sql.Timestamp;
 import java.util.Date;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -367,6 +371,21 @@ public final class YamlConfigurationLoader extends AbstractConfigurationLoader<C
     @Override
     protected void saveInternal(final ConfigurationNode node, final Writer writer) {
         this.createYaml(new YamlConstructor(this.loaderOpts)).dump(node, writer);
+    }
+
+    @Override
+    protected String replaceInternal(final String document, final Map<NodePath, ?> values) throws ConfigurateException {
+        final Map<NodePath, String> literals = new LinkedHashMap<>();
+        values.forEach((path, value) -> literals.put(path, literal(value)));
+
+        final YamlConstructor constructor = new YamlConstructor(this.loaderOpts);
+        try {
+            final Node root = this.createYaml(constructor).compose(new StringReader(document));
+            constructor.mergeKeys(root);
+            return YamlValueReplacer.replace(document, path -> constructor.findScalar(root, path), literals);
+        } catch (final YAMLException ex) {
+            throw new ConfigurateException(ex);
+        }
     }
 
     private Yaml createYaml(final YamlConstructor constructor) {

@@ -24,6 +24,7 @@ import org.spongepowered.configurate.CommentedConfigurationNodeIntermediary;
 import org.spongepowered.configurate.ConfigurateException;
 import org.spongepowered.configurate.ConfigurationNode;
 import org.spongepowered.configurate.ConfigurationOptions;
+import org.spongepowered.configurate.NodePath;
 import org.spongepowered.configurate.RepresentationHint;
 import org.spongepowered.configurate.loader.AbstractConfigurationLoader;
 import org.spongepowered.configurate.loader.CommentHandler;
@@ -35,6 +36,8 @@ import java.io.IOException;
 import java.io.StringReader;
 import java.io.Writer;
 import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -58,6 +61,8 @@ public final class PropertiesConfigurationLoader extends AbstractConfigurationLo
     private static final Pattern LINE_BREAK = Pattern.compile("\\R");
 
     private static final String WHITESPACE = " \t\f";
+
+    private static final String KEY_END = "=:" + WHITESPACE;
 
     /**
      * Whether there is a blank line above a node and its comment.
@@ -333,6 +338,101 @@ public final class PropertiesConfigurationLoader extends AbstractConfigurationLo
             --end;
         }
         return (line.length() - end) % 2 == 1;
+    }
+
+    @Override
+    public String replaceValues(final String document, final Map<NodePath, ?> values) throws ConfigurateException {
+        final Map<NodePath, String> strings = new LinkedHashMap<>();
+        values.forEach((path, value) -> strings.put(path, value.toString()));
+        return super.replaceValues(document, strings);
+    }
+
+    @Override
+    protected String replaceInternal(final String document, final Map<NodePath, ?> values) throws ConfigurateException {
+        final StringBuilder replaced = new StringBuilder(document.length());
+        final Set<NodePath> found = new HashSet<>();
+        int start = 0;
+        while (start < document.length()) {
+            final int end = entryEnd(document, start);
+            final String entry = document.substring(start, end);
+            final @Nullable NodePath path = this.path(entry);
+            if (path != null && values.containsKey(path)) {
+                if (!found.add(path)) {
+                    throw new ConfigurateException(path, "The key occurs more than once", null);
+                }
+                replaced.append(keyAndSeparator(entry)).append(this.escape(values.get(path).toString(), false));
+            } else {
+                replaced.append(entry);
+            }
+
+            start = nextLine(document, end);
+            replaced.append(document, end, start);
+        }
+        return replaced.toString();
+    }
+
+    private @Nullable NodePath path(final String entry) throws ConfigurateException {
+        final Properties properties = new Properties();
+        try {
+            properties.load(new StringReader(entry));
+        } catch (final IOException | IllegalArgumentException ex) {
+            throw new ConfigurateException(ex);
+        }
+        return properties.stringPropertyNames().stream()
+            .findFirst()
+            .map(key -> this.keySeparator == null ? NodePath.path(key) : NodePath.of(key.split(Pattern.quote(this.keySeparator), -1)))
+            .orElse(null);
+    }
+
+    private static int entryEnd(final String document, final int start) {
+        int end = lineEnd(document, start);
+        final String line = stripIndent(document.substring(start, end));
+        if (line.isEmpty() || line.charAt(0) == '#' || line.charAt(0) == '!') {
+            return end;
+        }
+
+        int lineStart = start;
+        while (isContinued(document.substring(lineStart, end)) && nextLine(document, end) < document.length()) {
+            lineStart = nextLine(document, end);
+            end = lineEnd(document, lineStart);
+        }
+        return end;
+    }
+
+    private static int lineEnd(final String document, final int start) {
+        int end = start;
+        while (end < document.length() && document.charAt(end) != '\n' && document.charAt(end) != '\r') {
+            ++end;
+        }
+        return end;
+    }
+
+    private static int nextLine(final String document, final int lineEnd) {
+        return document.startsWith("\r\n", lineEnd) ? lineEnd + 2 : Math.min(lineEnd + 1, document.length());
+    }
+
+    private static String keyAndSeparator(final String entry) {
+        int keyEnd = skipWhitespace(entry, 0);
+        while (keyEnd < entry.length() && KEY_END.indexOf(entry.charAt(keyEnd)) == -1) {
+            keyEnd += entry.charAt(keyEnd) == '\\' ? 2 : 1;
+        }
+        if (keyEnd >= entry.length()) {
+            return entry + "=";
+        }
+
+        int valueStart = skipWhitespace(entry, keyEnd);
+        if (valueStart < entry.length() && (entry.charAt(valueStart) == '=' || entry.charAt(valueStart) == ':')) {
+            valueStart = skipWhitespace(entry, valueStart + 1);
+        }
+        return entry.substring(0, valueStart);
+    }
+
+    private static int skipWhitespace(final String text, final int start) {
+        int end = start;
+        while (end < text.length() && WHITESPACE.indexOf(text.charAt(end)) != -1) {
+            ++end;
+        }
+        return end;
     }
 
     @Override

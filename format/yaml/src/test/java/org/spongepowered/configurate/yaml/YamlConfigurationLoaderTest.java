@@ -28,6 +28,7 @@ import org.spongepowered.configurate.BasicConfigurationNode;
 import org.spongepowered.configurate.CommentedConfigurationNode;
 import org.spongepowered.configurate.ConfigurateException;
 import org.spongepowered.configurate.ConfigurationNode;
+import org.spongepowered.configurate.NodePath;
 import org.spongepowered.configurate.loader.ConfigurationLoader;
 import org.spongepowered.configurate.loader.ParsingException;
 
@@ -427,6 +428,68 @@ class YamlConfigurationLoaderTest {
         node.node("a").set("text\n\n");
         assertEquals(node, builder.buildAndLoadString(builder.buildAndSaveString(node)));
         assertEquals(-1, builder.emitComments(false).buildAndSaveString(node.node("a").set(1).parent()).indexOf("\n\n"));
+    }
+
+    @Test
+    void testReplaceValues() throws ConfigurateException {
+        final YamlConfigurationLoader loader = YamlConfigurationLoader.builder().build();
+        final String content = """
+            # Header
+
+            server:   # section
+              host: 'a'  # inline
+              port: "{{ port }}"
+
+            empty: null
+            list: [null, 1, {name: \uD83E\uDD84}]
+            text: | # block
+              a
+              b
+            1: number
+            '1': string
+            """;
+        assertEquals("""
+            # Header
+
+            server:   # section
+              host: "a\\"b\\n"  # inline
+              port: 25565
+
+            empty: null
+            list: [null, true, {name: "x"}]
+            text: "c" # block
+            1: 10000000000.0
+            '1': string
+            """, loader.replaceValues(content, Map.of(
+                NodePath.path("server", "host"), "a\"b\n",
+                NodePath.path("server", "port"), 25565L,
+                NodePath.path("list", 0), true,
+                NodePath.path("list", 1, "name"), "x",
+                NodePath.path("text"), "c",
+                NodePath.path(1), 1.0E10
+            )));
+        assertEquals("\uFEFFa: \"c\"\r\nb: 2", loader.replaceValues("\uFEFFa: 1\r\nb: 2", Map.of(NodePath.path("a"), "c")));
+    }
+
+    @Test
+    void testReplaceValuesWithAliases() throws ConfigurateException {
+        final YamlConfigurationLoader loader = YamlConfigurationLoader.builder().build();
+        final String content = "base: &base\n  x: &x 1\nmerged:\n  <<: *base\n  y: 2\n";
+
+        assertEquals("base: &base\n  x: &x 1\nmerged:\n  <<: *base\n  y: 3\n",
+            loader.replaceValues(content, Map.of(NodePath.path("merged", "y"), 3)));
+        assertEquals("base: &base\n  x: &x 3\nmerged:\n  <<: *base\n  y: 2\n",
+            loader.replaceValues(content, Map.of(NodePath.path("base", "x"), 3, NodePath.path("merged", "x"), 3)));
+        assertThrows(ConfigurateException.class, () -> loader.replaceValues(content, Map.of(NodePath.path("base", "x"), 3)));
+    }
+
+    @Test
+    void testReplaceMissingValues() {
+        final YamlConfigurationLoader loader = YamlConfigurationLoader.builder().build();
+        for (final NodePath path : List.of(NodePath.path("b"), NodePath.path("map"), NodePath.path("none"), NodePath.path("a", "b"))) {
+            assertThrows(ConfigurateException.class, () -> loader.replaceValues("a: 1\nmap: {x: 1}\nnone: null\n", Map.of(path, "x")));
+        }
+        assertThrows(ConfigurateException.class, () -> loader.replaceValues("a: 1\n", Map.of(NodePath.path("a"), List.of())));
     }
 
 }

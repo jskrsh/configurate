@@ -24,6 +24,7 @@ import org.spongepowered.configurate.CommentedConfigurationNodeIntermediary;
 import org.spongepowered.configurate.ConfigurateException;
 import org.spongepowered.configurate.ConfigurationNode;
 import org.spongepowered.configurate.ConfigurationOptions;
+import org.spongepowered.configurate.NodePath;
 import org.spongepowered.configurate.RepresentationHint;
 import org.spongepowered.configurate.loader.AbstractConfigurationLoader;
 import org.spongepowered.configurate.loader.CommentHandler;
@@ -45,6 +46,7 @@ import org.tomlj.TomlParseError;
 import org.tomlj.TomlParseOptions;
 import org.tomlj.TomlParseResult;
 import org.tomlj.TomlTable;
+import org.tomlj.TomlValue;
 import org.tomlj.TomlWriteOptions;
 
 import java.io.BufferedReader;
@@ -317,6 +319,40 @@ public final class TomlConfigurationLoader extends AbstractConfigurationLoader<C
         } catch (final IOException ex) {
             throw new ConfigurateException(node, ex);
         }
+    }
+
+    @Override
+    protected String replaceInternal(final String document, final Map<NodePath, ?> values) throws ConfigurateException {
+        final TomlParseResult result = Toml.parse(document);
+        for (final Map.Entry<NodePath, ?> entry : values.entrySet()) {
+            try {
+                replaceValue(result, entry.getKey(), TomlValue.parse(literal(entry.getValue())));
+            } catch (final IllegalArgumentException ex) {
+                throw new ConfigurateException(entry.getKey(), "TOML does not support the new value", ex);
+            }
+        }
+        return result.toToml();
+    }
+
+    private static void replaceValue(final TomlParseResult document, final NodePath path, final TomlValue value) {
+        final int last = path.size() - 1;
+        @Nullable Object parent = document;
+        for (int i = 0; i < last; ++i) {
+            parent = child(parent, path.get(i));
+        }
+
+        if (parent instanceof MutableTomlTable table) {
+            table.set(List.of(path.get(last).toString()), value);
+        } else if (parent instanceof MutableTomlArray array && path.get(last) instanceof Integer index) {
+            array.set(index, value);
+        }
+    }
+
+    private static @Nullable Object child(final @Nullable Object parent, final Object key) {
+        if (parent instanceof TomlTable table) {
+            return table.get(List.of(key.toString()));
+        }
+        return parent instanceof TomlArray array && key instanceof Integer index ? array.get(index) : null;
     }
 
     private MutableTomlTable writeTable(final ConfigurationNode node) throws ConfigurateException {
