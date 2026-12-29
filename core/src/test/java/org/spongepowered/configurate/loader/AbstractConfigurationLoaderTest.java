@@ -83,6 +83,23 @@ class AbstractConfigurationLoaderTest {
 
     @Test
     @DisabledOnOs(value = OS.WINDOWS, disabledReason = "Symlink permissions on windows are inconsistent")
+    void testSaveFollowsRelativeSymbolicLinks(final @TempDir Path tempDir) throws IOException {
+        final Path actualFile = Files.createDirectories(tempDir.resolve("shared")).resolve("config.json");
+        final Path link = Files.createDirectories(tempDir.resolve("server")).resolve("config.json");
+        final Path target = Paths.get("..", "shared", "config.json");
+        Files.createFile(actualFile);
+        Files.createSymbolicLink(link, target);
+
+        try (BufferedWriter writer = AtomicFiles.atomicBufferedWriter(link, StandardCharsets.UTF_8)) {
+            writer.write("relative\n");
+        }
+
+        assertEquals(target, Files.readSymbolicLink(link));
+        assertEquals("relative\n", readToString(actualFile));
+    }
+
+    @Test
+    @DisabledOnOs(value = OS.WINDOWS, disabledReason = "Symlink permissions on windows are inconsistent")
     void testWriteFileInSymlinkedDirectory(final @TempDir Path tempDir) throws IOException {
         final Path realDirectory = tempDir.resolve("real");
         Files.createDirectories(realDirectory);
