@@ -218,4 +218,5 @@ class XmlConfigurationLoaderTest {
         assertEquals("nested", loaded.node("a").hint(XmlConfigurationLoader.FOOTER));
         assertEquals(node.raw(), loaded.raw());
     }
+
 }

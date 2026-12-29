@@ -80,7 +80,8 @@ class ConvertCommand : FileCommand("convert") {
 
     private fun countComments(root: ConfigurationNode): Int =
         NodeUtils.walk(root).sumOf {
-            listOfNotNull(NodeUtils.comment(it), it.ownHint(AbstractConfigurationLoader.FOOTER)).size
+            listOfNotNull(NodeUtils.comment(it), it.ownHint(AbstractConfigurationLoader.FOOTER))
+                .size
         }
 
     private fun countAttributes(root: ConfigurationNode): Int =

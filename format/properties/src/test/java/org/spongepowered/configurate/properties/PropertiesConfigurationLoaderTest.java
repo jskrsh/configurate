@@ -163,4 +163,5 @@ class PropertiesConfigurationLoaderTest {
             assertEquals(content, save(load(content)));
         }
     }
+
 }

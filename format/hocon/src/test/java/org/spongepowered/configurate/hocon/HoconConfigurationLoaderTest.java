@@ -465,4 +465,5 @@ class HoconConfigurationLoaderTest {
         assertEquals("The end\n  of the file", node.hint(HoconConfigurationLoader.FOOTER));
         assertEquals("# Header\n\n# inline\na=1\n\n# The end\n#   of the file\n", HoconConfigurationLoader.builder().buildAndSaveString(node));
     }
+
 }

@@ -377,4 +377,5 @@ class YamlConfigurationLoaderTest {
         assertEquals("# text\n", nested.node("a", "b").raw());
         assertEquals("The end", nested.hint(YamlConfigurationLoader.FOOTER));
     }
+
 }

@@ -221,4 +221,5 @@ class TomlConfigurationLoaderTest {
         assertEquals(List.of("", "# The end", "#   of the file"), saved.subList(saved.size() - 3, saved.size()));
         assertEquals(-1, TomlConfigurationLoader.builder().emitComments(false).buildAndSaveString(node).indexOf("The end"));
     }
+
 }

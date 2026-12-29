@@ -74,7 +74,7 @@ final class ConfigurateOpsTests {
             jw.setIndent("  ");
             Streams.write(element, jw);
             jw.flush();
-            json.append(System.lineSeparator());
+            json.append('\n');
         }
 
         assertEquals(configurate.toString(), json.toString());
