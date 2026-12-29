@@ -501,4 +501,11 @@ class HoconConfigurationLoaderTest {
         assertEquals("a=1\n\n# end\n", HoconConfigurationLoader.builder().buildAndSaveString(withBraces));
     }
 
+    @Test
+    void testBinaryFromOtherFormats() throws ConfigurateException {
+        final BasicConfigurationNode node = BasicConfigurationNode.root();
+        node.node("data").raw(new byte[] {1, 2, 3});
+        assertEquals("data=AQID", HoconConfigurationLoader.builder().buildAndSaveString(node).strip());
+    }
+
 }

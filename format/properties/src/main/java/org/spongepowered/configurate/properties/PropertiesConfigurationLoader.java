@@ -36,6 +36,7 @@ import java.io.IOException;
 import java.io.StringReader;
 import java.io.Writer;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -465,7 +466,9 @@ public final class PropertiesConfigurationLoader extends AbstractConfigurationLo
                 this.writeComment(child, writer);
                 writer.write(this.escape(key, true));
                 writer.write('=');
-                writer.write(this.escape(String.valueOf(child.rawScalar()), false));
+                final Object value = child.rawScalar();
+                final String text = value instanceof byte[] bytes ? Base64.getEncoder().encodeToString(bytes) : value.toString();
+                writer.write(this.escape(text, false));
                 writer.write(SYSTEM_LINE_SEPARATOR);
             }
         }

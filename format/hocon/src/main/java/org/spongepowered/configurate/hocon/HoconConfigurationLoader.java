@@ -53,6 +53,7 @@ import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
 import java.math.BigInteger;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -448,8 +449,15 @@ public final class HoconConfigurationLoader extends AbstractConfigurationLoader<
         } else {
             final @Nullable Object value = node.rawScalar();
             // nodes from other formats can have types that don't exist in HOCON, such as dates
-            final boolean supported = value == null || value instanceof Boolean || (value instanceof Number && !(value instanceof BigInteger));
-            ret = ConfigValueFactory.fromAnyRef(supported ? value : value.toString(), CONFIGURATE_ORIGIN.description());
+            final @Nullable Object supported = switch (value) {
+                case null -> null;
+                case BigInteger number -> number.toString();
+                case Number number -> number;
+                case Boolean bool -> bool;
+                case byte[] bytes -> Base64.getEncoder().encodeToString(bytes);
+                default -> value.toString();
+            };
+            ret = ConfigValueFactory.fromAnyRef(supported, CONFIGURATE_ORIGIN.description());
         }
 
         final List<ConfigNodeComment> nodes = new ArrayList<>();

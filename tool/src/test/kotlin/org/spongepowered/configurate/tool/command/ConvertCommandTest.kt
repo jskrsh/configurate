@@ -48,4 +48,15 @@ class ConvertCommandTest {
 
         assertEquals("a = 1", output.readText().trim())
     }
+
+    @Test
+    fun `keeps binary values`(@TempDir directory: Path) {
+        val file = directory.resolve("config.yml")
+        file.writeText("data: !!binary AQID\n")
+
+        val result = ConvertCommand().test(listOf("--to", "json", file.toString()))
+
+        assertTrue("\"data\": \"AQID\"" in result.stdout)
+        assertEquals("", result.stderr)
+    }
 }

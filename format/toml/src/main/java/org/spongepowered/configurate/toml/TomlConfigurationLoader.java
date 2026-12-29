@@ -58,6 +58,7 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.OffsetDateTime;
 import java.time.format.DateTimeParseException;
+import java.util.Base64;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -407,6 +408,7 @@ public final class TomlConfigurationLoader extends AbstractConfigurationLoader<C
             case Short s -> s.longValue();
             case Byte b -> b.longValue();
             case Number number -> throw new ConfigurateException(node, "TOML does not support the number " + number);
+            case byte[] bytes -> Base64.getEncoder().encodeToString(bytes);
             default -> value.toString();
         };
     }

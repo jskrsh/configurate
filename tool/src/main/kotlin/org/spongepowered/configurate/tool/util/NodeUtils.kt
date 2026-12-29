@@ -16,6 +16,7 @@
  */
 package org.spongepowered.configurate.tool.util
 
+import java.util.Base64
 import org.spongepowered.configurate.CommentedConfigurationNodeIntermediary
 import org.spongepowered.configurate.ConfigurationNode
 
@@ -68,6 +69,7 @@ object NodeUtils {
     }
 
     fun scalar(value: Any?): String {
+        if (value is ByteArray) return scalar(Base64.getEncoder().encodeToString(value))
         if (value !is String) return value.toString()
         val escaped =
             value

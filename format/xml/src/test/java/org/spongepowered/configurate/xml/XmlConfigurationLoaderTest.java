@@ -26,6 +26,7 @@ import com.google.common.io.Resources;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.spongepowered.configurate.AttributedConfigurationNode;
+import org.spongepowered.configurate.BasicConfigurationNode;
 import org.spongepowered.configurate.ConfigurateException;
 import org.spongepowered.configurate.ConfigurationNode;
 import org.spongepowered.configurate.loader.AtomicFiles;
@@ -230,6 +231,15 @@ class XmlConfigurationLoaderTest {
             .buildAndLoadString(XmlConfigurationLoader.builder().buildAndSaveString(node));
         assertEquals("inside\nafter\nlast", loaded.hint(XmlConfigurationLoader.FOOTER));
         assertEquals(node.raw(), loaded.raw());
+    }
+
+    @Test
+    void testBinaryFromOtherFormats() throws ConfigurateException {
+        final AttributedConfigurationNode node = XmlConfigurationLoader.builder().build().createNode();
+        node.node("data").set("AQID");
+        final ConfigurationNode binary = BasicConfigurationNode.root();
+        binary.node("data").raw(new byte[] {1, 2, 3});
+        assertEquals(node.raw(), reload(binary));
     }
 
 }

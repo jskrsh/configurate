@@ -47,6 +47,7 @@ import java.io.StringWriter;
 import java.io.Writer;
 import java.nio.file.NoSuchFileException;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -701,7 +702,9 @@ public final class XmlConfigurationLoader extends AbstractConfigurationLoader<At
                 element.appendChild(this.writeNode(document, child, null));
             }
         } else {
-            element.appendChild(document.createTextNode(Objects.toString(node.rawScalar())));
+            final @Nullable Object value = node.rawScalar();
+            final String text = value instanceof byte[] bytes ? Base64.getEncoder().encodeToString(bytes) : Objects.toString(value);
+            element.appendChild(document.createTextNode(text));
         }
 
         final @Nullable String footer = node.ownHint(FOOTER);

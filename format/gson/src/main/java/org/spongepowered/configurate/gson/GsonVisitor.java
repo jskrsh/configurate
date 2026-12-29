@@ -27,6 +27,7 @@ import org.spongepowered.configurate.NodePath;
 
 import java.io.IOException;
 import java.math.BigInteger;
+import java.util.Base64;
 
 final class GsonVisitor implements ConfigurationVisitor<JsonWriter, Void, ConfigurateException> {
 
@@ -98,6 +99,7 @@ final class GsonVisitor implements ConfigurationVisitor<JsonWriter, Void, Config
                 case BigInteger i -> writer.value(i);
                 case Boolean b -> writer.value(b);
                 case null -> writer.nullValue();
+                case byte[] bytes -> writer.value(Base64.getEncoder().encodeToString(bytes));
                 default -> writer.value(value.toString());
             }
         } catch (final IllegalStateException | IllegalArgumentException | IOException ex) {
