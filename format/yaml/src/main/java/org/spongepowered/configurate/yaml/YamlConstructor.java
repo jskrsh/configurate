@@ -81,11 +81,17 @@ final class YamlConstructor extends Constructor {
     }
 
     private static void applyComment(final YamlCommentCollector.@Nullable Comment comment, final CommentedConfigurationNode node) {
-        if (comment != null) {
+        if (comment == null) {
+            return;
+        }
+        if (comment.text() != null) {
             node.comment(comment.text());
-            if (comment.inline()) {
-                node.hint(YamlConfigurationLoader.INLINE_COMMENT, true);
-            }
+        }
+        if (comment.inline()) {
+            node.hint(YamlConfigurationLoader.INLINE_COMMENT, true);
+        }
+        if (!comment.blankLines().isEmpty()) {
+            node.hint(YamlConfigurationLoader.BLANK_LINES, comment.blankLines());
         }
     }
 

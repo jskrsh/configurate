@@ -31,6 +31,8 @@ import org.yaml.snakeyaml.nodes.SequenceNode;
 import org.yaml.snakeyaml.nodes.Tag;
 import org.yaml.snakeyaml.representer.Representer;
 
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.Date;
 import java.util.Iterator;
 import java.util.List;
@@ -51,6 +53,10 @@ final class YamlRepresenter extends Representer {
     private static final Pattern LINE_BREAK = Pattern.compile("\\R");
 
     private static final Pattern UNICODE_LINE_BREAK = Pattern.compile("[\\x85\\u2028\\u2029]");
+
+    private static final Pattern TRAILING_BLANK_LINE = Pattern.compile("(^|\\n)\\n\\z");
+
+    private static final CommentLine BLANK_LINE = new CommentLine(null, null, "", CommentType.BLANK_LINE);
 
     private final int maxSimpleKeyLength;
     private final boolean emitComments;
@@ -111,8 +117,10 @@ final class YamlRepresenter extends Representer {
         this.preferBlockStyle(mapping, children.values());
 
         final Iterator<? extends ConfigurationNode> nodes = children.values().iterator();
+        @Nullable Node previous = null;
         for (final NodeTuple tuple : mapping.getValue()) {
-            this.writeComment(nodes.next(), mapping, tuple.getKeyNode(), tuple.getValueNode());
+            this.writeComment(nodes.next(), mapping, previous, tuple.getKeyNode(), tuple.getValueNode());
+            previous = tuple.getValueNode();
         }
         return mapping;
     }
@@ -122,8 +130,10 @@ final class YamlRepresenter extends Representer {
         this.preferBlockStyle(sequence, children);
 
         final Iterator<? extends ConfigurationNode> nodes = children.iterator();
+        @Nullable Node previous = null;
         for (final Node item : sequence.getValue()) {
-            this.writeComment(nodes.next(), sequence, null, item);
+            this.writeComment(nodes.next(), sequence, previous, null, item);
+            previous = item;
         }
         return sequence;
     }
@@ -144,24 +154,50 @@ final class YamlRepresenter extends Representer {
         }
     }
 
-    private void writeComment(final ConfigurationNode node, final CollectionNode<?> parent, final @Nullable Node key, final Node value) {
+    private void writeComment(final ConfigurationNode node, final CollectionNode<?> parent, final @Nullable Node previous,
+            final @Nullable Node key, final Node value) {
         final @Nullable String comment = this.comment(node);
-        if (comment == null) {
-            return;
-        }
-
-        final String[] lines = LINE_BREAK.split(comment, -1);
+        final String[] lines = comment == null ? new String[0] : LINE_BREAK.split(comment, -1);
         int blockLines = lines.length;
-        if (parent.getFlowStyle() == DumperOptions.FlowStyle.BLOCK && Boolean.TRUE.equals(node.hint(YamlConfigurationLoader.INLINE_COMMENT))) {
+        final boolean inline = Boolean.TRUE.equals(node.hint(YamlConfigurationLoader.INLINE_COMMENT));
+        if (inline && blockLines > 0 && parent.getFlowStyle() == DumperOptions.FlowStyle.BLOCK) {
             final @Nullable Node target = spansLines(value) ? key : value;
             if (target != null && (key == null || this.isSimpleKey(key))) {
                 --blockLines;
                 target.setInLineComments(commentLines(Stream.of(lines[blockLines]), CommentType.IN_LINE));
             }
         }
-        if (blockLines > 0) {
-            (key == null ? value : key).setBlockComments(commentLines(Stream.of(lines).limit(blockLines), CommentType.BLOCK));
+
+        final List<CommentLine> block = new ArrayList<>(commentLines(Stream.of(lines).limit(blockLines), CommentType.BLOCK));
+        for (final int commentsAbove : this.blankLines(node, parent, previous)) {
+            if (commentsAbove <= blockLines) {
+                block.add(commentsAbove, BLANK_LINE);
+            }
         }
+        if (!block.isEmpty()) {
+            (key == null ? value : key).setBlockComments(block);
+        }
+    }
+
+    private List<Integer> blankLines(final ConfigurationNode node, final CollectionNode<?> parent, final @Nullable Node previous) {
+        final @Nullable List<Integer> blankLines = node.ownHint(YamlConfigurationLoader.BLANK_LINES);
+        if (blankLines == null || !this.emitComments || parent.getFlowStyle() != DumperOptions.FlowStyle.BLOCK) {
+            return List.of();
+        }
+        final int first = previous != null && endsWithBlankLine(previous) ? 1 : 0;
+        return blankLines.stream()
+            .filter(commentsAbove -> commentsAbove >= first)
+            .sorted(Comparator.reverseOrder())
+            .toList();
+    }
+
+    private static boolean endsWithBlankLine(final Node value) {
+        if (value instanceof MappingNode mapping && !mapping.getValue().isEmpty()) {
+            return endsWithBlankLine(mapping.getValue().get(mapping.getValue().size() - 1).getValueNode());
+        } else if (value instanceof SequenceNode sequence && !sequence.getValue().isEmpty()) {
+            return endsWithBlankLine(sequence.getValue().get(sequence.getValue().size() - 1));
+        }
+        return value instanceof ScalarNode scalar && TRAILING_BLANK_LINE.matcher(scalar.getValue()).find();
     }
 
     private @Nullable String comment(final ConfigurationNode node) {

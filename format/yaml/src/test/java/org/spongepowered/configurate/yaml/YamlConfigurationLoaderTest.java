@@ -378,4 +378,55 @@ class YamlConfigurationLoaderTest {
         assertEquals("The end", nested.hint(YamlConfigurationLoader.FOOTER));
     }
 
+    @Test
+    void testBlankLinesAreKept() throws ConfigurateException {
+        final YamlConfigurationLoader.Builder builder = YamlConfigurationLoader.builder().nodeStyle(NodeStyle.BLOCK);
+        for (final String content : List.of(
+            """
+                # Header
+
+                # in the middle
+
+                port: 1
+
+
+                # first
+
+                # second
+                # third
+                server:
+
+                  host: a # inline
+
+                  # above
+                  name: b
+                list:
+                - x: 1
+
+                  y: 2
+
+                # item
+
+                - x: 3
+                text: |
+                  a
+
+                  b
+
+                last: true
+                """,
+            "a: |+\n  text\n\nb: 1\n"
+        )) {
+            assertEquals(content, builder.buildAndSaveString(builder.buildAndLoadString(content)));
+        }
+
+        final ConfigurationNode node = builder.buildAndLoadString("a: 1\n\n# comment\n\nb: 2\n\nc: 3\n");
+        assertEquals(List.of(0, 1), node.node("b").hint(YamlConfigurationLoader.BLANK_LINES));
+        assertEquals("comment", ((CommentedConfigurationNode) node.node("b")).comment());
+        ((CommentedConfigurationNode) node.node("b")).comment(null);
+        node.node("a").set("text\n\n");
+        assertEquals(node, builder.buildAndLoadString(builder.buildAndSaveString(node)));
+        assertEquals(-1, builder.emitComments(false).buildAndSaveString(node.node("a").set(1).parent()).indexOf("\n\n"));
+    }
+
 }

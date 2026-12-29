@@ -41,6 +41,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 /**
@@ -55,15 +56,17 @@ final class YamlCommentCollector {
     /**
      * A comment, as set on a configuration node.
      *
-     * @param text the lines of the comment
+     * @param text the lines of the comment, or null for only blank lines
      * @param inline whether the last line is on the same line as the value
+     * @param blankLines the comment lines above each blank line
      */
-    record Comment(String text, boolean inline) {}
+    record Comment(@Nullable String text, boolean inline, List<Integer> blankLines) {}
 
     private final int[] document;
     private final Deque<CommentToken> pending = new ArrayDeque<>();
     private final IdentityHashMap<Node, Comment> comments = new IdentityHashMap<>();
     private int position;
+    private int lastEntryLine = -1;
 
     private YamlCommentCollector(final String document) {
         this.document = document.codePoints().toArray();
@@ -161,6 +164,7 @@ final class YamlCommentCollector {
         final int column = value.getStartMark().getColumn();
         this.take(above, comment -> start(comment) < start(first)
             && (key != null || !block || comment.getStartMark().getColumn() < column));
+        final List<Integer> blankLines = this.blankLines(first, key == null, above);
 
         this.position = start(first);
         final boolean alias = start(value) < this.position;
@@ -188,9 +192,51 @@ final class YamlCommentCollector {
             }
         }
 
-        if (!above.isEmpty() || !inline.isEmpty()) {
-            this.comments.put(first, new Comment(text(Stream.concat(above.stream(), inline.stream())), !inline.isEmpty()));
+        if (!above.isEmpty() || !inline.isEmpty() || !blankLines.isEmpty()) {
+            final @Nullable String text = above.isEmpty() && inline.isEmpty() ? null : text(Stream.concat(above.stream(), inline.stream()));
+            this.comments.put(first, new Comment(text, !inline.isEmpty(), blankLines));
         }
+    }
+
+    private List<Integer> blankLines(final Node first, final boolean listItem, final List<CommentToken> comments) {
+        final int line = first.getStartMark().getLine();
+        final int lineStart = start(first) - first.getStartMark().getColumn();
+        if (line == this.lastEntryLine) {
+            return List.of();
+        }
+        this.lastEntryLine = line;
+        if (listItem && this.isBlank(lineStart, start(first))) {
+            return List.of();
+        }
+
+        final List<Integer> blankLines = new ArrayList<>();
+        int remaining = comments.size();
+        int end = lineStart;
+        while (end > 0) {
+            final int start = this.previousLine(end);
+            if (remaining > 0 && start(comments.get(remaining - 1)) >= start) {
+                --remaining;
+            } else if (this.isBlank(start, end)) {
+                blankLines.add(0, remaining);
+            } else {
+                return List.copyOf(blankLines);
+            }
+            end = start;
+        }
+        blankLines.removeIf(commentsAbove -> commentsAbove == 0);
+        return List.copyOf(blankLines);
+    }
+
+    private int previousLine(final int end) {
+        int start = end - 1;
+        while (start > 0 && this.document[start - 1] != '\n') {
+            --start;
+        }
+        return start;
+    }
+
+    private boolean isBlank(final int start, final int end) {
+        return IntStream.range(start, end).allMatch(index -> Character.isWhitespace(this.document[index]));
     }
 
     private void take(final List<CommentToken> target, final Predicate<CommentToken> condition) {

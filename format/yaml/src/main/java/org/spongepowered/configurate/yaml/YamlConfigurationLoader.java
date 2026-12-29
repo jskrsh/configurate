@@ -16,6 +16,7 @@
  */
 package org.spongepowered.configurate.yaml;
 
+import io.leangen.geantyref.TypeToken;
 import net.kyori.option.Option;
 import net.kyori.option.OptionSchema;
 import org.jspecify.annotations.Nullable;
@@ -44,6 +45,7 @@ import java.io.Writer;
 import java.math.BigInteger;
 import java.sql.Timestamp;
 import java.util.Date;
+import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -82,6 +84,20 @@ public final class YamlConfigurationLoader extends AbstractConfigurationLoader<C
             .identifier("configurate:yaml/inline-comment")
             .valueType(Boolean.class)
             .defaultValue(false)
+            .inheritable(false)
+            .build();
+
+    /**
+     * The blank lines above a node, each as the amount of comment lines above
+     * it.
+     *
+     * <p>{@code 0} is a blank line above the comment of the node.</p>
+     *
+     * @since 4.7.2
+     */
+    public static final RepresentationHint<List<Integer>> BLANK_LINES = RepresentationHint.<List<Integer>>builder()
+            .identifier("configurate:yaml/blank-lines")
+            .valueType(new TypeToken<List<Integer>>() {})
             .inheritable(false)
             .build();
 
