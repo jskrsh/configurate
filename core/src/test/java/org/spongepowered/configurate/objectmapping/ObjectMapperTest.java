@@ -47,6 +47,8 @@ import java.net.URL;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @SuppressWarnings("UnusedVariable") // test object mapper objects are not always read
 class ObjectMapperTest {
@@ -435,6 +437,32 @@ class ObjectMapperTest {
         assertEquals("HELLO", instance.one);
         assertEquals("world", instance.two);
         assertEquals("THREE", instance.three);
+    }
+
+    @ConfigSerializable
+    static class ManyErrors {
+        int port;
+        List<Integer> numbers;
+        Map<String, ManyErrors> children;
+        boolean enabled;
+    }
+
+    @Test
+    void testAllErrorsAreReported() throws SerializationException {
+        final BasicConfigurationNode node = BasicConfigurationNode.root();
+        node.node("port").set("abc");
+        node.node("numbers").setList(String.class, List.of("1", "two", "three"));
+        node.node("children", "first", "port").set("def");
+        node.node("children", "second", "enabled").set("maybe");
+        node.node("enabled").set("true");
+
+        final SerializationException thrown = assertThrows(SerializationException.class, () -> node.get(ManyErrors.class));
+        assertEquals(
+            List.of("port", "numbers.1", "numbers.2", "children.first.port", "children.second.enabled"),
+            thrown.errors().stream()
+                .map(error -> Arrays.stream(error.path().array()).map(String::valueOf).collect(Collectors.joining(".")))
+                .toList()
+        );
     }
 
 }

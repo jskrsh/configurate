@@ -65,9 +65,22 @@ final class MapSerializer implements TypeSerializer.Annotated<Map<?, ?>> {
 
             final BasicConfigurationNode keyNode = BasicConfigurationNode.root(node.options());
 
+            @Nullable SerializationException failure = null;
             for (final Map.Entry<Object, ? extends ConfigurationNode> ent : node.childrenMap().entrySet()) {
-                ret.put(requireNonNull(keySerial.deserialize(key, keyNode.set(ent.getKey())), "key"),
-                    requireNonNull(valueSerial.deserialize(value, ent.getValue()), "value"));
+                try {
+                    ret.put(requireNonNull(keySerial.deserialize(key, keyNode.set(ent.getKey())), "key"),
+                        requireNonNull(valueSerial.deserialize(value, ent.getValue()), "value"));
+                } catch (final SerializationException ex) {
+                    ex.initPath(ent.getValue()::path);
+                    if (failure == null) {
+                        failure = ex;
+                    } else {
+                        failure.addSuppressed(ex);
+                    }
+                }
+            }
+            if (failure != null) {
+                throw failure;
             }
         }
         return ret;

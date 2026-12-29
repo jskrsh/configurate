@@ -56,13 +56,21 @@ public abstract class AbstractListChildSerializer<T> implements TypeSerializer.A
         if (node.isList()) {
             final List<? extends ConfigurationNode> values = node.childrenList();
             final T ret = this.createNew(values.size(), entryType);
+            @Nullable SerializationException failure = null;
             for (int i = 0; i < values.size(); ++i) {
                 try {
                     this.deserializeSingle(i, ret, entrySerial.deserialize(entryType, values.get(i)));
                 } catch (final SerializationException ex) {
                     ex.initPath(values.get(i)::path);
-                    throw ex;
+                    if (failure == null) {
+                        failure = ex;
+                    } else {
+                        failure.addSuppressed(ex);
+                    }
                 }
+            }
+            if (failure != null) {
+                throw failure;
             }
             return ret;
         } else {

@@ -19,6 +19,9 @@ package org.spongepowered.configurate;
 import org.jspecify.annotations.Nullable;
 
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import java.util.function.Supplier;
 
 /**
@@ -176,6 +179,24 @@ public class ConfigurateException extends IOException {
      */
     public @Nullable String rawMessage() {
         return super.getMessage();
+    }
+
+    /**
+     * Get this error and all others that occurred along with it, such as every
+     * invalid value in a file.
+     *
+     * @return the errors, in the order they occurred
+     * @since 4.7.2
+     */
+    public List<ConfigurateException> errors() {
+        final List<ConfigurateException> errors = new ArrayList<>();
+        errors.add(this);
+        for (final Throwable suppressed : this.getSuppressed()) {
+            if (suppressed instanceof ConfigurateException ex) {
+                errors.addAll(ex.errors());
+            }
+        }
+        return Collections.unmodifiableList(errors);
     }
 
     /**
