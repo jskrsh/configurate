@@ -58,7 +58,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.regex.Pattern;
-import java.util.stream.Collectors;
 
 /**
  * A loader for HOCON (Hodor)-formatted configurations, using the
@@ -298,7 +297,17 @@ public final class HoconConfigurationLoader extends AbstractConfigurationLoader<
         for (Map.Entry<String, ConfigValue> ent : hoconConfig.root().entrySet()) {
             line = readConfigValue(ent.getValue(), ent.getKey(), node.node(ent.getKey()), lines, line);
         }
-        node.hint(FOOTER, readFooter(document.toString(), "#", "//"));
+        final @Nullable String footer = readFooter(document.toString(), "#", "//");
+        node.hint(FOOTER, footer == null ? readComment(hoconConfig.root(), true) : footer);
+    }
+
+    private static @Nullable String readComment(final ConfigValue value, final boolean trailing) {
+        final List<String> lines = value.origin().comments().stream()
+            .filter(comment -> comment.isTrailing() == trailing)
+            .map(comment -> comment.commentText().replace("\r", ""))
+            .map(line -> line.startsWith(" ") ? line.substring(1) : line)
+            .toList();
+        return lines.isEmpty() ? null : String.join(CONFIGURATE_LINE_SEPARATOR, lines);
     }
 
     private static ParsingException parseError(final ConfigurationNode node, final String document, final ConfigException ex) {
@@ -325,17 +334,9 @@ public final class HoconConfigurationLoader extends AbstractConfigurationLoader<
      */
     private static int readConfigValue(final ConfigValue value, final @Nullable String key, final CommentedConfigurationNode node,
             final String[] lines, final int previousLine) {
-        if (!value.origin().comments().isEmpty()) {
-            node.comment(value.origin().comments().stream()
-                .map(input -> {
-                    final String lineStripped = input.commentText().replace("\r", "");
-                    if (!lineStripped.isEmpty() && lineStripped.charAt(0) == ' ') {
-                        return lineStripped.substring(1);
-                    } else {
-                        return lineStripped;
-                    }
-                })
-                .collect(Collectors.joining("\n")));
+        final @Nullable String comment = readComment(value, false);
+        if (comment != null) {
+            node.comment(comment);
         }
 
         final int line = value.origin().lineNumber();
@@ -357,6 +358,7 @@ public final class HoconConfigurationLoader extends AbstractConfigurationLoader<
                 if (node.isNull()) {
                     node.raw(Collections.emptyMap());
                 }
+                node.hint(FOOTER, readComment(value, true));
             }
             case LIST -> {
                 final ConfigList list = (ConfigList) value;
@@ -369,6 +371,7 @@ public final class HoconConfigurationLoader extends AbstractConfigurationLoader<
                 if (node.isNull()) {
                     node.raw(Collections.emptyList());
                 }
+                node.hint(FOOTER, readComment(value, true));
             }
             case NULL -> { }
             default -> node.raw(value.unwrapped());
@@ -459,17 +462,21 @@ public final class HoconConfigurationLoader extends AbstractConfigurationLoader<
         if (this.render.getComments() && node instanceof CommentedConfigurationNodeIntermediary<?> commentedNode) {
             final @Nullable String origComment = commentedNode.comment();
             if (origComment != null) {
-                for (final String line : CONFIGURATE_LINE_PATTERN.split(origComment, -1)) {
-                    if (line.length() != 0 && line.charAt(0) == '#') {
-                        // allow lines that are only the comment character, for box drawing
-                        nodes.add(ConfigNodeComment.hashComment(line));
-                    } else {
-                        nodes.add(ConfigNodeComment.hashComment(' ' + line));
-                    }
-                }
+                nodes.addAll(writeComment(origComment));
             }
         }
+        final @Nullable String footer = node.ownHint(FOOTER);
+        if (this.render.getComments() && footer != null) {
+            writeComment(footer).stream().map(ConfigNodeComment::asTrailing).forEach(nodes::add);
+        }
         return nodes.isEmpty() ? ret : ret.withOrigin(ret.origin().withComments(nodes));
+    }
+
+    private static List<ConfigNodeComment> writeComment(final String comment) {
+        return CONFIGURATE_LINE_PATTERN.splitAsStream(comment)
+            // allow lines that are only the comment character, for box drawing
+            .map(line -> ConfigNodeComment.hashComment(line.startsWith("#") ? line : ' ' + line))
+            .toList();
     }
 
     static ConfigValue newConfigObject(final Map<String, ConfigValue> vals) {

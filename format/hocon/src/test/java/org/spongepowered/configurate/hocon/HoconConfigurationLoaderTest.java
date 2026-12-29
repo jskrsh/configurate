@@ -466,4 +466,39 @@ class HoconConfigurationLoaderTest {
         assertEquals("# Header\n\n# inline\na=1\n\n# The end\n#   of the file\n", HoconConfigurationLoader.builder().buildAndSaveString(node));
     }
 
+    @Test
+    void testCommentsBeforeClosingBrace() throws ConfigurateException {
+        final String document = """
+            # section
+            section {
+                a=1
+                # b=2
+                # c=3
+            }
+            list=[
+                1,
+                2
+                # 3
+            ]
+            # same
+            empty {
+                # same
+            }
+            last=1
+            """;
+        final ConfigurationNode node = HoconConfigurationLoader.builder().buildAndLoadString(document);
+        assertEquals("b=2\nc=3", node.node("section").hint(HoconConfigurationLoader.FOOTER));
+        assertEquals("3", node.node("list").hint(HoconConfigurationLoader.FOOTER));
+        assertEquals("same", node.node("empty").hint(HoconConfigurationLoader.FOOTER));
+        assertEquals(document, HoconConfigurationLoader.builder().buildAndSaveString(node));
+
+        final ConfigurationNode compact = HoconConfigurationLoader.builder()
+            .buildAndLoadString(HoconConfigurationLoader.builder().prettyPrinting(false).buildAndSaveString(node));
+        assertEquals(node.raw(), compact.raw());
+        assertEquals("b=2\nc=3", compact.node("section").hint(HoconConfigurationLoader.FOOTER));
+
+        final ConfigurationNode withBraces = HoconConfigurationLoader.builder().buildAndLoadString("{\n  a = 1\n  # end\n}\n");
+        assertEquals("a=1\n\n# end\n", HoconConfigurationLoader.builder().buildAndSaveString(withBraces));
+    }
+
 }

@@ -89,7 +89,8 @@ public abstract class AbstractConfigurationLoader<N extends ScopedConfigurationN
     /**
      * The comment at the end of a document, after the last value.
      *
-     * <p>This is set on the root node. Formats without comments ignore it.</p>
+     * <p>This is set on the root node. In HOCON and XML, other maps and lists
+     * can have one as well. Formats without comments ignore it.</p>
      *
      * @since 4.7.1
      */

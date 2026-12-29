@@ -1,0 +1,247 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Janis <xxjanisxx@proton.me>
+Date: Tue, 29 Dec 2026 12:00:00 +0100
+Subject: [PATCH] Keep comments before a closing brace
+
+
+diff --git a/config/src/main/java/com/typesafe/config/impl/AbstractConfigNode.java b/config/src/main/java/com/typesafe/config/impl/AbstractConfigNode.java
+index 7b6e5fa3fa1b7254dc8e8cb28fcfee3989bb672e..1e8cc469ff6ca684f99f11e46a16ec3b5ba889f6 100644
+--- a/config/src/main/java/com/typesafe/config/impl/AbstractConfigNode.java
++++ b/config/src/main/java/com/typesafe/config/impl/AbstractConfigNode.java
+@@ -18,12 +18,12 @@ abstract class AbstractConfigNode implements ConfigNode {
+     }
+ 
+     @Override
+-    final public boolean equals(Object other) {
++    public boolean equals(Object other) {
+         return other instanceof AbstractConfigNode && render().equals(((AbstractConfigNode)other).render());
+     }
+ 
+     @Override
+-    final public int hashCode() {
++    public int hashCode() {
+         return render().hashCode();
+     }
+ }
+diff --git a/config/src/main/java/com/typesafe/config/impl/AbstractConfigValue.java b/config/src/main/java/com/typesafe/config/impl/AbstractConfigValue.java
+index 11122433beb488e4b7a755e45db3924587647417..e0a24b7aebc8e049956cd3370649fdfffbe7f047 100644
+--- a/config/src/main/java/com/typesafe/config/impl/AbstractConfigValue.java
++++ b/config/src/main/java/com/typesafe/config/impl/AbstractConfigValue.java
+@@ -328,6 +328,29 @@ abstract class AbstractConfigValue implements ConfigValue, MergeableValue {
+         }
+     }
+ 
++    // Configurate: comments between the last field or element and the closing brace
++    final boolean hasTrailingComments(boolean atRoot, ConfigRenderOptions options) {
++        if (atRoot || !options.getComments())
++            return false;
++        for (ConfigNodeComment comment : origin().comments()) {
++            if (comment.isTrailing())
++                return true;
++        }
++        return false;
++    }
++
++    final void renderTrailingComments(StringBuilder sb, int indent, ConfigRenderOptions options) {
++        if (sb.charAt(sb.length() - 1) != '\n')
++            sb.append('\n');
++        for (ConfigNodeComment comment : origin().comments()) {
++            if (comment.isTrailing()) {
++                indent(sb, indent, options);
++                sb.append(comment.render());
++                sb.append('\n');
++            }
++        }
++    }
++
+     protected void render(StringBuilder sb, int indent, boolean atRoot, String atKey, ConfigRenderOptions options) {
+         if (atKey != null) {
+             String renderedKey;
+diff --git a/config/src/main/java/com/typesafe/config/impl/ConfigNodeComment.java b/config/src/main/java/com/typesafe/config/impl/ConfigNodeComment.java
+index 9ede0dee45d2a8cad5253085fc6095280fe8e957..c5d5537dfa58c14d77063d4475c9429df7970ad3 100644
+--- a/config/src/main/java/com/typesafe/config/impl/ConfigNodeComment.java
++++ b/config/src/main/java/com/typesafe/config/impl/ConfigNodeComment.java
+@@ -4,8 +4,16 @@ package com.typesafe.config.impl;
+ import com.typesafe.config.ConfigException;
+ 
+ public final class ConfigNodeComment extends ConfigNodeSingleToken {
++    // Configurate: whether this follows the last field or element of the value it is on
++    private final boolean trailing;
++
+     ConfigNodeComment(Token comment) {
++        this(comment, false);
++    }
++
++    private ConfigNodeComment(Token comment, boolean trailing) {
+         super(comment);
++        this.trailing = trailing;
+         if (!Tokens.isComment(super.token)) {
+             throw new ConfigException.BugOrBroken("Tried to create a ConfigNodeComment from a non-comment token");
+         }
+@@ -15,6 +23,24 @@ public final class ConfigNodeComment extends ConfigNodeSingleToken {
+         return Tokens.getCommentText(super.token);
+     }
+ 
++    public boolean isTrailing() {
++        return trailing;
++    }
++
++    public ConfigNodeComment asTrailing() {
++        return new ConfigNodeComment(super.token, true);
++    }
++
++    @Override
++    public boolean equals(Object other) {
++        return super.equals(other) && other instanceof ConfigNodeComment && ((ConfigNodeComment) other).trailing == trailing;
++    }
++
++    @Override
++    public int hashCode() {
++        return 31 * super.hashCode() + Boolean.hashCode(trailing);
++    }
++
+     // Creates a node with no origin
+     public static ConfigNodeComment hashComment(final String commentText) {
+         return new ConfigNodeComment(new Tokens.Comment.HashComment(null, commentText));
+diff --git a/config/src/main/java/com/typesafe/config/impl/ConfigParser.java b/config/src/main/java/com/typesafe/config/impl/ConfigParser.java
+index b436cc85317625701574a3e41de2ed0bf75bff05..959be0cdf3c1f87ed5643d522af3bbc65c354b7f 100644
+--- a/config/src/main/java/com/typesafe/config/impl/ConfigParser.java
++++ b/config/src/main/java/com/typesafe/config/impl/ConfigParser.java
+@@ -356,7 +356,18 @@ final class ConfigParser {
+                 }
+             }
+ 
+-            return new SimpleConfigObject(objectOrigin, values);
++            return new SimpleConfigObject(objectOrigin.appendComments(trailing(comments)), values);
++        }
++
++        // Configurate: keep comments between the last field or element and the closing brace
++        private static List<ConfigNodeComment> trailing(List<ConfigNodeComment> comments) {
++            if (comments.isEmpty())
++                return null;
++            List<ConfigNodeComment> trailing = new ArrayList<>(comments.size());
++            for (ConfigNodeComment comment : comments) {
++                trailing.add(comment.asTrailing());
++            }
++            return trailing;
+         }
+ 
+         private SimpleConfigList parseArray(ConfigNodeArray n) {
+@@ -390,9 +401,10 @@ final class ConfigParser {
+             // There shouldn't be any comments at this point, but add them just in case
+             if (v != null) {
+                 values.add(v.withOrigin(v.origin().appendComments(new ArrayList<>(comments))));
++                comments.clear();
+             }
+             arrayCount -= 1;
+-            return new SimpleConfigList(arrayOrigin, values);
++            return new SimpleConfigList(arrayOrigin.appendComments(trailing(comments)), values);
+         }
+ 
+         AbstractConfigValue parse() {
+diff --git a/config/src/main/java/com/typesafe/config/impl/SimpleConfigList.java b/config/src/main/java/com/typesafe/config/impl/SimpleConfigList.java
+index 803a359f926867688b7837d48be45bf86ceb4590..48400c8abbd0e3af3a281a0e24f62460ba689a7c 100644
+--- a/config/src/main/java/com/typesafe/config/impl/SimpleConfigList.java
++++ b/config/src/main/java/com/typesafe/config/impl/SimpleConfigList.java
+@@ -203,7 +203,8 @@ final class SimpleConfigList extends AbstractConfigValue implements ConfigList,
+ 
+     @Override
+     protected void render(StringBuilder sb, int indent, boolean atRoot, ConfigRenderOptions options) {
+-        if (value.isEmpty()) {
++        boolean trailingComments = hasTrailingComments(atRoot, options);
++        if (value.isEmpty() && !trailingComments) {
+             sb.append("[]");
+         } else {
+             sb.append("[");
+@@ -226,6 +227,8 @@ final class SimpleConfigList extends AbstractConfigValue implements ConfigList,
+                     if (!options.getFormatted() && !v.origin().comments().isEmpty() && sb.length() > 0 && sb.charAt(sb.length() - 1) != '\n')
+                         sb.append('\n');
+                     for (ConfigNodeComment comment : v.origin().comments()) {
++                        if (comment.isTrailing())
++                            continue;
+                         indent(sb, indent + 1, options);
+                         sb.append(comment.render());
+                         sb.append("\n");
+@@ -238,12 +241,17 @@ final class SimpleConfigList extends AbstractConfigValue implements ConfigList,
+                 if (options.getFormatted())
+                     sb.append('\n');
+             }
+-            sb.setLength(sb.length() - 1); // chop or newline
+-            if (options.getFormatted()) {
+-                sb.setLength(sb.length() - 1); // also chop comma
+-                sb.append('\n');
+-                indent(sb, indent, options);
++            if (!value.isEmpty()) {
++                sb.setLength(sb.length() - 1); // chop or newline
++                if (options.getFormatted()) {
++                    sb.setLength(sb.length() - 1); // also chop comma
++                    sb.append('\n');
++                }
+             }
++            if (trailingComments)
++                renderTrailingComments(sb, indent + 1, options);
++            if (options.getFormatted())
++                indent(sb, indent, options);
+             sb.append("]");
+         }
+     }
+diff --git a/config/src/main/java/com/typesafe/config/impl/SimpleConfigObject.java b/config/src/main/java/com/typesafe/config/impl/SimpleConfigObject.java
+index 913384ceb10a7ea20a732267de4d9137951fb2b6..d3e99accebc382d893d7682a0b6a1aa84e1f139b 100644
+--- a/config/src/main/java/com/typesafe/config/impl/SimpleConfigObject.java
++++ b/config/src/main/java/com/typesafe/config/impl/SimpleConfigObject.java
+@@ -553,7 +553,8 @@ final class SimpleConfigObject extends AbstractConfigObject implements Serializa
+ 
+     @Override
+     protected void render(StringBuilder sb, int indent, boolean atRoot, ConfigRenderOptions options) {
+-        if (isEmpty()) {
++        boolean trailingComments = hasTrailingComments(atRoot, options);
++        if (isEmpty() && !trailingComments) {
+             sb.append("{}");
+         } else {
+             boolean outerBraces = options.getJson() || !atRoot;
+@@ -591,6 +592,8 @@ final class SimpleConfigObject extends AbstractConfigObject implements Serializa
+                     if (!options.getFormatted() && !v.origin().comments().isEmpty() && sb.length() > 0 && sb.charAt(sb.length() - 1) != '\n')
+                         sb.append('\n');
+                     for (ConfigNodeComment comment : v.origin().comments()) {
++                        if (comment.isTrailing())
++                            continue;
+                         indent(sb, innerIndent, options);
+                         sb.append(comment.render());
+                         sb.append("\n");
+@@ -616,8 +619,11 @@ final class SimpleConfigObject extends AbstractConfigObject implements Serializa
+             sb.setLength(sb.length() - separatorCount);
+ 
+             if (outerBraces) {
++                if (trailingComments)
++                    renderTrailingComments(sb, innerIndent, options);
+                 if (options.getFormatted()) {
+-                    sb.append('\n'); // put a newline back
++                    if (!trailingComments)
++                        sb.append('\n'); // put a newline back
+                     if (outerBraces)
+                         indent(sb, indent, options);
+                 }
+diff --git a/config/src/test/scala/com/typesafe/config/impl/ConfParserTest.scala b/config/src/test/scala/com/typesafe/config/impl/ConfParserTest.scala
+index e2e7261386fb40f82ccaeb8fac05b3b7d6dd5bd7..61d12bea2d330a03d91ccd3333bf82015d202269 100644
+--- a/config/src/test/scala/com/typesafe/config/impl/ConfParserTest.scala
++++ b/config/src/test/scala/com/typesafe/config/impl/ConfParserTest.scala
+@@ -638,8 +638,8 @@ class ConfParserTest extends TestUtils {
+              # ignored!
+              """)
+         assertComments(Seq(" Inner", " AfterInner"), conf5, "bar.baz.foo")
+-        assertComments(Seq(" Also middle", " Middle", " two lines", " AfterMiddle"), conf5, "bar.baz")
+-        assertComments(Seq(" Outside", " AfterOutside"), conf5, "bar")
++        assertComments(Seq(" Also middle", " Middle", " two lines", " This should be ignored", " AfterMiddle"), conf5, "bar.baz")
++        assertComments(Seq(" Outside", " ignored", " AfterOutside"), conf5, "bar")
+ 
+         // multiple fields
+         val conf6 = parseConfig("""{
+@@ -681,7 +681,7 @@ class ConfParserTest extends TestUtils {
+         assertComments(Seq(" goes with 0"), conf7, "array", 0)
+         assertComments(Seq(" goes with 1", " with 1 after comma"), conf7, "array", 1)
+         assertComments(Seq(" goes with 2", " no comma after 2"), conf7, "array", 2)
+-        assertComments(Seq(" before entire array", " after entire array"), conf7, "array")
++        assertComments(Seq(" before entire array", " not with anything", " after entire array"), conf7, "array")
+ 
+         // properties-like syntax
+         val conf8 = parseConfig("""
