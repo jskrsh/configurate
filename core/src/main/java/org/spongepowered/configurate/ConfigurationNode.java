@@ -1242,7 +1242,8 @@ public interface ConfigurationNode {
      * <p>Map keys will be merged. If both nodes are lists that only contain
      * maps, the entries with the same index will be merged, and additional
      * entries are added at the end. Any other list, as well as scalar values,
-     * will be replaced.</p>
+     * will be replaced. Map keys with the same text are equal, so {@code 1}
+     * overwrites the value of an existing {@code "1"}.</p>
      *
      * <p>Empty strings, lists and maps do not replace an existing value.
      * Existing comments and representation hints will be kept.</p>
@@ -1267,8 +1268,9 @@ public interface ConfigurationNode {
             if (!this.isMap()) {
                 this.raw(Map.of());
             }
+            final Map<Object, ? extends ConfigurationNode> children = this.childrenMap();
             for (final Map.Entry<Object, ? extends ConfigurationNode> entry : other.childrenMap().entrySet()) {
-                this.node(entry.getKey()).overwriteFrom(entry.getValue());
+                this.node(findKey(children, entry.getKey())).overwriteFrom(entry.getValue());
             }
         } else if (other.isList()) {
             if (!ListMergeStrategy.isListOfMaps(this) || !ListMergeStrategy.isListOfMaps(other)) {
@@ -1287,6 +1289,16 @@ public interface ConfigurationNode {
             this.raw(other.raw());
         }
         return this;
+    }
+
+    private static Object findKey(final Map<Object, ? extends ConfigurationNode> children, final Object key) {
+        if (children.containsKey(key)) {
+            return key;
+        }
+        return children.keySet().stream()
+            .filter(existing -> existing.toString().equals(key.toString()))
+            .findFirst()
+            .orElse(key);
     }
 
     /**

@@ -681,6 +681,17 @@ class AbstractConfigurationNodeTest {
     }
 
     @Test
+    void testOverwriteMatchesKeysByText() {
+        final BasicConfigurationNode root = BasicConfigurationNode.root();
+        root.raw(Map.of("1", Map.of("a", 1, "kept", 2), true, "old"));
+        final BasicConfigurationNode other = BasicConfigurationNode.root();
+        other.raw(Map.of(1, Map.of("a", 3), "true", "new"));
+
+        root.overwriteFrom(other);
+        assertEquals(Map.of("1", Map.of("a", 3, "kept", 2), true, "new"), root.raw());
+    }
+
+    @Test
     void testOverwriteIgnoresEmptyValues() throws SerializationException {
         final BasicConfigurationNode root = BasicConfigurationNode.root();
         root.set(Map.of("string", "a", "list", List.of(1), "map", Map.of("a", 1)));

@@ -467,6 +467,16 @@ class HoconConfigurationLoaderTest {
     }
 
     @Test
+    void testStringAtEndIsNoComment() throws ConfigurateException {
+        for (final String prefix : List.of("#", "//")) {
+            final ConfigurationNode node = HoconConfigurationLoader.builder()
+                .buildAndLoadString("a = \"\"\"b\n" + prefix + " c\"\"\"\n# The \"\"\" end\n");
+            assertEquals("b\n" + prefix + " c", node.node("a").raw());
+            assertEquals("The \"\"\" end", node.hint(HoconConfigurationLoader.FOOTER));
+        }
+    }
+
+    @Test
     void testCommentsBeforeClosingBrace() throws ConfigurateException {
         final String document = """
             # section

@@ -57,6 +57,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.Callable;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
 import java.util.regex.Pattern;
 import java.util.stream.IntStream;
@@ -448,17 +449,51 @@ public abstract class AbstractConfigurationLoader<N extends ScopedConfigurationN
      * @since 4.7.1
      */
     protected static @Nullable String readFooter(final String document, final String... prefixes) {
-        final List<String> lines = document.lines().map(String::strip).toList();
+        return readFooter(document, text -> true, prefixes);
+    }
+
+    /**
+     * Get the comment at the end of a document that was parsed successfully.
+     *
+     * <p>A line that looks like a comment can also be the end of a string with
+     * triple quotes. This is the case if the text above it can't be parsed.</p>
+     *
+     * @param document the document to read from
+     * @param parses whether a text can be parsed
+     * @param prefixes the prefixes that begin a comment
+     * @return the comment, or null if there is none
+     * @since 4.7.4
+     */
+    protected static @Nullable String readFooter(final String document, final Predicate<String> parses, final String... prefixes) {
+        final List<String> lines = document.lines().toList();
         int start = lines.size();
-        while (start > 0 && (lines.get(start - 1).isEmpty() || isComment(lines.get(start - 1), prefixes))) {
+        while (start > 0 && isFooterLine(lines, start - 1, parses, prefixes)) {
             --start;
         }
 
         final List<String> comment = lines.subList(start, lines.size()).stream()
+            .map(String::strip)
             .filter(line -> !line.isEmpty())
             .map(line -> stripPrefix(line, prefixes))
             .toList();
         return comment.isEmpty() ? null : String.join(CONFIGURATE_LINE_SEPARATOR, comment);
+    }
+
+    private static boolean isFooterLine(
+        final List<String> lines,
+        final int index,
+        final Predicate<String> parses,
+        final String... prefixes
+    ) {
+        final String line = lines.get(index).strip();
+        if (line.isEmpty()) {
+            return true;
+        }
+        if (!isComment(line, prefixes)) {
+            return false;
+        }
+        final boolean hasTripleQuotes = line.contains("\"\"\"") || line.contains("'''");
+        return !hasTripleQuotes || parses.test(String.join("\n", lines.subList(0, index)));
     }
 
     private static boolean isComment(final String line, final String... prefixes) {

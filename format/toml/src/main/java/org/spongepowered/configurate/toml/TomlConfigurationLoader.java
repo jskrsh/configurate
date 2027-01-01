@@ -273,7 +273,11 @@ public final class TomlConfigurationLoader extends AbstractConfigurationLoader<C
             throw new ParsingException(node, error.position().line(), error.position().column(), null, error.getMessage(), error);
         }
         readTable(result, node);
-        node.hint(FOOTER, readFooter(document.toString(), "#"));
+        node.hint(FOOTER, readFooter(document.toString(), TomlConfigurationLoader::parses, "#"));
+    }
+
+    private static boolean parses(final String document) {
+        return !Toml.parse(document, TomlParseOptions.sourceless()).hasErrors();
     }
 
     private static void readTable(final TomlTable table, final CommentedConfigurationNode node) {

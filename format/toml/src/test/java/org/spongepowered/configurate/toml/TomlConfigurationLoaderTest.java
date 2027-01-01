@@ -224,6 +224,14 @@ class TomlConfigurationLoaderTest {
     }
 
     @Test
+    void testStringAtEndIsNoComment() throws ConfigurateException {
+        final ConfigurationNode node = TomlConfigurationLoader.builder()
+            .buildAndLoadString("a = \"\"\"\nb\n# c\"\"\"\n# The ''' end\n");
+        assertEquals("b\n# c", node.node("a").raw());
+        assertEquals("The ''' end", node.hint(TomlConfigurationLoader.FOOTER));
+    }
+
+    @Test
     void testReplaceValues() throws ConfigurateException {
         final TomlConfigurationLoader loader = TomlConfigurationLoader.builder().build();
         final String content = """

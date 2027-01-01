@@ -298,8 +298,17 @@ public final class HoconConfigurationLoader extends AbstractConfigurationLoader<
         for (Map.Entry<String, ConfigValue> ent : hoconConfig.root().entrySet()) {
             line = readConfigValue(ent.getValue(), ent.getKey(), node.node(ent.getKey()), lines, line);
         }
-        final @Nullable String footer = readFooter(document.toString(), "#", "//");
+        final @Nullable String footer = readFooter(document.toString(), HoconConfigurationLoader::parses, "#", "//");
         node.hint(FOOTER, footer == null ? readComment(hoconConfig.root(), true) : footer);
+    }
+
+    private static boolean parses(final String document) {
+        try {
+            ConfigFactory.parseString(document);
+            return true;
+        } catch (final ConfigException ex) {
+            return false;
+        }
     }
 
     private static @Nullable String readComment(final ConfigValue value, final boolean trailing) {
